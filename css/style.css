@@ -433,3 +433,11 @@ svg{fill:currentColor}
 .pxH.on{border-color:#8fe36a;background:rgba(143,227,106,.12)}
 .pxH.on span{opacity:1;color:#8fe36a}
 @media (max-width:380px){.pxPick{grid-template-columns:repeat(4,1fr)}}
+/* 無盡骨塔 */
+.stg.tower{display:block;border-color:rgba(226,184,77,.45)}
+.stg.tower .meta{flex-wrap:wrap;row-gap:2px}
+.stg.tower .row{margin-top:10px}.stg.tower .row .btn{width:100%;min-width:0}
+.twSegs{display:flex;flex-direction:column;gap:5px;margin:8px 0 4px}
+.twSegs small{font-size:11px;opacity:.7}
+.twSegs .seg{display:flex;flex-wrap:wrap;gap:4px;max-height:96px;overflow-y:auto}
+.twSegs .seg button{flex:1 0 auto;min-width:46px}

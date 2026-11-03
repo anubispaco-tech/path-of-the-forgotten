@@ -2,26 +2,26 @@
  * 主線章節 30 間：第 5、15、25 間事件房，第 10、20 間菁英房，第 30 間首領（data/rules.js 可改） */
 'use strict';
 const RL=D.RULES;
-function stageLv(st){if(st.type==='main')return st.lv;let best=st.lv;for(const s of D.STAGES)if(s.type==='main'&&SAVE.clear[s.id])best=Math.max(best,s.lv+2);return best}
-function roomType(n){if(RUN.stage.type==='mat')return n===RUN.total?'elite':'battle';if(n===RUN.total)return'boss';if(RL.eventRooms.includes(n))return'event';if(RL.eliteRooms.includes(n))return'elite';return'battle'}
+function stageLv(st){if(st.type!=='mat')return st.lv;let best=st.lv;for(const s of D.STAGES)if(s.type==='main'&&SAVE.clear[s.id])best=Math.max(best,s.lv+2);return best}
+function roomType(n){if(RUN.stage.type==='tower'){const T=D.RULES.tower;return n===RUN.total?'boss':T.event.includes(n)?'event':T.elite.includes(n)?'elite':'battle'}if(RUN.stage.type==='mat')return n===RUN.total?'elite':'battle';if(n===RUN.total)return'boss';if(RL.eventRooms.includes(n))return'event';if(RL.eliteRooms.includes(n))return'elite';return'battle'}
 function xpNeedRun(l){return Math.round(RL.runXp.base+RL.runXp.per*l)}
 function stageAssets(st){const keys=new Set(themeAssets(st.theme));const add=k=>{const d=D.ENEMIES[k];if(!d)return;keys.add(d.model);if(d.wr)keys.add(d.wr);if(d.wl)keys.add(d.wl);if(d.minion)add(d.minion)};
   for(const[k]of(st.pool||[]).concat(st.late||[]))add(k);for(const k of st.elite||[])add(k);[].concat(st.boss||[]).forEach(add);
   ['chest_gold','table_long_broken','coin_stack_small','candle_triple','pillar','floor_tile_large'].forEach(n=>keys.add(assetKey(n)));return[...keys]}
 
 /* ================= 開始、續玩 ================= */
-function startRun(stageId,o){o=o||{};const st=D.STAGES.find(s=>s.id===stageId);if(!st)return;
+function startRun(stageId,o){o=o||{};const st=stageFind(stageId);if(!st||st.id==='tw')return;
   if(st.type==='mat'&&!o.resume){if(matLeft(st)<=0){toast('今天的挑戰次數用完了');return}useMat(st)}
   $('fadeTxt').textContent='載入中…';fadeTo(true).then(()=>ensureAssets(stageAssets(st),(d,n)=>{$('fadeTxt').textContent=`載入素材 ${d} / ${n}`})).then(()=>{$('fadeTxt').textContent='';beginRun(st,o)})}
-function beginRun(st,o){const snap=o.resume||null,diff=D.DIFFS.find(d=>d.id===(snap?snap.diff:o.diff||'n'))||D.DIFFS[0],base=baseStats();
-  RUN={stage:st,diff,lv:stageLv(st),total:st.type==='main'?RL.rooms:RL.matRooms,roomN:0,perks:{},curses:[],gold:0,shards:0,dust:0,crystals:0,kills:0,elites:0,time:0,cleared:0,
+function beginRun(st,o){const snap=o.resume||null,tw=st.type==='tower',diff=tw?towerDiff(st.seg):D.DIFFS.find(d=>d.id===(snap?snap.diff:o.diff||'n'))||D.DIFFS[0],base=baseStats();
+  RUN={stage:st,diff,lv:stageLv(st),total:tw?RL.tower.floors:st.type==='main'?RL.rooms:RL.matRooms,tw:tw?{start:st.seg,segs:0,bank:{xp:0,gold:0,shards:0,dust:0,crystals:0,gear:[]}}:null,roomN:0,perks:{},curses:[],gold:0,shards:0,dust:0,crystals:0,kills:0,elites:0,time:0,cleared:0,
     rerolls:base.rerolls,revived:false,phoenix:false,state:'enter',base,seed:(Math.random()*1e9)|0,dmgDone:0,rlv:1,xp:0,need:xpNeedRun(1),cq:[],choosing:false,picks:0,chest:[],runeLoot:[],ev:{},acts:[],actUsed:0};
-  const R=seeded(RUN.seed^0x5f3);let last='';for(const n of RL.eventRooms){let e;do{e=wpick(D.EVENTS.map(x=>[x.id,x.w]),R)}while(e===last);RUN.ev[n]=last=e}
+  const R=seeded(RUN.seed^0x5f3);let last='';for(const n of RL.eventRooms){let e;do{e=wpick(D.EVENTS.map(x=>[x.id,x.w]),R)}while(e===last);RUN.ev[n]=last=e}if(tw)towerEvents();
   RUN.acts=(SAVE.actEq||[]).filter(id=>unlocked('act:'+id)).slice(0,unlocked('slot:act2')?2:1).map(id=>({id,t:0}));
-  if(snap){for(const k of['perks','curses','gold','shards','dust','crystals','kills','elites','time','cleared','rerolls','revived','phoenix','seed','rlv','xp','chest','ev','picks'])if(snap[k]!=null)RUN[k]=JSON.parse(JSON.stringify(snap[k]));RUN.need=xpNeedRun(RUN.rlv)}
+  if(snap){for(const k of['perks','curses','gold','shards','dust','crystals','kills','elites','time','cleared','rerolls','revived','phoenix','seed','rlv','xp','chest','ev','picks','tw'])if(snap[k]!=null)RUN[k]=JSON.parse(JSON.stringify(snap[k]));RUN.need=xpNeedRun(RUN.rlv)}
   runStats();RUN.hp=snap?Math.max(1,Math.round(RUN.maxHp*snap.hpK)):RUN.maxHp;if(!snap){SAVE.runs++;save()}
   tel(snap?'run_resume':'run_start',{ch:st.id,room:snap?snap.roomN:1,power:telPower(),hp:RUN.maxHp,acts:RUN.acts.map(a=>a.id),rerolls:RUN.rerolls});
-  showHubScene(false);$('hub').hidden=true;$('title').hidden=true;$('hud').hidden=false;$('hudStage').textContent=st.ch+' · '+st.name+(diff.id!=='n'?' · '+diff.n:'');$('hudStage').style.color=diff.id!=='n'?diff.col:'';
+  showHubScene(false);$('hub').hidden=true;$('title').hidden=true;$('hud').hidden=false;$('hudStage').textContent=st.ch+' · '+st.name+(diff.id!=='n'?' · '+diff.n:'');$('hudStage').style.color=diff.id!=='n'?diff.col:'';if(tw)towerHud();
   if(!P.c){P.c=makeHero(.78)}if(!P.sh)P.sh=shadowFor(.5);scene.add(P.c.root);P.c.root.visible=true;P.sh.visible=true;P.shieldUp=false;P.amb=false;P.atkN=0;
   P.dead=false;P.c.one=null;P.c.cur='';play(P.c,'Idle_Combat',0);G.mode='run';G.paused=false;clearAllies();buildActBtns();
   enterRoom(snap?snap.roomN:1).then(()=>{if(snap){toast('從第 '+RUN.roomN+' 間繼續');syncAllies();return}
@@ -29,7 +29,7 @@ function beginRun(st,o){const snap=o.resume||null,diff=D.DIFFS.find(d=>d.id===(s
     if(b.fx.has('fx_orb'))applyPerk('orbit',true);if(tal('t_start'))give('c','先知');if(milestone('ms_rare'))give('r','亡者的饋贈');if(milestone('ms_epic'))give('e','不朽傳承')});
   $('joyHint').style.opacity='1';setTimeout(()=>$('joyHint').style.opacity='0',4500)}
 function snapRun(){if(!RUN||RUN.ended)return;const s={id:RUN.stage.id,diff:RUN.diff.id,roomN:RUN.roomN,hpK:clamp(RUN.hp/RUN.maxHp,.05,1),at:Date.now()};
-  for(const k of['perks','curses','gold','shards','dust','crystals','kills','elites','time','cleared','rerolls','revived','phoenix','seed','rlv','xp','chest','ev','picks'])s[k]=RUN[k];SAVE.run=s;save()}
+  for(const k of['perks','curses','gold','shards','dust','crystals','kills','elites','time','cleared','rerolls','revived','phoenix','seed','rlv','xp','chest','ev','picks','tw'])s[k]=RUN[k];SAVE.run=s;save()}
 
 /* ================= 房間 ================= */
 function enterRoom(n){RUN.roomN=n;RUN.wave=0;RUN.waveQ=false;RUN.state='enter';RUN.waves=null;RUN.roomT=0;RUN.forced=false;clearCombat();const type=roomType(n),evId=type==='event'?RUN.ev[n]:null;RUN.type=type;
@@ -39,11 +39,11 @@ function enterRoom(n){RUN.roomN=n;RUN.wave=0;RUN.waveQ=false;RUN.state='enter';R
   if(RUN.base.runeSet.def>=4)P.shieldUp=true;
   pLight.intensity=.9;camSnap();snapRun();updHud();
   const lab=type==='boss'?'首領':type==='elite'?'菁英':type==='event'?D.EVENTS.find(e=>e.id===evId).n:'';
-  $('hudFloor').textContent=`第 ${n} / ${RUN.total} 間`+(lab?' · '+lab:'');$('hudFloor').className=type;
+  $('hudFloor').textContent=(RUN.stage.type==='tower'?`第 ${twFloor(n)} 層`:`第 ${n} / ${RUN.total} 間`)+(lab?' · '+lab:'');if(RUN.stage.type==='tower'&&twFloor(n)>twState().top){twState().top=twFloor(n)}$('hudFloor').className=type;
   const th=D.THEMES[RUN.stage.theme];
   if(type==='event'){const ev=D.EVENTS.find(e=>e.id===evId);return fadeTo(false).then(()=>{banner(ev.n,ev.d,ev.col);later(.5,()=>{if(RUN&&RUN.roomN===n&&RUN.state==='enter'){RUN.state='event';processQueue()}})})}
   RUN.cm=type==='boss'?1:crowdMul();RUN.waves=genWaves(n,type);
-  return fadeTo(false).then(()=>{if(type==='boss'){const b=[].concat(RUN.stage.boss).map(k=>D.ENEMIES[k].n).join(' & ');banner('首領之間',b,'#ff8a4a')}else if(type==='elite')banner('菁英之間','擊敗菁英，獲得稀有以上技能','#ffd04a');else if(n===1)banner(RUN.stage.name,RUN.stage.ch,th.torch);
+  return fadeTo(false).then(()=>{if(type==='boss'){const b=[].concat(RUN.stage.boss).map(k=>D.ENEMIES[k].n).join(' & ');banner('首領之間',b,'#ff8a4a')}else if(type==='elite')banner('菁英之間','擊敗菁英，獲得稀有以上技能','#ffd04a');else if(n===1)banner(RUN.stage.type==='tower'?'第 '+twFloor(1)+' 層':RUN.stage.name,RUN.stage.type==='tower'?RUN.stage.name.split(' · ')[1]:RUN.stage.ch,th.torch);
     later(type==='boss'?1.3:type==='elite'?1:.45,()=>{if(RUN&&RUN.roomN===n&&RUN.state==='enter'){RUN.state='fight';spawnWave();later(.5,processQueue)}})})}
 // 怪物數量倍率：章節越後面越多（RL.chapterCrowd），房間越深越多（RL.depthCrowd）
 function chapterIdx(st){const main=D.STAGES.filter(s=>s.type==='main');const i=main.indexOf(st);if(i>=0)return i;return Math.max(0,main.filter(s=>s.lv<=st.lv).length-1)}
@@ -53,9 +53,9 @@ function genWaves(n,type){const st=RUN.stage,R=seeded(RUN.seed+n*131),df=RUN.dif
   const fill=b=>{const out={};let guard=0;while(b>.4&&guard++<40){const ok=pool.filter(([k])=>cost(k)<=b+.5);const k=ok.length?wpick(ok,R):pool.reduce((a,c)=>cost(c[0])<cost(a[0])?c:a)[0];out[k]=(out[k]||0)+1;b-=cost(k)}
     return Object.entries(out).map(([k,c])=>({k,n:c,aff:df.affix}))};
   if(type==='boss')return[[].concat(st.boss).map(k=>({k,n:1}))];
-  const cm=crowdMul(),budget=(st.type==='mat'?3+n*.8:RL.roomBudget.base+RL.roomBudget.per*n)*(df.count||1)*cm,W=RL.waves||{two:8,three:99},wp=df.waveP||.35;
+  const tb=RL.tower.budget,bn=st.type==='tower'?Math.min(RL.rooms,tb.base+tb.seg*st.seg+tb.per*n):n,cm=crowdMul(),budget=(st.type==='mat'?3+n*.8:RL.roomBudget.base+RL.roomBudget.per*bn)*(df.count||1)*cm,W=RL.waves||{two:8,three:99},wp=df.waveP||.35;
   if(type==='elite'){const ek=st.elite[Math.floor(R()*st.elite.length)];return[[{k:ek,n:1,elite:true}].concat(fill(budget*.45)),fill(budget*.4)]}
-  const nW=n>=W.three&&R()<wp*.6?3:n>=W.two&&R()<wp?2:1;if(nW===1)return[fill(budget)];
+  const nW=bn>=W.three&&R()<wp*.6?3:bn>=W.two&&R()<wp?2:1;if(nW===1)return[fill(budget)];
   const per=budget*(1+.15*(nW-1))/nW,out=[];for(let i=0;i<nW;i++)out.push(fill(per));return out}
 function spawnWave(){RUN.waveQ=false;const w=RUN.waves&&RUN.waves[RUN.wave];if(!w)return;const spots=[];RUN.waveN=w.reduce((s,g)=>s+g.n,0);
   const free=(minP,minS)=>{let x,z,tries=0;do{x=rnd(-HX+1.2,HX-1.2);z=rnd(-HZ+1.5,HZ-7.5);tries++}while(tries<60&&(Math.hypot(x-P.x,z-P.z)<minP||blocked(x,z,.6)||spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<minS)));return[x,z]};
@@ -72,6 +72,7 @@ function earlyWave(){if(!RUN||RUN.waveQ||!(RUN.state==='fight')||!RUN.waves||RUN
 function waveCleared(){if(!RUN||!(RUN.state==='fight'||RUN.state==='ritual'))return;if(enemies.some(o=>!o.dead))return;if(RUN.waveQ)return;
   if(RUN.waves&&RUN.wave<RUN.waves.length-1){RUN.wave++;RUN.waveQ=true;banner('下一波','敵人逼近','#ff8a4a');later(.6,()=>{if(RUN&&RUN.state==='fight')spawnWave()});return}
   const wasRitual=RUN.state==='ritual';RUN.state='clear';for(const l of loot)l.mag=true;RUN.cleared++;track('room');tel('room',{type:RUN.type,t:Math.round(RUN.roomT||0),hp:telHp(),rlv:RUN.rlv,dmg:Math.round(RUN.dmgDone||0)});
+  if(RUN.type==='boss'&&RUN.stage.type==='tower'){later(.6,towerSegClear);return}
   if(RUN.type==='boss'||(RUN.stage.type==='mat'&&RUN.roomN===RUN.total)){later(.6,()=>{RUN.state='won';banner('副本完成',RUN.stage.name,'#e2b84d');once(P.c,'Cheer');later(2.2,()=>endRun(true))});return}
   if(wasRitual){const ok=RUN.ritT>0;$('hudTimer').hidden=true;if(ok){banner('儀式完成','選擇一項傳說技能','#c38cff');RUN.cq.push('legend')}else banner('儀式結束','時間到了，祭壇沉寂了','#8a8090')}
   if(RUN.type==='elite')RUN.cq.push('elite');
@@ -152,22 +153,23 @@ function startRitual(){RUN.state='ritual';RUN.ritT=25;$('hudTimer').hidden=false
 
 /* ================= 結算 ================= */
 function endRun(win){if(!RUN||RUN.ended)return;RUN.ended=true;G.paused=true;$('perk').hidden=true;const st=RUN.stage,rw=st.reward||{},df=RUN.diff,total=RUN.total,done=win?total:RUN.cleared,b=RUN.base;
-  const key=st.id+(df.id==='n'?'':':'+df.id),first=win&&!SAVE.clear[key],firstN=first&&df.id==='n',lvK=st.type==='mat'?1+(RUN.lv-st.lv)*.12:1,lm=df.loot;
-  const xp=Math.round((win?rw.xp:rw.xp*.5*done/total)*lvK*(first?1.5:1)*(1+(lm-1)*.5)+RUN.kills);
-  const gold=Math.round((RUN.gold+(win?(rw.gold||0)*lvK:0))*b.goldM*lm),shards=Math.round((RUN.shards+(win?(rw.shards||0)*lvK:0))*b.lootM*lm);
-  const dust=Math.round((RUN.dust+(win?(rw.dust||0)*lvK:0))*lm),crystals=Math.round(RUN.crystals+(win?(rw.crystals||0)*lvK:0)+(firstN&&st.first?st.first.crystals:0));
-  const gear=RUN.chest.slice();if(win)for(let i=0;i<(rw.gear||0)+(first?1:0);i++)gear.push(genGear(st.lv+ri(0,2)+(df.id==='x'?3:df.id==='h'?1:0),null,first&&i===0?2:df.id==='x'?2:df.id==='h'?1:null,{diff:df}));
+  const twr=st.type==='tower',key=st.id+(df.id==='n'?'':':'+df.id),first=!twr&&win&&!SAVE.clear[key],firstN=first&&df.id==='n',lvK=st.type==='mat'?1+(RUN.lv-st.lv)*.12:1,lm=df.loot;
+  // 骨塔：只結算「已存入」的段落獎勵 + 局內撿到的，沒打完的段落不給通關獎勵
+  const B=twr?RUN.tw.bank:null,xp=twr?Math.round(B.xp+RUN.kills):Math.round((win?rw.xp:rw.xp*.5*done/total)*lvK*(first?1.5:1)*(1+(lm-1)*.5)+RUN.kills);
+  const gold=twr?Math.round((RUN.gold+B.gold)*b.goldM):Math.round((RUN.gold+(win?(rw.gold||0)*lvK:0))*b.goldM*lm),shards=twr?Math.round((RUN.shards+B.shards)*b.lootM):Math.round((RUN.shards+(win?(rw.shards||0)*lvK:0))*b.lootM*lm);
+  const dust=twr?RUN.dust+B.dust:Math.round((RUN.dust+(win?(rw.dust||0)*lvK:0))*lm),crystals=twr?RUN.crystals+B.crystals:Math.round(RUN.crystals+(win?(rw.crystals||0)*lvK:0)+(firstN&&st.first?st.first.crystals:0));
+  const gear=RUN.chest.slice();if(twr)gear.push(...B.gear);else if(win)for(let i=0;i<(rw.gear||0)+(first?1:0);i++)gear.push(genGear(st.lv+ri(0,2)+(df.id==='x'?3:df.id==='h'?1:0),null,first&&i===0?2:df.id==='x'?2:df.id==='h'?1:null,{diff:df}));
   const runes=[];if(win&&rw.rune)for(let i=0;i<rw.rune;i++)runes.push(genRune(wpick([[1,60],[2,30],[3,10]])));
-  if(win)SAVE.clear[key]=(SAVE.clear[key]||0)+1;SAVE.gold+=gold;SAVE.shards+=shards;SAVE.dust+=dust;SAVE.crystals+=crystals;for(const g of gear)addGear(g);for(const r of runes)SAVE.runes.push(r);
+  if(win&&!twr)SAVE.clear[key]=(SAVE.clear[key]||0)+1;SAVE.gold+=gold;SAVE.shards+=shards;SAVE.dust+=dust;SAVE.crystals+=crystals;for(const g of gear)addGear(g);for(const r of runes)SAVE.runes.push(r);
   SAVE.kills=(SAVE.kills||0)+RUN.kills;SAVE.run=null;
   tel('run_end',{win,quit:!!RUN.quit,first,done,total,t:Math.round(RUN.time),kills:RUN.kills,elites:RUN.elites,rlv:RUN.rlv,picks:RUN.picks,perks:telPerks(),streak:RUN.bestStreak||0,au:typeof SFX!=='undefined'&&SFX.ctx?SFX.ctx.state:'none',curses:RUN.curses.join(' '),xp,gold,gear:gear.length,by:RUN.lastBy||''});
   const unl=[];if(firstN&&st.first)for(const u of st.first.unlock){if(!SAVE.unl.includes(u)){SAVE.unl.push(u);unl.push(u)}if(u.startsWith('act:')&&(SAVE.actEq||[]).length<(unlocked('slot:act2')?2:1)){SAVE.actEq=(SAVE.actEq||[]).concat(u.slice(4))}}
   const lv0=SAVE.lvl;SAVE.xp+=xp;while(SAVE.xp>=xpNeed(SAVE.lvl)){SAVE.xp-=xpNeed(SAVE.lvl);SAVE.lvl++}
   if(win&&st.type==='main'){track('main');ach('clear:'+st.id);if(df.id!=='n')ach('diff:h');const cnt={};for(const id in RUN.perks){const p=D.PERKS.find(x=>x.id===id);if(p&&p.sch!=='gen')cnt[p.sch]=(cnt[p.sch]||0)+1}for(const s in cnt)if(cnt[s]>=4)ach('school:'+s)}
   if(win&&st.type==='mat')track('mat');ach('lv:'+SAVE.lvl);ach('kills:'+SAVE.kills);save();
-  $('resSub').textContent=st.ch+' · '+st.name+(df.id!=='n'?' · '+df.n:'');const t=$('resTitle');t.textContent=win?(first?'首次通關':'通關'):'挑戰失敗';t.className=win?'win':'lose';
+  $('resSub').textContent=st.ch+' · '+st.name+(df.id!=='n'?' · '+df.n:'');const t=$('resTitle');t.textContent=twr?(win?'凱旋下塔':'倒在第 '+twFloor()+' 層'):win?(first?'首次通關':'通關'):'挑戰失敗';t.className=win||(twr&&RUN.tw.segs)?'win':'lose';
   const mm=Math.floor(RUN.time/60),ss=Math.floor(RUN.time%60);
-  $('resStats').replaceChildren(h('div',null,h('b',null,`${done} / ${total}`),h('span',null,'通過房間')),h('div',null,h('b',null,RUN.kills),h('span',null,'擊殺')),h('div',null,h('b',null,'Lv '+RUN.rlv),h('span',null,'局內等級')),h('div',null,h('b',null,`${mm}:${String(ss).padStart(2,'0')}`),h('span',null,'用時')));
+  $('resStats').replaceChildren(twr?h('div',null,h('b',null,twFloor(RUN.state==='won'?RUN.total:RUN.roomN)+' F'),h('span',null,'到達樓層')):h('div',null,h('b',null,`${done} / ${total}`),h('span',null,'通過房間')),h('div',null,h('b',null,RUN.kills),h('span',null,'擊殺')),h('div',null,h('b',null,'Lv '+RUN.rlv),h('span',null,'局內等級')),h('div',null,h('b',null,`${mm}:${String(ss).padStart(2,'0')}`),h('span',null,'用時')));
   const L=$('resLoot');L.replaceChildren();let d=0;const row=(icon,col,txt,val,cls)=>{const e=h('div',{cls:'loot'+(cls?' '+cls:''),style:`animation-delay:${(d++)*.07}s`},svg(icon),h('span',null,txt),val!=null?h('b',null,val):null);e.firstChild.style.color=col;L.append(e)};
   row('xp','#c38cff','帳號經驗','+'+xp);row('gold','#e2b84d','金幣','+'+gold);if(shards)row('shard','#bfe4ff','骨片','+'+shards);if(dust)row('dust','#8fa8ff','符文粉塵','+'+dust);if(crystals)row('crystal','#5affe6','魂晶','+'+crystals);
   for(const g of gear){const r=D.RARITY[g.r];row(D.SLOTS[g.slot].icon,r.col,`${r.n} · ${g.n}`,'Lv'+g.lv)}
@@ -175,8 +177,8 @@ function endRun(win){if(!RUN||RUN.ended)return;RUN.ended=true;G.paused=true;$('p
   if(SAVE.lvl>lv0)row('xp','#e2b84d',`等級提升至 ${SAVE.lvl}，獲得 ${SAVE.lvl-lv0} 天賦點`,null,'lvup');
   for(const m of D.MILESTONES)if(lv0<m.lv&&SAVE.lvl>=m.lv)row('xp','#ffa53a',`里程碑「${m.n}」：${m.d}`,null,'lvup');
   if(firstN&&st.first)row('xp','#8fe36a',st.first.text,null,'lvup');
-  $('resRetry').textContent=st.type==='mat'?`再挑戰（剩 ${matLeft(st)} 次）`:'再挑戰';$('resRetry').disabled=st.type==='mat'&&matLeft(st)<=0;
-  $('resRetry').onclick=()=>{$('result').hidden=true;clearRun();startRun(st.id,{diff:df.id})};$('resHub').onclick=()=>{$('result').hidden=true;toHub()};
+  $('resRetry').textContent=st.type==='mat'?`再挑戰（剩 ${matLeft(st)} 次）`:twr?`從第 ${twMaxSeg()*D.RULES.tower.floors+1} 層出發`:'再挑戰';$('resRetry').disabled=st.type==='mat'&&matLeft(st)<=0;
+  $('resRetry').onclick=()=>{$('result').hidden=true;clearRun();startRun(twr?'tw'+twMaxSeg():st.id,{diff:df.id})};$('resHub').onclick=()=>{$('result').hidden=true;toHub()};
   setTimeout(()=>{$('result').hidden=false;joyReset()},win?200:400)}
 function clearRun(){if(RUN){clearCombat();RUN=null}clearAllies();if(P.shieldFx)P.shieldFx.visible=false}
 function toHub(){fadeTo(true).then(()=>{clearRun();if(P.c){P.c.root.visible=false;P.sh.visible=false}$('hud').hidden=true;$('perk').hidden=true;$('pause').hidden=true;

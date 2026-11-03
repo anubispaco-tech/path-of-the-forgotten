@@ -134,7 +134,7 @@ const curChip=(cur,v)=>{const c=D.CURRENCY[cur];const e=h('span',{cls:'cc'+(SAVE
 
 /* ---------- 出征 ---------- */
 function renderStages(){const box=$('tabStage');box.replaceChildren();
-  if(SAVE.run){const r=SAVE.run,st=D.STAGES.find(s=>s.id===r.id);if(st)box.append(h('div',{cls:'resume'},h('div',null,h('small',null,'副本進行中'),h('b',null,`${st.ch} · ${st.name}`),h('span',null,`第 ${r.roomN} / ${st.type==='main'?D.RULES.rooms:D.RULES.matRooms} 間 · 局內等級 ${r.rlv} · 生命 ${Math.round(r.hpK*100)}%`)),
+  if(SAVE.run){const r=SAVE.run,st=stageFind(r.id);if(st)box.append(h('div',{cls:'resume'},h('div',null,h('small',null,'副本進行中'),h('b',null,`${st.ch} · ${st.name}`),h('span',null,st.type==='tower'?`第 ${st.seg*D.RULES.tower.floors+r.roomN} 層`:`第 ${r.roomN} / ${st.type==='main'?D.RULES.rooms:D.RULES.matRooms} 間 · 局內等級 ${r.rlv} · 生命 ${Math.round(r.hpK*100)}%`)),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>{showModal(h('div',{cls:'resHead'},h('h2',null,'放棄這一局？')),h('p',{cls:'lkNote'},'這一局撿到的金幣、經驗與技能都不會保留。'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn',on:{click:()=>{SAVE.run=null;save();closeModal();renderHub()}}},'放棄')))}}},'放棄'),
       h('button',{type:'button',cls:'btn pri',on:{click:()=>startRun(st.id,{resume:r})}},'繼續')))) }
   const ig=idleGain();box.append(h('div',{cls:'idle'},svg('sweep'),h('div',null,h('b',null,'營地挖掘'),h('span',null,`已累積 ${ig.hrs.toFixed(1)} / ${D.RULES.idleCapH} 小時：金幣 ${ig.gold}、骨片 ${ig.shards}`)),

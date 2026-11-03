@@ -34,6 +34,9 @@ D.STAGES = [
     reward:{ xp:3890, gold:1000, shards:36, gear:3 },
     first:{ crystals:220, unlock:['diff:x'], text:'解鎖地獄難度' } },
 
+  { id:'tw', type:'tower', ch:'骨塔', name:'無盡骨塔', theme:'crypt', lv:1, req:'c1',
+    desc:'墓窖邊緣的骨塔沒有盡頭。每十層一位守塔首領，越往上，亡者越強。' },
+
   { id:'m1', type:'mat', ch:'素材', name:'骨塚', theme:'grave', lv:1, req:null, loot:'shards',
     desc:'無主的骨頭堆成山。骨片用來強化裝備。',
     pool:[['ghoul',4],['necro',2],['guard',1]], elite:['guard'], reward:{ xp:40, gold:20, shards:18 } },

@@ -89,6 +89,7 @@ function sv(tag,attrs,...kids){const e=document.createElementNS(SVGNS,tag);for(c
 // 地圖圖示（以節點為中心、約 ±4 的範圍）
 const MAP_ICON={
   crypt:'M-3 3V-1a3 3 0 016 0v4zM-1 0h2M0-1v2',
+  tower:'M-2 4V-3h4v7zM-2.6-3h5.2M-2.6-3v-1.6h1v.8h1v-.8h1.2v.8h1v-.8h1V-3M-.6 4V2.2a.6.6 0 011.2 0V4M-.4-1h.8',
   abbey:'M-3 3v-4l3-3 3 3v4zM0-6v-3M-1-8h2',
   grove:'M0 4v-3M-3 1l3-5 3 5zM-2-1l2-4 2 4z',
   peak:'M-4 3l3-6 2 3 1-2 2 5zM-1-3l1 1 1-1',
@@ -126,8 +127,8 @@ function renderWorld(box){const W=D.WORLD,Q=qState();
   const front=[...W.road].reverse().find(stageOpen);
   // 節點
   for(const n of W.nodes){const st=stageById(n.id),open=stageOpen(n.id),main=st.type==='main',cl=SAVE.clear[n.id];
-    const npc=Object.keys(D.NPCS).find(k=>D.NPCS[k].where===n.id),mark=npc?npcMark(npc):'';
-    const c=D.THEMES[st.theme].card,r=main?5.2:3.8;
+    const npc=Object.keys(D.NPCS).find(k=>D.NPCS[k].where===n.id),mark=npc?npcMark(npc):'',tw=st.type==='tower';
+    const c=tw?['#2a2418','#14110b','#e2b84d']:D.THEMES[st.theme].card,r=main?5.2:tw?4.4:3.8;
     const g=sv('g',{class:'wmNode'+(open?'':' lock'),transform:`translate(${n.x} ${n.y})`,tabindex:0,role:'button','aria-label':st.name});
     if(n.id===front)g.append(sv('circle',{r:r+3,fill:'none',stroke:'#e2b84d',['stroke-width']:.6,class:'wmPulse'}));
     if(open)g.append(sv('circle',{r:r+1.5,fill:c[2],opacity:.35,filter:'url(#wmGlow)'}));
@@ -137,6 +138,7 @@ function renderWorld(box){const W=D.WORLD,Q=qState();
     if(!open)g.append(sv('path',{d:'M-1.3 0v-1a1.3 1.3 0 012.6 0v1M-1.8 0h3.6v2.4h-3.6z',fill:'#0b0a0e',stroke:'#7a7262',['stroke-width']:.45,transform:'translate(0 .6)'}));
     if(mark){g.append(sv('g',{transform:`translate(${-r*.8} ${-r*.9})`,class:'wmMark'},sv('circle',{r:2.2,fill:mark==='?'?'#ffd04a':'#e2b84d',stroke:'#0b0a0e',['stroke-width']:.5}),sv('text',{y:1.05,['text-anchor']:'middle',['font-size']:3,['font-weight']:900,fill:'#1a1206'},mark)))}
     const label=sv('text',{y:r+4.2,['text-anchor']:'middle',['font-size']:main?3.1:2.5,fill:open?'#efe6d0':'#6a6252',class:'wmLabel'},st.name);g.append(label);
+    if(tw&&open&&twState().best)g.append(sv('text',{y:r+6.6,['text-anchor']:'middle',['font-size']:2.1,fill:'#e2b84d'},'最高 '+twState().best+' 層'));
     if(main&&open){const best=SAVE.clear[n.id+':x']?'地獄':SAVE.clear[n.id+':h']?'困難':cl?'普通':'';if(best)g.append(sv('text',{y:r+7,['text-anchor']:'middle',['font-size']:2.1,fill:best==='地獄'?'#ff6a6a':best==='困難'?'#ffa53a':'#9a927e'},'已通關 '+best))}
     g.addEventListener('click',()=>regionModal(n.id));g.addEventListener('keydown',e=>{if(e.key==='Enter')regionModal(n.id)});s.append(g)}
   wrap.append(s);
@@ -145,7 +147,7 @@ function renderWorld(box){const W=D.WORLD,Q=qState();
     box.append(h('div',{cls:'qMini'},...act.map(q=>{const p=qProg(q),ready=qReady(q);return h('button',{type:'button',cls:'qm'+(ready?' ready':''),on:{click:()=>npcModal(q.npc)}},npcFace(q.npc),
       h('div',null,h('b',null,q.t),h('span',null,qGoal(q)),h('div',{cls:'qbar'},h('i',{style:`width:${p/q.n*100}%`}),h('span',null,`${p} / ${q.n}`))),h('em',null,ready?'領獎':''))})))}}
 function regionModal(id){const st=stageById(id),npc=Object.keys(D.NPCS).find(k=>D.NPCS[k].where===id);
-  const re=()=>{regionModal(id)};const card=st.type==='main'?stageCardMain(st,re):stageCardMat(st,re);
+  const re=()=>{regionModal(id)};const card=st.type==='tower'?towerCard(re):st.type==='main'?stageCardMain(st,re):stageCardMat(st,re);
   const kids=[card];
   if(npc&&stageOpen(id)){const q=curQuest(npc),mark=npcMark(npc);kids.push(h('button',{type:'button',cls:'npcBtn'+(mark==='?'?' ready':''),on:{click:()=>npcModal(npc,re)}},npcFace(npc),
     h('div',null,h('small',null,'區域 NPC'),h('b',null,D.NPCS[npc].n),h('span',null,q?(qReady(q)?'任務完成，點我領獎':`任務：${q.t}`):'任務全部完成')),mark?h('em',null,mark):null))}

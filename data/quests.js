@@ -20,11 +20,12 @@ D.WORLD = {
     { id:'m3', x:12, y:98,  icon:'runes' },
     { id:'c4', x:66, y:52,  icon:'peak' },
     { id:'m4', x:88, y:70,  icon:'mine' },
-    { id:'c5', x:30, y:22,  icon:'abyss' }
+    { id:'c5', x:30, y:22,  icon:'abyss' },
+    { id:'tw', x:7,  y:117, icon:'tower' }
   ],
   // 主線道路（依序連起來）與支線（素材關）
   road:['c1','c2','c3','c4','c5'],
-  side:[['c1','m1'],['c2','m2'],['c3','m3'],['c4','m4']]
+  side:[['c1','m1'],['c2','m2'],['c3','m3'],['c4','m4'],['c1','tw']]
 };
 
 D.NPCS = {

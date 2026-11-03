@@ -31,7 +31,10 @@ D.RULES = {
   pack: 3,                               // 近戰小怪一次 3 隻以上會成群出現
   hitstop: { multi: 3, multiT: .045, elite: .08, boss: .16 }, // 命中停頓：多殺門檻、多殺/菁英/首領停頓秒數
   roomHp: .05,                           // 每往後一間，怪物生命 +5%
-  roomDmg: .012
+  roomDmg: .012,
+  // 無盡骨塔：每段 10 層（第 5 層事件、第 8 層菁英、第 10 層首領），主題依序輪替五章
+  // lv：該段怪物等級 = base + per × 段數；每繞完五章一輪，怪物生命、傷害再乘 (1 + cycHp/cycDmg × 輪數)
+  tower: { floors:10, event:[5], elite:[8], lvBase:3, lvPer:3.2, cycHp:.35, cycDmg:.25, budget:{ base:4, seg:2.5, per:1.5 }, heal:.25 }
 };
 
 /* ---------- 場景主題 ----------
