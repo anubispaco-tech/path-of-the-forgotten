@@ -50,6 +50,9 @@ function doPost(e) {
         return [ts_(x.ts, now), pid, name, dev, clean_(x.ev, 16), clean_(x.ch, 8), num_(x.room, 999),
                 num_(x.acct != null ? x.acct : d.acct, 999), JSON.stringify(det).slice(0, 450), ver];
       });
+      // 工作表列數用完會寫入失敗（2026-11-03 Events 滿 1000 列），先補列
+      const need = ev.getLastRow() + rows.length - ev.getMaxRows();
+      if (need > 0) ev.insertRowsAfter(ev.getMaxRows(), Math.max(need, 2000));
       ev.getRange(ev.getLastRow() + 1, 1, rows.length, EVENT_HEADERS.length).setValues(rows);
     }
 

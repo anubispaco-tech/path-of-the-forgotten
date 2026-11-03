@@ -33,8 +33,11 @@ D.RULES = {
   roomHp: .05,                           // 每往後一間，怪物生命 +5%
   roomDmg: .012,
   // 無盡骨塔：每段 10 層（第 5 層事件、第 8 層菁英、第 10 層首領），主題依序輪替五章
-  // lv：該段怪物等級 = base + per × 段數；每繞完五章一輪，怪物生命、傷害再乘 (1 + cycHp/cycDmg × 輪數)
-  tower: { floors:10, event:[5], elite:[8], lvBase:3, lvPer:3.2, cycHp:.35, cycDmg:.25, budget:{ base:4, seg:2.5, per:1.5 }, heal:.25 }
+  // v0.9.1 怪物強度改成「每層複利」：生命 × gHp^(層-1)、傷害 × gDmg^(層-1)（以 Lv lvBase 為底）
+  //   gHp 1.035 ≈ 每 10 層 ×1.41；gDmg 1.025 ≈ 每 10 層 ×1.28
+  // press：塔之重壓，同一局每多通過一段，怪物生命與傷害再 +8%
+  // lv / lvPer 只用在獎勵與裝備等級；cyc 只影響數量、詞綴、速度、神話掉落
+  tower: { floors:10, event:[5], elite:[8], lvBase:3, lvPer:3.2, gHp:1.035, gDmg:1.025, press:.08, budget:{ base:4, seg:2.5, per:1.5 }, heal:.25 }
 };
 
 /* ---------- 場景主題 ----------

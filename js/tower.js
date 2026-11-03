@@ -20,9 +20,13 @@ function towerStage(k){const src=twMain()[k%twMain().length],lv=twLv(k),f0=k*TW.
     reward:{xp:Math.round(12*Math.pow(lv,1.6)),gold:40+lv*25,shards:3+lv,dust:lv,gear:1},
     first:{crystals:30+k*10,gear:1}}}
 function towerDiff(k){const c=twCycle(k);
-  return{id:'tw',n:c?`第 ${c+1} 輪`:'骨塔',hp:1+TW.cycHp*c,dmg:1+TW.cycDmg*c,loot:1,affix:Math.min(.6,.15+.1*c),count:1+.1*c,spd:Math.min(1.2,1+.03*c),heal:.85,waveP:.6,col:'#c9a86a',mythic:c>=2}}
+  return{id:'tw',n:c?`第 ${c+1} 輪`:'骨塔',hp:1,dmg:1,loot:1,affix:Math.min(.6,.15+.1*c),count:1+.1*c,spd:Math.min(1.2,1+.03*c),heal:.85,waveP:.6,col:'#c9a86a',mythic:c>=2}}
 // startRun / 續玩卡片共用：段落 id 轉成副本
 function stageFind(id){if(/^tw\d+$/.test(id))return towerStage(+id.slice(2));return D.STAGES.find(s=>s.id===id)}
+// 骨塔怪物倍率：每層複利 × 塔之重壓（取代一般副本的等級與房號成長）
+function twPress(){return 1+TW.press*((RUN.tw&&RUN.tw.segs)||0)}
+function twScale(d,summoned){const f=twFloor(),L=TW.lvBase-1,p=twPress();
+  return{hpM:(d.boss?1+L*.25:(1+L*.3)*(summoned?.6:1))*Math.pow(TW.gHp,f-1)*p,dmM:(1+L*.24)*Math.pow(TW.gDmg,f-1)*p}}
 function twFloor(n){return RUN.stage.seg*TW.floors+(n==null?RUN.roomN:n)}
 
 /* ---------- 局內：打倒段落首領 ---------- */
@@ -40,14 +44,14 @@ function towerAsk(first){const st=RUN.stage,B=RUN.tw.bank,next=towerStage(st.seg
   const sum=`已存入：帳號經驗 ${Math.round(B.xp)}、金幣 ${B.gold}、骨片 ${B.shards}`+(B.crystals?`、魂晶 ${B.crystals}`:'')+(B.gear.length?`、裝備 ${B.gear.length} 件`:'');
   $('perkCards').append(
     h('button',{type:'button',cls:'pc',style:'--pc:#e2b84d',on:{click:()=>{closeChoice();towerNext()}}},h('div',{cls:'ic'},svg('xp')),h('b',null,'繼續攀登'),
-      h('span',null,`前往第 ${next.seg*TW.floors+1}–${(next.seg+1)*TW.floors} 層（${src.name} · 怪物 Lv ${next.lv}）。保留技能與等級，回復 ${Math.round(TW.heal*100)}% 生命。`),h('span',{cls:'ex'},'倒下也會保留已存入的獎勵')),
+      h('span',null,`前往第 ${next.seg*TW.floors+1}–${(next.seg+1)*TW.floors} 層（${src.name} · 怪物 Lv ${next.lv}）。保留技能與等級，回復 ${Math.round(TW.heal*100)}% 生命。塔之重壓：怪物再強 ${Math.round(TW.press*100)}%（目前 ×${(1+TW.press*(RUN.tw.segs+1)).toFixed(2)}）。`),h('span',{cls:'ex'},'倒下也會保留已存入的獎勵')),
     h('button',{type:'button',cls:'pc',style:'--pc:#93d95e',on:{click:()=>{closeChoice();RUN.state='won';later(.3,()=>endRun(true))}}},h('div',{cls:'ic'},svg('gold')),h('b',null,'帶著收穫離開'),h('span',null,sum)));
   G.paused=true}
 function towerNext(){const k=RUN.stage.seg+1,st=towerStage(k);RUN.state='trans';
   fadeTo(true).then(()=>ensureAssets(stageAssets(st),(d,n)=>{$('fadeTxt').textContent=`載入素材 ${d} / ${n}`})).then(()=>{$('fadeTxt').textContent='';if(!RUN||RUN.ended)return;
     RUN.stage=st;RUN.diff=towerDiff(k);RUN.lv=st.lv;towerEvents();healP(Math.round(RUN.maxHp*TW.heal),true);towerHud();enterRoom(1)})}
 function towerEvents(){const R=seeded(RUN.seed^(RUN.stage.seg*0x9e3));RUN.ev={};for(const n of TW.event)RUN.ev[n]=wpick(D.EVENTS.map(x=>[x.id,x.w]),R)}
-function towerHud(){$('hudStage').textContent='無盡骨塔 · '+RUN.stage.name.split(' · ')[1]+(twCycle(RUN.stage.seg)?' · '+RUN.diff.n:'');$('hudStage').style.color='#e2b84d'}
+function towerHud(){$('hudStage').textContent='無盡骨塔 · '+RUN.stage.name.split(' · ')[1]+(RUN.tw&&RUN.tw.segs?' · 重壓 ×'+twPress().toFixed(2):'');$('hudStage').style.color='#e2b84d'}
 
 /* ---------- 地圖卡片 ---------- */
 let twSel=null;
