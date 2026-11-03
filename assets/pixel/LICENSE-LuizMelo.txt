@@ -1,0 +1,5 @@
+Monsters Creatures Fantasy by Luiz Melo
+https://luizmelo.itch.io/monsters-creatures-fantasy
+License: free to use in personal and commercial projects; credit appreciated (not required). Do not resell or redistribute the asset pack itself.
+Used here: Skeleton (墓窖看守者 葛雷文), Mushroom (腐林之主 蕈王), repacked into monsters_lm.png.
+Also contains: 0x72 big demon recolored (frost/blue) at x=1200 for 寒牙 / 維薩 (CC0 source).

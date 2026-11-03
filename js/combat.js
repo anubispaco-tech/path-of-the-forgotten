@@ -221,7 +221,7 @@ function updOrbs(dt){if(!orbs.length)return;P.orbA+=dt*3.2;const S=RUN.st;orbs.f
 
 /* ================= 骷髏僕從 ================= */
 function spawnAlly(kind,x,z,life){if(kind==='temp'&&allies.filter(a=>a.life).length>=6)return null;const war=kind==='march';
-  const c=makeActor(war?'sk_warrior':'sk_minion',{scale:war?.62:.52,eye:'#9dff6a',tint:'#d8ffd0',wr:war?'w_axe':'w_blade',emis:'#0a2a08'},'minion');
+  const c=makeActor(war?'sk_warrior':'sk_minion',{scale:war?.62:.52,pixScale:war?1.2:1,eye:'#9dff6a',tint:'#d8ffd0',wr:war?'w_axe':'w_blade',emis:'#0a2a08'},'minion');
   const p=blocked(x,z,.4)?[P.x,P.z]:[x,z];c.root.position.set(p[0],0,p[1]);scene.add(c.root);
   const a={c,x:p[0],z:p[1],yaw:0,atkT:rnd(0,.5),life:life||0,r:.38,kind,sh:shadowFor(.38)};allies.push(a);once(c,'Skeletons_Awaken_Floor',1.6);ringFx(p[0],p[1],1.2,'#9dff6a',.5);emit(p[0],.3,p[1],'#9dff6a',12,2,.6,{up:1.5});return a}
 function syncAllies(){const want=perk('minion')+(perk('L_army')?3:0);let perm=allies.filter(a=>!a.life);

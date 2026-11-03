@@ -150,33 +150,48 @@ function clipFor(c,name){if(!c.own)return CLIPS[name];if(c.own[name])return c.ow
 function act(c,name){if(!c.acts[name]){const clip=clipFor(c,name);if(!clip)return null;const a=c.mixer.clipAction(clip);if(ONCE[name]){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}c.acts[name]=a}return c.acts[name]}
 function play(c,name,fade,ts){if(c.one)return;if(c.pix){c.cur=name;c.ts=ts==null?1:ts;return}if(c.cur===name){if(ts!=null&&c.acts[name])c.acts[name].timeScale=ts;return}const a=act(c,name);if(!a)return;const prev=c.acts[c.cur];a.reset();a.timeScale=ts==null?1:ts;a.setEffectiveWeight(1);a.fadeIn(fade==null?.15:fade).play();if(prev&&prev!==a)prev.fadeOut(fade==null?.15:fade);c.cur=name}
 function once(c,name,ts){if(c.pix){c.one=name;c.cur=name;c.ot=0;c.oneT=(PIX_ONE[name]||.4)/(ts||1)*(name==='Death_A'?1:1.6);return}const a=act(c,name);if(!a)return;const prev=c.acts[c.cur];if(c.one&&c.acts[c.one]&&c.acts[c.one]!==a)c.acts[c.one].fadeOut(.08);c.one=null;a.reset();a.timeScale=ts||1;a.setEffectiveWeight(1);a.fadeIn(.08).play();if(prev&&prev!==a)prev.fadeOut(.08);c.cur=name;c.one=name}
-function flash(c,col,k){if(c.pix){if(k>0)c.mat.color.setRGB(1,col[1]>.5?.55:.3,col[2]>.5?.55:.3);else c.mat.color.setRGB(1,1,1);return}
+function flash(c,col,k){if(c.pix){if(k>0)c.mat.color.setRGB(1,col[1]>.5?.55:.3,col[2]>.5?.55:.3);else c.mat.color.copy(c.base);return}
   for(const m of c.mats){if(k>0)m.emissive.setRGB(col[0]*k,col[1]*k,col[2]*k);else if(m.userData.em)m.emissive.copy(m.userData.em);else m.emissive.setRGB(0,0,0)}}
 function disposeChar(c){if(c.root.parent)c.root.parent.remove(c.root);if(c.pix){c.tex.dispose();c.mat.dispose();return}c.mixer.stopAllAction();for(const m of c.mats)m.dispose()}
 /* ---------- 像素角色（永遠面向鏡頭的 2D 圖，RO 做法） ---------- */
-const PIX={base:null,W:1,H:1};
-function loadPixSheet(){return new Promise(res=>{const img=new Image();img.onload=()=>{const t=new T.Texture(img);t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;PIX.base=t;PIX.W=img.width;PIX.H=img.height;res()};img.onerror=()=>{console.warn('像素素材載入失敗');res()};img.src=D.PIXEL.sheet})}
+const PIX={base:null,W:1,H:1,sh:{}};
+// 載入所有像素素材圖；base 保留給舊程式判斷「像素素材可用」
+function loadPixSheet(){const P=D.PIXEL,src=Object.assign({a:P.sheet},P.sheets||{});pixNorm();
+  return Promise.all(Object.keys(src).map(k=>new Promise(res=>{const img=new Image();img.onload=()=>{const t=new T.Texture(img);t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;PIX.sh[k]={t,W:img.width,H:img.height};res()};img.onerror=()=>{console.warn('像素素材載入失敗',src[k]);res()};img.src=src[k]})))
+    .then(()=>{const a=PIX.sh.a;if(a){PIX.base=a.t;PIX.W=a.W;PIX.H=a.H}})}
+// 舊格式 f:[x,y,w,h]（idle 4 格 + run 4 格）轉成 anim 表
+function pixNorm(){const ch=D.PIXEL.chars;for(const hr of D.PIXEL.heroes||[])ch['hero_'+hr.id]={f:hr.f,tint:hr.tint};for(const k in ch){const d=ch[k];if(d.anim)continue;const[x,y,w,h]=d.f;d.w=w;d.h=h;d.sh=d.sh||'a';
+  d.anim={idle:[x,y,4],run:d.run===false?[x,y,4]:[x+4*w,y,4]}}}
 const PIX_ONE={Death_A:99,Skeletons_Awaken_Floor:1.1,Hit_A:.22,Spellcast_Shoot:.22,Spellcast_Raise:.6,Cheer:1.4,'1H_Melee_Attack_Chop':.4,'2H_Melee_Attack_Chop':.55};
-function pixId(id){const ch=D.PIXEL.chars;return ch[id]?id:(D.PIXEL.alias||{})[id]}
-function makePix(id,o){const d=D.PIXEL.chars[id],[x,y,w,h]=d.f,sc=(d.scale||1)*(o&&o.pixScale||1),px=D.PIXEL.px;
-  const tex=PIX.base.clone();tex.needsUpdate=true;const mat=new T.SpriteMaterial({map:tex,transparent:true,alphaTest:.5});const spr=new T.Sprite(mat);spr.center.set(.5,0);
-  const sw=w*px*sc,sh=h*px*sc;spr.scale.set(sw,sh,1);const root=new T.Group();root.add(spr);const hand=new T.Object3D();hand.position.set(0,sh*.55,.25);root.add(hand);
-  if(o&&o.pixTint)mat.color.set(o.pixTint);
-  const c={pix:true,root,spr,mat,tex,d,x,y,w,h,sw,sh,cur:'Idle',one:null,oneT:0,ot:0,ft:Math.random()*4,ts:1,face:1,mats:[],hand,acts:{}};
-  c.mixer={update:dt=>pixUpdate(c,dt),stopAllAction(){}};pixFrame(c,0,false);return c}
-function pixFrame(c,f,run){const{W,H}=PIX;const fx=c.x+((run&&c.d.run!==false?4:0)+f)*c.w;c.tex.repeat.set(c.face*c.w/W,c.h/H);c.tex.offset.set((c.face>0?fx:fx+c.w)/W,1-(c.y+c.h)/H)}
-function pixUpdate(c,dt){const sy=Math.sin(c.root.rotation.y);if(Math.abs(sy)>.2)c.face=sy>0?1:-1;
+function pixHero(){const L=D.PIXEL.heroes||[],id=SAVE&&SAVE.pixHero;return(L.find(x=>x.id===id)||L[0]||{}).id}
+function pixId(id){const ch=D.PIXEL.chars;if(id==='player')return'hero_'+pixHero();return ch[id]?id:(D.PIXEL.alias||{})[id]}
+function pixOk(id){const d=D.PIXEL.chars[id];return d&&PIX.sh[d.sh||'a']}
+function makePix(id,o){const d=D.PIXEL.chars[id],S=PIX.sh[d.sh||'a'],sc=(d.scale||1)*(o&&o.pixScale||1),px=D.PIXEL.px,w=d.w,h=d.h;
+  const tex=S.t.clone();tex.needsUpdate=true;const mat=new T.SpriteMaterial({map:tex,transparent:true,alphaTest:.5});const spr=new T.Sprite(mat);spr.center.set(.5,0);
+  const sw=w*px*sc,sh=h*px*sc;spr.scale.set(sw,sh,1);const root=new T.Group();root.add(spr);
+  // 手的位置用「身體」高度估，不用含揮刀的整張框
+  const bh=(d.body||h)*px*sc;const hand=new T.Object3D();hand.position.set(0,bh*.55,.25);root.add(hand);
+  const base=new T.Color(1,1,1);const tint=o&&o.pixTint||d.tint;if(tint)base.set(tint);mat.color.copy(base);
+  const c={pix:true,root,spr,mat,tex,S,d,w,h,sw,sh,base,cur:'Idle',one:null,oneT:0,ot:0,ft:Math.random()*4,ts:1,face:1,mats:[],hand,acts:{},fr:-1};
+  c.mixer={update:dt=>pixUpdate(c,dt),stopAllAction(){}};pixFrame(c,'idle',0);return c}
+function pixFrame(c,an,f){const A=c.d.anim[an]||c.d.anim.idle,{W,H}=c.S;const fx=A[0]+(f%A[2])*c.w;
+  c.tex.repeat.set(c.face*c.w/W,c.h/H);c.tex.offset.set((c.face>0?fx:fx+c.w)/W,1-(A[1]+c.h)/H)}
+function pixUpdate(c,dt){const sy=Math.sin(c.root.rotation.y);if(Math.abs(sy)>.2)c.face=(sy>0?1:-1)*(c.d.flip?-1:1);
   if(c.one){c.ot+=dt;c.oneT-=dt;if(c.oneT<=0&&c.one!=='Death_A'){c.one=null;c.cur=''}}
-  const run=/Running|Walking/.test(c.cur);c.ft+=dt*(run?10:5)*(c.ts||1);pixFrame(c,Math.floor(c.ft)%4,run);
-  let sx=1,syy=1,rot=0,op=1;const t=c.ot;
-  if(c.one==='Death_A'){rot=-c.face*Math.min(1,t*4)*Math.PI/2;op=t>.9?Math.max(0,1-(t-.9)*1.5):1}
-  else if(c.one==='Skeletons_Awaken_Floor'){syy=Math.min(1,t/1)}
-  else if(c.one&&/Spellcast|Melee/.test(c.one)){const k=Math.sin(Math.min(1,t/(PIX_ONE[c.one]||.3))*Math.PI);sx=1+k*.12;syy=1-k*.08}
-  else if(c.one==='Hit_A'){sx=1.1;syy=.9}
-  else if(c.one==='Cheer'){syy=1+Math.abs(Math.sin(t*9))*.12}
-  else if(run){syy=1+Math.abs(Math.sin(c.ft*Math.PI))*.05}
+  const A=c.d.anim,run=/Running|Walking/.test(c.cur);let sx=1,syy=1,rot=0,op=1;const t=c.ot;
+  // 有專屬動作圖（大型像素怪）就播圖，沒有就用縮放擠壓模擬
+  const oa=c.one==='Death_A'?'die':c.one==='Hit_A'?'hit':c.one&&/Spellcast|Melee/.test(c.one)?'atk':null;
+  if(oa&&A[oa]){const n=A[oa][2],dur=oa==='die'?.7:Math.max(.2,(c.oneT+t));pixFrame(c,oa,Math.min(n-1,Math.floor(t/dur*n)));
+    if(oa==='die')op=t>1.1?Math.max(0,1-(t-1.1)*1.5):1}
+  else{c.ft+=dt*(run?10:5)*(c.ts||1);pixFrame(c,run?'run':'idle',Math.floor(c.ft));
+    if(c.one==='Death_A'){rot=-c.face*Math.min(1,t*4)*Math.PI/2;op=t>.9?Math.max(0,1-(t-.9)*1.5):1}
+    else if(c.one==='Skeletons_Awaken_Floor'){syy=Math.min(1,t/1)}
+    else if(c.one&&/Spellcast|Melee/.test(c.one)){const k=Math.sin(Math.min(1,t/(PIX_ONE[c.one]||.3))*Math.PI);sx=1+k*.12;syy=1-k*.08}
+    else if(c.one==='Hit_A'){sx=1.1;syy=.9}
+    else if(c.one==='Cheer'){syy=1+Math.abs(Math.sin(t*9))*.12}
+    else if(run&&!A.run2){syy=1+Math.abs(Math.sin(c.ft*Math.PI))*.05}}
   c.spr.scale.set(c.sw*sx,c.sh*syy,1);c.mat.rotation=rot;c.mat.opacity=op}
-function makeActor(model,o,pid){const id=pid&&pixId(pid);if(SAVE&&SAVE.style==='pixel'&&PIX.base&&D.PIXEL&&id)return makePix(id,o);return makeChar(model,o)}
+function makeActor(model,o,pid){const id=pid&&pixId(pid);if(SAVE&&SAVE.style==='pixel'&&D.PIXEL&&id&&pixOk(id))return makePix(id,o);return makeChar(model,o)}
 
 /* ================= 粒子 ================= */
 const PMAX=2000,pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3),PS=[];let pIdx=0;

@@ -76,24 +76,59 @@ D.LOOKS = {
   def:{ body:'mage', head:'hat', back:'none', weapon:'staff', off:'none', eye:0, robe:0 }
 };
 
-/* ---------- 像素角色（彩蛋模式：0x72 DungeonTileset II，CC0） ----------
- * 每個角色：[x, y, 寬, 高]，idle 從 x 開始連續 4 格，run 接在後面 4 格（run:false 代表沿用 idle）
- * 沒列在這裡的怪物，在像素模式下會借用 alias 指定的角色圖 */
+/* ---------- 像素角色（預設風格；3D 模型可在出征頁切換） ----------
+ * a：0x72 DungeonTileset II（CC0）。舊格式 f:[x, y, 寬, 高]，idle 從 x 起 4 格、run 接在後面 4 格（run:false 沿用 idle）
+ * lm：Luiz Melo「Monsters Creatures Fantasy」（免費可商用），w/h + anim 表 [x, y, 格數]，有攻擊、受擊、死亡動作
+ * tint：像素圖色調（同一張圖做出不同怪）；body：身體高度（像素），用來放投射物出手點 */
 D.PIXEL = {
   sheet:'assets/pixel/dungeon_tileset_ii.png', px:.062,
+  sheets:{ lm:'assets/pixel/monsters_lm.png' },
   chars:{
-    player: { f:[128,164,16,28] },
+    minion: { f:[368,88,16,16], tint:'#a8ff98' },
+    // 第一章 灰燼墓窖
     ghoul:  { f:[368,88,16,16] },
     guard:  { f:[368,156,16,20], scale:1.15 },
     necro:  { f:[368,228,16,20], run:false },
-    zealot: { f:[128,100,16,28] },
-    priest: { f:[128,132,16,28] },
-    fanatic:{ f:[128,292,16,28] },
-    warden: { f:[16,334,32,34], scale:1.5 },
-    inquis: { f:[16,428,32,36], scale:1.5 }
+    // 第二章 緋紅修道院
+    zealot: { f:[128,100,16,28], tint:'#ffc4bc' },
+    priest: { f:[128,132,16,28], tint:'#ffd8c8' },
+    fanatic:{ f:[128,292,16,28], scale:1.05 },
+    barb:   { f:[128,68,16,28], tint:'#ff9c8c', scale:1.1 },
+    ranger: { f:[128,36,16,28], tint:'#ffe0b8' },
+    assassin:{ f:[368,348,16,20], tint:'#ffb0b0' },
+    // 第三章 腐化林地
+    mushnub:{ f:[432,112,16,16], run:false, scale:1.15 },
+    ghost:  { f:[368,112,16,16], run:false, tint:'#d8b8ff', scale:1.1 },
+    hywirl: { f:[368,252,16,20], tint:'#c8a8ff', scale:1.1 },
+    // 第四章 銀霜之巔
+    icemin: { f:[432,136,16,16], run:false },
+    iceguard:{ f:[368,180,16,20], tint:'#b8dcff', scale:1.2 },
+    frostghost:{ f:[368,304,16,16], tint:'#a8ecff', scale:1.1 },
+    golem:  { f:[16,334,32,34], tint:'#c4e2ff', scale:.85 },
+    // 第五章 魔淵祭壇
+    imp:    { f:[368,64,16,16], scale:1.1 },
+    // 首領
+    warden: { sh:'lm', w:146, h:57, body:44, scale:1.05, anim:{ idle:[0,0,4], run:[0,57,4], atk:[0,114,8], hit:[0,171,4], die:[0,228,4] } },
+    inquis: { f:[128,100,16,28], tint:'#ff8a80', scale:2.1 },
+    mushking:{ sh:'lm', w:80, h:45, body:40, scale:1.5, tint:'#d8ffb0', anim:{ idle:[0,285,4], run:[0,330,8], atk:[0,375,8], hit:[0,420,4], die:[0,465,4] } },
+    wyrm:   { sh:'lm', w:32, h:36, scale:1.7, anim:{ idle:[1200,0,4], run:[1328,0,4] } },
+    demonR: { f:[16,428,32,36], scale:1.5 },
+    demonB: { sh:'lm', w:32, h:36, scale:1.5, anim:{ idle:[1200,36,4], run:[1328,36,4] } }
   },
-  alias:{ barb:'fanatic', ranger:'priest', assassin:'zealot', ghost:'necro', hywirl:'necro', mushnub:'ghoul', iceguard:'guard', icemin:'ghoul', frostghost:'necro', golem:'guard', imp:'ghoul',
-          mushking:'warden', wyrm:'inquis', demonR:'inquis', demonB:'warden', minion:'ghoul' }
+  alias:{},
+  // 主角像素造型（外觀頁選擇；第一個是預設）
+  heroes:[
+    { id:'lich', n:'亡靈法師', f:[128,164,16,28], tint:'#c4eab8' },
+    { id:'dk',   n:'死亡騎士', f:[128,68,16,28],  tint:'#a8b4cc' },
+    { id:'wiz',  n:'藍袍巫師', f:[128,132,16,28] },
+    { id:'kn',   n:'焰冠騎士', f:[128,100,16,28] },
+    { id:'elf',  n:'精靈遊俠', f:[128,36,16,28] },
+    { id:'elff', n:'精靈獵手', f:[128,4,16,28] },
+    { id:'liz',  n:'蜥蜴術士', f:[128,196,16,28] },
+    { id:'liz2', n:'沼澤蜥蜴', f:[128,228,16,28] },
+    { id:'dw',   n:'金鬚矮人', f:[128,260,16,28] },
+    { id:'dw2',  n:'紅鬚矮人', f:[128,292,16,28] }
+  ]
 };
 
 })(window.POF_DATA);

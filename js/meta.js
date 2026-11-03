@@ -4,8 +4,9 @@
 const KEY='pof_save_v2',KEY_OLD='pof_save_v1';
 let SAVE=null;
 function newSave(){return{v:2,lvl:1,xp:0,gold:0,shards:0,crystals:0,dust:0,tal:{},inv:[],eq:{weapon:null,head:null,armor:null,ring:null,neck:null},runes:[],clear:{},uid:1,q:isTouch?'mid':'high',runs:0,
-  style:'model',look:null,lookSet:false,showGear:true,unl:[],actEq:[],pity:{soul:0,soulL:0,rune:0},daily:null,ach:{},mat:null,idle:{t:Date.now()},kills:0,run:null}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2)return Object.assign(newSave(),s)}catch(e){}
+  style:'pixel',pix8:1,look:null,lookSet:false,showGear:true,unl:[],actEq:[],pity:{soul:0,soulL:0,rune:0},daily:null,ach:{},mat:null,idle:{t:Date.now()},kills:0,run:null}}
+// v0.8：像素成為正式風格，舊存檔切換一次（之後玩家自己選的就不再動）
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2){if(!s.pix8){s.pix8=1;s.style='pixel'}return Object.assign(newSave(),s)}}catch(e){}
   try{const o=JSON.parse(localStorage.getItem(KEY_OLD)||'null');if(o&&o.v===1)return migrate(o)}catch(e){}return null}
 // 舊存檔（v0.4）轉成新格式：稀有度對應、裝備改名、補上解鎖
 function migrate(o){const s=Object.assign(newSave(),{lvl:o.lvl,xp:o.xp,gold:o.gold,shards:o.shards,tal:o.tal||{},clear:o.clear||{},uid:o.uid||1,q:o.q||'mid',runs:o.runs||0,style:o.style||'model',look:o.look||null,lookSet:!!o.lookSet});
@@ -141,7 +142,7 @@ function renderStages(){const box=$('tabStage');box.replaceChildren();
   const acts=D.ACTIVES.filter(a=>unlocked('act:'+a.id));
   if(acts.length){const slots=unlocked('slot:act2')?2:1;SAVE.actEq=(SAVE.actEq||[]).filter(id=>acts.some(a=>a.id===id)).slice(0,slots);
     box.append(title('主動技',`帶 ${slots} 個進副本 · 右下角按鈕施放`),h('div',{cls:'acts'},...acts.map(a=>{const on=SAVE.actEq.includes(a.id);return h('button',{type:'button',cls:'actc'+(on?' on':''),style:'--ac:'+a.col,on:{click:()=>{let L=SAVE.actEq.filter(x=>x!==a.id);if(!on){L.push(a.id);if(L.length>slots)L.shift()}SAVE.actEq=L;save();renderStages()}}},svg(a.icon),h('b',null,a.n),h('span',null,a.d+`（冷卻 ${a.cd} 秒）`))})))}
-  if(PIX.base)box.append(h('div',{cls:'qrow',style:'margin-top:6px'},h('span',null,'角色風格'),h('div',{cls:'seg styleSeg'},h('button',{type:'button','data-s':'model'},'3D 模型'),h('button',{type:'button','data-s':'pixel'},'像素（彩蛋）'))));
+  if(PIX.base)box.append(h('div',{cls:'qrow',style:'margin-top:6px'},h('span',null,'角色風格'),h('div',{cls:'seg styleSeg'},h('button',{type:'button','data-s':'model'},'3D 模型'),h('button',{type:'button','data-s':'pixel'},'像素'))));
   renderWorld(box);
   syncStyleSeg()}
 function stageCardMain(st,re){re=re||renderStages;const lock=st.req&&!SAVE.clear[st.req],cl=SAVE.clear[st.id],c=D.THEMES[st.theme].card;
@@ -247,7 +248,10 @@ function renderTal(){const box=$('tabTal');box.replaceChildren();const pts=talPo
 function setLook(k,v){SAVE.look=Object.assign({},LK.def,SAVE.look||{},{[k]:v});save();rebuildHero();if(hubChar&&Math.random()<.5)once(hubChar,'Cheer',1.6);renderLook()}
 function renderLook(){const box=$('tabLook');box.replaceChildren();const L=Object.assign({},LK.def,SAVE.look||{});
   box.append(title('塑造亡者','隨時可以回來修改'));
-  if(SAVE.style==='pixel')box.append(h('div',{cls:'empty',style:'margin-bottom:10px'},'目前是像素角色模式，外觀只會套用在 3D 模型。'));
+  if(SAVE.style==='pixel'&&D.PIXEL.heroes){const cur=pixHero();
+    box.append(h('div',{cls:'pxPick'},...D.PIXEL.heroes.map(hr=>{const[x,y]=hr.f,k=3;return h('button',{type:'button',cls:'pxH'+(hr.id===cur?' on':''),'aria-label':hr.n,on:{click:()=>{SAVE.pixHero=hr.id;save();rebuildHero();if(hubChar)once(hubChar,'Cheer',1.6);renderLook()}}},
+      h('i',{cls:'npcFace',style:`--k:${k};background-position:${-x*k}px ${-y*k}px;--nc:transparent`}),h('span',null,hr.n))})));
+    box.append(h('div',{cls:'dnote',style:'margin:4px 0 12px'},'像素模式下以上方造型為準；下面的骨架、頭飾、武器設定會套用在 3D 模型（出征頁可切換風格）。'))}
   if(SAVE.showGear&&equipped().some(it=>['weapon','head','armor'].includes(it.slot)))box.append(h('div',{cls:'dnote',style:'margin-bottom:8px'},'「顯示裝備外觀」開啟中：主手、頭飾、布料顏色會跟著裝備。到「裝備」頁可以關閉。'));
   const step=(kind,label)=>{const list=LK[kind],i=Math.max(0,list.findIndex(x=>x.id===L[kind])),go=d=>setLook(kind,list[(i+d+list.length)%list.length].id);
     return h('div',{cls:'lkRow'},h('span',{cls:'lkL'},label),h('button',{type:'button',cls:'lkA','aria-label':'上一個',on:{click:()=>go(-1)}},'‹'),h('b',{cls:'lkV'},list[i].n),h('button',{type:'button',cls:'lkA','aria-label':'下一個',on:{click:()=>go(1)}},'›'))};
@@ -258,10 +262,10 @@ function renderLook(){const box=$('tabLook');box.replaceChildren();const L=Objec
   if(!SAVE.lookSet)box.append(h('div',{cls:'row'},h('button',{type:'button',cls:'btn pri',on:{click:()=>{SAVE.lookSet=true;save();switchTab('tabStage');toast('亡者已甦醒')}}},'就是這副骨頭，出發')));
   box.append(h('p',{cls:'lkNote'},'外觀只影響樣子，不影響數值。'))}
 
-/* ---------- 角色風格（3D／像素彩蛋） ---------- */
+/* ---------- 角色風格（像素／3D 模型） ---------- */
 function setStyle(st){if(!SAVE||SAVE.style===st)return;SAVE.style=st;save();
   if(hubChar){const p=hubChar.root.position.clone(),ry=hubChar.root.rotation.y;disposeChar(hubChar);hubChar=makeHero(.85,.8);hubChar.root.position.copy(p);hubChar.root.rotation.y=ry;hubG.add(hubChar.root);play(hubChar,'Idle')}
   if(P.c){const vis=P.c.root.visible&&!!RUN;disposeChar(P.c);P.c=makeHero(.78);if(RUN){scene.add(P.c.root);P.c.root.position.set(P.x,0,P.z);P.c.root.rotation.y=P.yaw;P.c.root.visible=vis||true;play(P.c,'Idle_Combat',0)}}
   for(const e of enemies){if(e.dead)continue;const d=e.d;disposeChar(e.c);e.c=makeActor(d.model,{scale:d.scale*(e.elite?D.ELITE.scale:1),eye:d.eye,tint:d.tint,recolor:d.recolor,show:d.show,wr:d.wr,wl:d.wl,emis:d.emis},e.key);e.c.root.position.set(e.x,d.fly||0,e.z);e.c.root.rotation.y=e.yaw;scene.add(e.c.root);play(e.c,'Idle_Combat',0)}
-  syncStyleSeg();toast(st==='pixel'?'角色風格：像素（彩蛋）':'角色風格：3D 模型')}
+  syncStyleSeg();toast(st==='pixel'?'角色風格：像素':'角色風格：3D 模型')}
 function syncStyleSeg(){document.querySelectorAll('.styleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===(SAVE&&SAVE.style||'model')))}

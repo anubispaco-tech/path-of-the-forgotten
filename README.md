@@ -82,7 +82,7 @@
 | `__pof.SAVE` | 查看存檔 |
 | `localStorage.removeItem('pof_save_v2')` 後重新整理 | 清除存檔重新開始 |
 
-## 素材授權（全部 CC0，可商用）
+## 素材授權（皆可商用；Luiz Melo 素材不可單獨轉售）
 
 | 素材 | 來源 |
 |---|---|
@@ -91,7 +91,7 @@
 | 墓園道具、枯樹、石拱門 | Kay Lousberg · KayKit Halloween Bits |
 | 怪物（惡魔、蕈王、恐龍、幽魂等） | Quaternius · Ultimate Monsters |
 | 岩石、蘑菇、草叢 | Quaternius · Stylized Nature MegaKit |
-| 像素角色彩蛋 | 0x72 · 16x16 DungeonTileset II |
+| 像素角色（預設） | 0x72 · 16x16 DungeonTileset II（CC0）、Luiz Melo · Monsters Creatures Fantasy |
 
 ## 遊玩數據（v0.5.5）
 
@@ -125,3 +125,10 @@
 - 任務自動追蹤，完成時跳橫幅；回地圖找 NPC 領獎（帳號經驗、金幣、骨片、粉塵、魂晶）
 - 地圖標記：`!` 新任務、`?` 可領獎；任務頁上方也列出進行中的區域任務
 - 存檔：`SAVE.qst = { done, prog, seen }`
+
+## 像素角色正式化（v0.8.0）
+- 像素成為預設風格，舊存檔第一次開啟時自動切換一次（`SAVE.pix8`），之後在出征頁可切回 3D 模型
+- `D.PIXEL.chars`（data/rules.js）每隻怪都有專屬像素圖，沒有共用替身；`tint` 用來替同一張圖染色
+- 第二張圖 `assets/pixel/monsters_lm.png`（`sh:'lm'`）：葛雷文（骷髏劍盾）、蕈王（蘑菇）有攻擊、受擊、死亡動作；寒牙、維薩是 0x72 大惡魔逐像素改色
+- 重新產生 monsters_lm.png：素材原檔 + `pack.py` / `recolor.py`（不在 repo，需要時再請 Claude 產生）
+- 主角像素造型 `D.PIXEL.heroes`（10 種），在「外觀」頁選，存在 `SAVE.pixHero`
