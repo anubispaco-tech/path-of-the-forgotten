@@ -122,6 +122,8 @@ D.PIXEL = {
     demonB: { sh:'lm', w:32, h:36, scale:1.5, anim:{ idle:[1200,36,4], run:[1328,36,4] } }
   },
   alias:{},
+  // PixelLab 8 方向素材包：列在這裡的 id 會讀 assets/pixel/pl/<id>.json，覆蓋上面 chars 的同名設定（檔案不存在就沿用舊圖）
+  packs:[],
   // 主角像素造型（外觀頁選擇；第一個是預設）
   heroes:[
     { id:'lich', n:'亡靈法師', f:[128,164,16,28], tint:'#c4eab8' },
