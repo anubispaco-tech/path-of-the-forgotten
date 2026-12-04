@@ -156,7 +156,12 @@ function disposeChar(c){if(c.root.parent)c.root.parent.remove(c.root);if(c.pix){
 /* ---------- 像素角色（永遠面向鏡頭的 2D 圖，RO 做法） ---------- */
 const PIX={base:null,W:1,H:1,sh:{}};
 // 載入所有像素素材圖；base 保留給舊程式判斷「像素素材可用」
-function loadPixSheet(){const P=D.PIXEL,src=Object.assign({a:P.sheet},P.sheets||{});pixNorm();
+// PixelLab 8 方向素材包（assets/pixel/pl/<id>.json＋png，tools/pack_pixellab.py 產生）；載入失敗就沿用舊圖
+function loadPixPacks(){const L=D.PIXEL.packs||[];return Promise.all(L.map(id=>fetch('assets/pixel/pl/'+id+'.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
+  const k='pl_'+id;D.PIXEL.sheets=D.PIXEL.sheets||{};D.PIXEL.sheets[k]='assets/pixel/pl/'+j.sheet;
+  D.PIXEL.chars[id]=Object.assign({},j,{sh:k,dir:1,tint:(D.PIXEL.chars[id]||{}).packTint})}).catch(()=>{})))}
+function loadPixSheet(){return loadPixPacks().then(loadPixSheet0)}
+function loadPixSheet0(){const P=D.PIXEL,src=Object.assign({a:P.sheet},P.sheets||{});pixNorm();
   return Promise.all(Object.keys(src).map(k=>new Promise(res=>{const img=new Image();img.onload=()=>{const t=new T.Texture(img);t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;PIX.sh[k]={t,W:img.width,H:img.height};res()};img.onerror=()=>{console.warn('像素素材載入失敗',src[k]);res()};img.src=src[k]})))
     .then(()=>{const a=PIX.sh.a;if(a){PIX.base=a.t;PIX.W=a.W;PIX.H=a.H}})}
 // 舊格式 f:[x,y,w,h]（idle 4 格 + run 4 格）轉成 anim 表
@@ -166,7 +171,7 @@ const PIX_ONE={Death_A:99,Skeletons_Awaken_Floor:1.1,Hit_A:.22,Spellcast_Shoot:.
 function pixHero(){const L=D.PIXEL.heroes||[],id=SAVE&&SAVE.pixHero;return(L.find(x=>x.id===id)||L[0]||{}).id}
 function pixId(id){const ch=D.PIXEL.chars;if(id==='player')return'hero_'+pixHero();return ch[id]?id:(D.PIXEL.alias||{})[id]}
 function pixOk(id){const d=D.PIXEL.chars[id];return d&&PIX.sh[d.sh||'a']}
-function makePix(id,o){const d=D.PIXEL.chars[id],S=PIX.sh[d.sh||'a'],sc=(d.scale||1)*(o&&o.pixScale||1),px=D.PIXEL.px,w=d.w,h=d.h;
+function makePix(id,o){const d=D.PIXEL.chars[id],S=PIX.sh[d.sh||'a'],sc=(d.scale||1)*(o&&o.pixScale||1),px=d.px||D.PIXEL.px,w=d.w,h=d.h;
   const tex=S.t.clone();tex.needsUpdate=true;const mat=new T.SpriteMaterial({map:tex,transparent:true,alphaTest:.5});const spr=new T.Sprite(mat);spr.center.set(.5,0);
   const sw=w*px*sc,sh=h*px*sc;spr.scale.set(sw,sh,1);const root=new T.Group();root.add(spr);
   // 手的位置用「身體」高度估，不用含揮刀的整張框
@@ -174,14 +179,22 @@ function makePix(id,o){const d=D.PIXEL.chars[id],S=PIX.sh[d.sh||'a'],sc=(d.scale
   const base=new T.Color(1,1,1);const tint=o&&o.pixTint||d.tint;if(tint)base.set(tint);mat.color.copy(base);
   const c={pix:true,root,spr,mat,tex,S,d,w,h,sw,sh,base,cur:'Idle',one:null,oneT:0,ot:0,ft:Math.random()*4,ts:1,face:1,mats:[],hand,acts:{},fr:-1};
   c.mixer={update:dt=>pixUpdate(c,dt),stopAllAction(){}};pixFrame(c,'idle',0);return c}
-function pixFrame(c,an,f){const A=c.d.anim[an]||c.d.anim.idle,{W,H}=c.S;const fx=A[0]+(f%A[2])*c.w;
-  c.tex.repeat.set(c.face*c.w/W,c.h/H);c.tex.offset.set((c.face>0?fx:fx+c.w)/W,1-(A[1]+c.h)/H)}
-function pixUpdate(c,dt){const sy=Math.sin(c.root.rotation.y);if(Math.abs(sy)>.2)c.face=(sy>0?1:-1)*(c.d.flip?-1:1);
+// 8 方向：rotation.y=0 朝鏡頭（畫面下方）。缺的方向用左右鏡像補，動畫缺就用靜態方向圖＋程式擠壓
+const PIX_D8=['s','se','e','ne','n','nw','w','sw'],PIX_MIR={sw:'se',se:'sw',w:'e',e:'w',nw:'ne',ne:'nw'};
+function pixDir8(c){const r=Math.atan2(Math.sin(c.root.rotation.y),Math.cos(c.root.rotation.y));return PIX_D8[(Math.round(r/(Math.PI/4))+8)%8]}
+function pixDA(c,an){const A=c.d.anim[an],d=c.d8||'s',m=PIX_MIR[d];if(A){if(A[d])return[A[d],1];if(m&&A[m])return[A[m],-1]}return null}
+function pixHas(c,an){return c.d.dir?!!pixDA(c,an):!!c.d.anim[an]}
+function pixFrame(c,an,f){let A,fl=c.face;const{W,H}=c.S;
+  if(c.d.dir){const r=pixDA(c,an)||pixDA(c,'idle');if(r){A=r[0];fl=r[1]}else{const R=c.d.rot,d=c.d8||'s',m=PIX_MIR[d],q=R[d]?[R[d],1]:m&&R[m]?[R[m],-1]:[R.s,1];A=[q[0][0],q[0][1],1];fl=q[1]}}
+  else A=c.d.anim[an]||c.d.anim.idle;
+  const fx=A[0]+(f%A[2])*c.w;c.tex.repeat.set(fl*c.w/W,c.h/H);c.tex.offset.set((fl>0?fx:fx+c.w)/W,1-(A[1]+c.h)/H)}
+function pixUpdate(c,dt){const sy=Math.sin(c.root.rotation.y);if(Math.abs(sy)>.2)c.face=(sy>0?1:-1)*(c.d.flip?-1:1);if(c.d.dir)c.d8=pixDir8(c);
   if(c.one){c.ot+=dt;c.oneT-=dt;if(c.oneT<=0&&c.one!=='Death_A'){c.one=null;c.cur=''}}
   const A=c.d.anim,run=/Running|Walking/.test(c.cur);let sx=1,syy=1,rot=0,op=1;const t=c.ot;
   // 有專屬動作圖（大型像素怪）就播圖，沒有就用縮放擠壓模擬
-  const oa=c.one==='Death_A'?'die':c.one==='Hit_A'?'hit':c.one&&/Spellcast|Melee/.test(c.one)?'atk':null;
-  if(oa&&A[oa]){const n=A[oa][2],dur=oa==='die'?.7:Math.max(.2,(c.oneT+t));pixFrame(c,oa,Math.min(n-1,Math.floor(t/dur*n)));
+  const oa=c.one==='Death_A'?'die':c.one==='Hit_A'?'hit':c.one&&/Spellcast/.test(c.one)&&pixHas(c,'cast')?'cast':c.one&&/Spellcast|Melee/.test(c.one)?'atk':null;
+  const oaA=oa&&pixHas(c,oa)?(c.d.dir?pixDA(c,oa)[0]:A[oa]):null;
+  if(oaA){const n=oaA[2],dur=oa==='die'?.7:Math.max(.2,(c.oneT+t));pixFrame(c,oa,Math.min(n-1,Math.floor(t/dur*n)));
     if(oa==='die')op=t>1.1?Math.max(0,1-(t-1.1)*1.5):1}
   else{c.ft+=dt*(run?10:5)*(c.ts||1);pixFrame(c,run?'run':'idle',Math.floor(c.ft));
     if(c.one==='Death_A'){rot=-c.face*Math.min(1,t*4)*Math.PI/2;op=t>.9?Math.max(0,1-(t-.9)*1.5):1}
@@ -189,7 +202,7 @@ function pixUpdate(c,dt){const sy=Math.sin(c.root.rotation.y);if(Math.abs(sy)>.2
     else if(c.one&&/Spellcast|Melee/.test(c.one)){const k=Math.sin(Math.min(1,t/(PIX_ONE[c.one]||.3))*Math.PI);sx=1+k*.12;syy=1-k*.08}
     else if(c.one==='Hit_A'){sx=1.1;syy=.9}
     else if(c.one==='Cheer'){syy=1+Math.abs(Math.sin(t*9))*.12}
-    else if(run&&!A.run2){syy=1+Math.abs(Math.sin(c.ft*Math.PI))*.05}}
+    else if(run&&!A.run2&&!(c.d.dir&&pixHas(c,'run'))){syy=1+Math.abs(Math.sin(c.ft*Math.PI))*.05}}
   c.spr.scale.set(c.sw*sx,c.sh*syy,1);c.mat.rotation=rot;c.mat.opacity=op}
 function makeActor(model,o,pid){const id=pid&&pixId(pid);if(SAVE&&SAVE.style==='pixel'&&D.PIXEL&&id&&pixOk(id))return makePix(id,o);return makeChar(model,o)}
 
