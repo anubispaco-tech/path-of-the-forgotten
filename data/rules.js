@@ -28,6 +28,14 @@ D.RULES = {
   juice: {                              // 打擊感（js/juice.js）
     vol: .55, knock: 1, fly: 1, debris: 1, overkill: .6,   // 音量、受擊退後、屍體擊飛、碎骨數量倍率、過量傷害門檻（溢出最大生命的比例）
     streak: { window: 4, show: 5, miles: [10,25,50,100], names: ['屠戮','血洗','亡者狂潮','天災降臨'], gold: [6,15,30,60] } },
+  // 像素特效（js/pixfx.js）：pixelfx 輸出的 sprite sheet。fw/fh 單格尺寸、n 格數、cols 欄數、pv 腳底／命中點、sc 縮放、speed 播放速度
+  pixfx: { on: true, px: .062, max: 14, fx: {
+    blizzard: { src: 'assets/pixfx/blizzard.png', fw: 288, fh: 192, n: 103, cols: 9, fps: 30, pv: [144,150], sc: 1, under: true },  // ice/frost-nova（under：畫在角色後面）
+    burst:    { src: 'assets/pixfx/burst.png',    fw: 208, fh: 150, n: 55,  cols: 7, fps: 30, pv: [104,124], sc: 1 },  // arcane/mana-burst
+    shatter:  { src: 'assets/pixfx/shatter.png',  fw: 216, fh: 136, n: 28,  cols: 5, fps: 30, pv: [84,106],  sc: 1 },  // impacts/crit-hit（骨色）
+    march:    { src: 'assets/pixfx/march.png',    fw: 200, fh: 220, n: 68,  cols: 9, fps: 30, pv: [100,192], sc: 1, speed: 1.3, under: true },  // arcane/magic-circle-cast（綠，從光柱開始）
+    step_out: { src: 'assets/pixfx/step_out.png', fw: 136, fh: 96,  n: 32,  cols: 5, fps: 30, pv: [68,80],   sc: .75, speed: 1.3 },  // arcane/blink-out（原地殘影）
+    step_in:  { src: 'assets/pixfx/step_in.png',  fw: 136, fh: 96,  n: 16,  cols: 4, fps: 30, pv: [68,80],   sc: 1, under: true } } }, // arcane/blink-in（落點光環）
   pack: 3,                               // 近戰小怪一次 3 隻以上會成群出現
   hitstop: { multi: 3, multiT: .045, elite: .08, boss: .16 }, // 命中停頓：多殺門檻、多殺/菁英/首領停頓秒數
   roomHp: .05,                           // 每往後一間，怪物生命 +5%
