@@ -90,7 +90,8 @@ D.ACTIVES = [
   { id:'march',    n:'亡者行軍', cd:25, icon:'minion',   col:'#9dff6a', d:'召喚 4 名骷髏戰士，戰鬥 10 秒。' },
   { id:'blizzard', n:'寒冬風暴', cd:28, icon:'frost',    col:'#9fe6ff', d:'凍結所有敵人 2.5 秒，並造成攻擊力 150% 傷害。' },
   { id:'step',     n:'幽影步',   cd:10, icon:'move',     col:'#9fb4ff', d:'朝移動方向瞬移 5 公尺，原地留下爆炸，並短暫無敵。' },
-  { id:'miasma',   n:'瘴毒沼地', cd:24, icon:'plague',   col:'#b0ff3a', d:'腳下展開毒沼 6 秒，範圍內的敵人緩速並持續受傷。' }
+  { id:'miasma',   n:'瘴毒沼地', cd:24, icon:'plague',   col:'#b0ff3a', d:'腳下展開毒沼 6 秒，範圍內的敵人緩速並持續受傷。' },
+  { id:'vortex',   n:'流沙漩渦', cd:26, icon:'nova',     col:'#ffd070', d:'在敵群中央捲起流沙 4 秒，把敵人拉向中心並持續受傷（首領不會被拉動）。' }
 ];
 
 })(window.POF_DATA);

@@ -12,10 +12,10 @@ window.BOT=(()=>{
   if(Math.abs(x)>HX-.6||Math.abs(z)>HZ-.6)c+=1.2;
   let safe=null;
   for(const q of tels){if(q.t<.2+.4*(1-SK))continue;const left=q.dur-q.t;if(left<t-.25||left>t+1.2)continue;const X=q.g.position.x,Z=q.g.position.z;
-   if(q.o.col==='#7dfff0'){const d=Math.hypot(x-X,z-Z);safe=safe==null?d-q.o.r:Math.min(safe,d-q.o.r);continue}
+   if(q.o.col==='#7dfff0'){if(q.kind==='line'){const g=q.o.a,dx=x-X,dz=z-Z,al=dx*Math.sin(g)+dz*Math.cos(g),pe=Math.abs(dx*Math.cos(g)-dz*Math.sin(g)),d=Math.hypot(Math.max(0,-al-.3,al-q.o.len),Math.max(0,pe-q.o.w/2));safe=safe==null?d-.5:Math.min(safe,d-.5);continue}const d=Math.hypot(x-X,z-Z);safe=safe==null?d-q.o.r:Math.min(safe,d-q.o.r);continue}
    if(q.kind==='circle'){const d=Math.hypot(x-X,z-Z)-(q.o.r+.35);if(d<0)c+=7-d*2}
    else{const a=q.o.a,dx=x-X,dz=z-Z,al=dx*Math.sin(a)+dz*Math.cos(a),pe=Math.abs(dx*Math.cos(a)-dz*Math.sin(a));const m=q.o.w/2+.4-pe;if(al>-.4&&al<q.o.len+.4&&m>0)c+=7+m*2}}
-  if(safe!=null&&safe>-.4)c+=6+safe*2;
+  if(safe!=null&&safe>-.4)c+=6+safe*2;if(typeof sands!=='undefined')for(const p of sands)if(!p.foe&&Math.hypot(x-p.x,z-p.z)<p.r)c+=.8;
   for(const b of ebolts){if(Math.hypot(b.x-P.x,b.z-P.z)>2+3*SK)continue;const bx=b.x+b.vx*t,bz=b.z+b.vz*t,d=Math.hypot(x-bx,z-bz);if(d<.95)c+=(.95-d)*5}
   for(const e of enemies){if(e.dead||e.phInv)continue;const d=Math.hypot(x-e.x,z-e.z)-e.r;if(d<1.4)c+=(1.4-d)*2.2;if(e.state==='charge'){const g=e.ai.ang,ex=e.x+Math.sin(g)*12*t,ez=e.z+Math.cos(g)*12*t;if(Math.hypot(x-ex,z-ez)<e.r+.9)c+=5}}
   for(const p of puddles)if(p.kind==='toxic'){const d=Math.hypot(x-p.x,z-p.z)-p.r-.3;if(d<0)c+=1.5}

@@ -31,8 +31,8 @@ D.WORLD = {
 // 第二塊大陸；soon：還沒開放的地點
 D.WORLD2 = {
   name:'瘴霧大陸', map:'map2',
-  nodes:[ { id:'c6', x:64, y:110, icon:'grove' }, { id:'c7', x:30, y:88, icon:'mine' } ], road:['c6','c7'], side:[],
-  soon:[ { x:77, y:68, n:'沉沙神殿' }, { x:22, y:56, n:'墜星浮島' }, { x:62, y:22, n:'亡者王座' } ]
+  nodes:[ { id:'c6', x:64, y:110, icon:'grove' }, { id:'c7', x:30, y:88, icon:'mine' }, { id:'c8', x:77, y:68, icon:'tower' } ], road:['c6','c7','c8'], side:[],
+  soon:[ { x:22, y:56, n:'墜星浮島' }, { x:62, y:22, n:'亡者王座' } ]
 };
 
 D.NPCS = {
@@ -42,7 +42,8 @@ D.NPCS = {
   khass: { n:'旅者 卡薩',     face:[128,196], col:'#5affe6', where:'c4' },
   morv:  { n:'老巫師 莫維',   face:[128,132], col:'#c38cff', where:'c5' },
   mela:  { n:'擺渡婆 梅萊',   face:[128,4],   col:'#a8ff5a', where:'c6' },
-  pika:  { n:'機械師 琵卡',   face:[128,196], col:'#ffa04a', where:'c7' }
+  pika:  { n:'機械師 琵卡',   face:[128,196], col:'#ffa04a', where:'c7' },
+  nefra: { n:'盜墓學者 奈芙拉', face:[128,36], col:'#ffd070', where:'c8' }
 };
 
 D.QUESTS = [
@@ -163,7 +164,24 @@ D.QUESTS = [
     done:'他逃走的時候還在喊加班。', reward:{ xp:3600, crystals:220 } },
   { id:'q7e', npc:'pika', t:'壓力測試', type:'clear', st:'c7', diff:'h', n:1,
     say:'我把他的機甲修好了——開玩笑的！是他自己又修好了。用困難模式幫我再測一次。',
-    done:'測試通過！往沙漠的隧道通了，下面有很老、很老的東西在走路。', reward:{ xp:4000, crystals:240 } }
+    done:'測試通過！往沙漠的隧道通了，下面有很老、很老的東西在走路。', reward:{ xp:4000, crystals:240 } },
+
+  /* ---------- 第八章 沉沙神殿：盜墓學者 奈芙拉 ---------- */
+  { id:'q8a', npc:'nefra', t:'學術性除蟲', type:'kill', k:['scarab','blackscarab'], st:'c8', n:120,
+    say:'小聲一點。我是學者，不是盜墓的——差別在於我會做筆記。聖甲蟲把我的筆記吃了，請你處理一下。',
+    done:'謝謝。我決定改用石板寫。', reward:{ xp:3000, gold:2000 } },
+  { id:'q8b', npc:'nefra', t:'請再死一次', type:'kill', k:['mummy'], st:'c8', n:70,
+    say:'木乃伊倒下以後會再爬起來。文獻說，趁他們還躺著的時候再打一次就好。文獻沒說作者後來怎麼了。',
+    done:'所以文獻是對的。我把作者的名字補上去。', reward:{ xp:3000, dust:130 } },
+  { id:'q8c', npc:'nefra', t:'會走路的石頭', type:'elite', st:'c8', n:4,
+    say:'守衛的石像會動，嚴格來說這是一項重大發現。但它們一直想踩死發現者。',
+    done:'碎片我帶走，論文上會寫你的名字。你有名字嗎？', reward:{ xp:3400, shards:95 } },
+  { id:'q8d', npc:'nefra', t:'沉沙之王', type:'boss', st:'c8', n:1,
+    say:'安卡圖一生氣就會叫來沙暴。壁畫上每個活下來的人都站在柱子後面。記得，是「後面」。',
+    done:'他又躺回去了。我把棺蓋推上，這次推緊一點。', reward:{ xp:4400, crystals:260 } },
+  { id:'q8e', npc:'nefra', t:'同儕審查', type:'clear', st:'c8', diff:'h', n:1,
+    say:'只成功一次的實驗不算數。用困難的方式再做一次，我才能發表。',
+    done:'發表了！天空裡有座島一直在看我們，下次去那裡。', reward:{ xp:4800, crystals:280 } }
 ];
 
 })(window.POF_DATA);

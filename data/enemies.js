@@ -48,9 +48,19 @@ D.ENEMIES = {
   mimic:   { n:'貪吃寶箱', model:'monsters/mushnub', scale:.55, r:.52, hp:260, dmg:30, spd:2.6, ai:'charger', gold:[12,20], xp:5, cost:4, tint:'#d8a860', debris:'#a8783a' },
   scrapbot:{ n:'廢鐵機兵', model:'monsters/cactoro', scale:.55, r:.58, hp:360, dmg:33, spd:1.7, ai:'slammer', gold:[4,7], xp:5, cost:4, recolor:{h:.07,s:.5,l:.8}, debris:'#8a7a6a' },
 
+  // 第八章：沉沙神殿（revive：第一次倒下會爬起來；sand：死後留下流沙）
+  scarab:  { n:'黃金聖甲蟲', model:'monsters/mushnub', scale:.36, r:.36, hp:96, dmg:24, spd:3.7, ai:'chase', gold:[2,4], xp:1, cost:.8, tint:'#ffd070', debris:'#d8a83a' },
+  mummy:   { n:'守陵木乃伊', model:'sk_warrior', scale:.66, r:.46, hp:170, dmg:26, spd:2.2, ai:'chase', gold:[2,5], xp:2, cost:2, revive:.4, tint:'#e0d0a0', wr:'w_blade', debris:'#d8c89a' },
+  sandpriest:{ n:'沙神祭司', model:'sk_mage', scale:.64, r:.42, hp:130, dmg:22, spd:2.1, ai:'caster', gold:[3,5], xp:2, cost:2, wr:'w_staff', bolt:'#ffe08a', shots:5, boltSpd:6.4, tint:'#ffe0a0', debris:'#d8c89a' },
+  dustdevil:{ n:'沙塵惡靈', model:'monsters/hywirl', scale:.52, r:.5, hp:190, dmg:26, spd:2.9, ai:'charger', gold:[3,5], xp:3, cost:2.5, fly:.45, sand:1, recolor:{h:.1,s:.6,l:1.1}, debris:'#d8b070' },
+  blackscarab:{ n:'黑曜聖甲蟲', model:'monsters/cactoro', scale:.5, r:.6, hp:310, dmg:31, spd:2.4, ai:'charger', gold:[4,7], xp:4, cost:3.5, recolor:{h:.6,s:.4,l:.5}, debris:'#3a4a5a' },
+  sandgolem:{ n:'砂岩守衛', model:'monsters/cactoro', scale:.6, r:.62, hp:430, dmg:36, spd:1.6, ai:'slammer', gold:[4,8], xp:5, cost:4, sand:1, recolor:{h:.1,s:.5,l:1}, debris:'#c8a870' },
+
   // 首領（phases：血量門檻，到了就鎖血轉階段；phase：演出，js/chapter2.js 的 PH_ACT）
   goblinking:{ n:'廢鐵之王 · 咕嚕達', model:'monsters/dino', scale:1.3, r:1.2, hp:5400, dmg:39, spd:1.9, ai:'boss', boss:1, gold:[100,130], recolor:{h:.08,s:.6,l:.8}, bolt:'#ff6a2a', minion:'goblin', debris:'#8a7a6a', moves:['bombs','charge','slam','bombs','nova','summon'],
              phases:[.66,.33], phase:'rails', phaseHint:'礦車失控，站到沒有鐵軌的地方', quotes:['「放車！全部放車！」','「剎車？什麼剎車？」'] },
+  pharaoh: { n:'沉沙之王 · 安卡圖', model:'sk_warrior', scale:1.4, r:1.1, hp:6300, dmg:42, spd:1.9, ai:'boss', boss:1, gold:[120,150], tint:'#ffd070', bolt:'#ffe08a', minion:'scarab', debris:'#d8c89a', moves:['sunray','nova','slam','pits','sunray','summon'],
+             phases:[.66,.33], phase:'storm', phaseHint:'沙暴來襲，躲到石柱背風面', quotes:['「讓風記住你。」','「我只是在午睡。」'] },
   hydra:   { n:'沼淵之母 · 墨薩拉', model:'monsters/dino', scale:1.35, r:1.2, hp:4600, dmg:36, spd:1.7, ai:'boss', boss:1, gold:[80,110], recolor:{h:.27,s:.8,l:.8}, bolt:'#b0ff3a', minion:'bogling', moves:['breath','nova','slam','breath','summon'],
              phases:[.66,.33], phase:'submerge', phaseHint:'毒潮將淹沒一切，站進光圈', quotes:['「沉下來……」','「三張嘴都餓了。」'] },
   warden:  { n:'墓窖看守者 · 葛雷文', model:'sk_warrior', scale:1.35, r:1.0, hp:1800, dmg:22, spd:1.9, ai:'boss', boss:1, gold:[30,40], eye:'#ff3a2a', wr:'w_axe', wl:'w_shield', bolt:'#9dff6a', minion:'ghoul', moves:['nova','slam','charge','summon'], phases:[.5], phase:'march', phaseHint:'亡者列隊衝過，站到沒有光的通道', quotes:['「列隊。」'] },

@@ -44,6 +44,11 @@ D.STAGES = [
     pool:[['goblin',6],['bomber',2],['gshaman',2],['rider',2]], late:[['scrapbot',2],['mimic',1]], elite:['scrapbot','rider','mimic'], boss:'goblinking',
     reward:{ xp:7600, gold:1750, shards:58, gear:3 },
     first:{ crystals:300, unlock:['slot:act3'], text:'解鎖主動技第三格' } },
+  { id:'c8', type:'main', cont:2, ch:'第八章', name:'沉沙神殿', theme:'desert', lv:26, req:'c7',
+    desc:'沙子底下埋著一位國王。他把死亡當成午睡，而你剛好把他吵醒。',
+    pool:[['scarab',5],['mummy',3],['sandpriest',3],['dustdevil',3]], late:[['blackscarab',3],['sandgolem',2]], elite:['sandgolem','blackscarab','mummy'], boss:'pharaoh',
+    reward:{ xp:10000, gold:2200, shards:72, gear:4 },
+    first:{ crystals:340, unlock:['act:vortex'], text:'解鎖主動技「流沙漩渦」' } },
 
   { id:'tw', type:'tower', ch:'骨塔', name:'無盡骨塔', theme:'crypt', lv:1, req:'c1',
     desc:'墓窖邊緣的骨塔沒有盡頭。每十層一位守塔首領，越往上，亡者越強。' },

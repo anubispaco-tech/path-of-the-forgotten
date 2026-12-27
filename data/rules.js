@@ -70,6 +70,8 @@ D.THEMES = {
            obstacles:['halloween/tree_dead_large','nature/rock_medium_1','nature/mushroom_redcap'], decor:['nature/fern_1','nature/grass_common_short','nature/mushroom_common','halloween/bone_A'], light:'halloween/post_lantern' } },
   goblin: { name:'地底哥布林城', kind:'dungeon', fog:'#100b07', torch:'#ffa04a', torchCore:'#fff0c8', hemiSky:'#b89878', hemiGround:'#241a12', sun:'#ffd8a8', amb:.68, card:['#33241a','#150f0a','#ffa04a'],
            kit:{ tint:'#d8b898', banner:'banner_thin_yellow', obstacles:['crates_stacked','barrel_large','pillar','trunk_large_A'], decor:['barrel_small','box_small','box_stacked','candle_lit','sword_shield_broken','stool'] } },
+  desert: { name:'沉沙神殿', kind:'dungeon', fog:'#120d08', torch:'#6ad8ff', torchCore:'#e0f8ff', hemiSky:'#d8b888', hemiGround:'#2a2014', sun:'#ffe8b8', amb:.74, card:['#3a2c18','#17120b','#ffd070'],
+           kit:{ tint:'#ffe0a8', banner:'banner_thin_yellow', obstacles:['pillar_decorated','halloween/coffin','pillar','crates_stacked'], decor:['candle_triple','halloween/coffin','box_small','halloween/bone_A','barrel_small'] } },
   frost: { name:'銀霜之巔', kind:'outdoor', fog:'#0c1220', torch:'#9fe6ff', torchCore:'#eafaff', hemiSky:'#b8d0ff', hemiGround:'#1a2232', sun:'#e0ecff', amb:.82, card:['#1a2638','#0e121c','#9fe6ff'],
            ground:['#7f8ea8','#97a6bf','#66748e'], kit:{ tint:'#dbe8ff', rocks:['nature/rock_medium_1','nature/rock_medium_2','nature/rock_medium_3'], big:['nature/rock_big_1','nature/rock_big_2'], trees:['halloween/tree_pine_yellow_large','halloween/tree_pine_yellow_medium','halloween/tree_dead_large'], treeTint:{h:.58,s:.35,l:1.15,add:.08},
            obstacles:['nature/rock_medium_2','halloween/tree_pine_yellow_medium','nature/rock_medium_1','halloween/gravestone'], decor:['nature/rock_medium_2','halloween/bone_A','halloween/ribcage','nature/grass_common_short'], light:'halloween/lantern_standing', snow:true } },
@@ -139,7 +141,7 @@ D.PIXEL = {
     demonR: { f:[16,428,32,36], scale:1.5 },
     demonB: { sh:'lm', w:32, h:36, scale:1.5, anim:{ idle:[1200,36,4], run:[1328,36,4] } }
   },
-  alias:{ bogling:'ghoul', wasp:'ghost', toad:'mushnub', hexer:'necro', brute:'golem', hydra:'wyrm', goblin:'imp', bomber:'assassin', gshaman:'necro', rider:'hywirl', scrapbot:'golem', mimic:'mushnub', goblinking:'demonR' },
+  alias:{ bogling:'ghoul', wasp:'ghost', toad:'mushnub', hexer:'necro', brute:'golem', hydra:'wyrm', goblin:'imp', bomber:'assassin', gshaman:'necro', rider:'hywirl', scrapbot:'golem', mimic:'mushnub', goblinking:'demonR', scarab:'mushnub', blackscarab:'golem', mummy:'guard', sandpriest:'necro', dustdevil:'hywirl', sandgolem:'golem', pharaoh:'inquis' },
   // PixelLab 8 方向素材包：列在這裡的 id 會讀 assets/pixel/pl/<id>.json，覆蓋上面 chars 的同名設定（檔案不存在就沿用舊圖）
   packs:[],
   // 主角像素造型（外觀頁選擇；第一個是預設）
