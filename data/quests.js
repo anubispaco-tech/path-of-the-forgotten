@@ -31,8 +31,8 @@ D.WORLD = {
 // 第二塊大陸；soon：還沒開放的地點
 D.WORLD2 = {
   name:'瘴霧大陸', map:'map2',
-  nodes:[ { id:'c6', x:64, y:110, icon:'grove' } ], road:['c6'], side:[],
-  soon:[ { x:30, y:88, n:'地底哥布林城' }, { x:77, y:68, n:'沉沙神殿' }, { x:22, y:56, n:'墜星浮島' }, { x:62, y:22, n:'亡者王座' } ]
+  nodes:[ { id:'c6', x:64, y:110, icon:'grove' }, { id:'c7', x:30, y:88, icon:'mine' } ], road:['c6','c7'], side:[],
+  soon:[ { x:77, y:68, n:'沉沙神殿' }, { x:22, y:56, n:'墜星浮島' }, { x:62, y:22, n:'亡者王座' } ]
 };
 
 D.NPCS = {
@@ -41,7 +41,8 @@ D.NPCS = {
   sylva: { n:'德魯伊 希爾瓦', face:[128,4],   col:'#8fe36a', where:'c3' },
   khass: { n:'旅者 卡薩',     face:[128,196], col:'#5affe6', where:'c4' },
   morv:  { n:'老巫師 莫維',   face:[128,132], col:'#c38cff', where:'c5' },
-  mela:  { n:'擺渡婆 梅萊',   face:[128,4],   col:'#a8ff5a', where:'c6' }
+  mela:  { n:'擺渡婆 梅萊',   face:[128,4],   col:'#a8ff5a', where:'c6' },
+  pika:  { n:'機械師 琵卡',   face:[128,196], col:'#ffa04a', where:'c7' }
 };
 
 D.QUESTS = [
@@ -145,7 +146,24 @@ D.QUESTS = [
     done:'三張嘴都閉上了。原來這片沼澤的夜晚是有星星的……你幫我看一眼，是嗎？', reward:{ xp:2800, crystals:180 } },
   { id:'q6e', npc:'mela', t:'再渡一次', type:'clear', st:'c6', diff:'h', n:1,
     say:'她會再長出來，頭總是會長出來的。用困難的方式再走一趟，我就載你去山的那一邊。',
-    done:'上船吧。山裡有打鐵聲，聽起來不像人在打。', reward:{ xp:3200, crystals:200 } }
+    done:'上船吧。山裡有打鐵聲，聽起來不像人在打。', reward:{ xp:3200, crystals:200 } },
+
+  /* ---------- 第七章 地底哥布林城：機械師 琵卡 ---------- */
+  { id:'q7a', npc:'pika', t:'員工離職潮', type:'kill', k:['goblin'], st:'c7', n:100,
+    say:'嘿骨頭先生！別打我，我辭職了！老闆把整座城改成一台大機器，每天都有人被捲進去。你幫我讓他們「下班」好不好？',
+    done:'安靜到可以聽見齒輪聲了。我好久沒聽到齒輪聲了。', reward:{ xp:2400, gold:1600 } },
+  { id:'q7b', npc:'pika', t:'引信太短', type:'kill', k:['bomber','gshaman'], st:'c7', n:70,
+    say:'爆破手的引信是我設計的！三秒！結果他們嫌慢，剪到一秒。拜託你去沒收。',
+    done:'你看，剪得亂七八糟。我就說吧。', reward:{ xp:2400, dust:110 } },
+  { id:'q7c', npc:'pika', t:'保固過期', type:'elite', st:'c7', n:4,
+    say:'那些大台的機兵早就過保固了，會自己亂砍。拆掉四台，零件歸我，工錢歸你！',
+    done:'哇，這顆螺絲還是新的！', reward:{ xp:2800, shards:80 } },
+  { id:'q7d', npc:'pika', t:'廢鐵之王', type:'boss', st:'c7', n:1,
+    say:'老闆咕嚕達坐在他的鍋爐機甲裡，一緊張就把所有礦車放出來。站在沒有鐵軌的地方，他就拿你沒辦法。',
+    done:'他逃走的時候還在喊加班。', reward:{ xp:3600, crystals:220 } },
+  { id:'q7e', npc:'pika', t:'壓力測試', type:'clear', st:'c7', diff:'h', n:1,
+    say:'我把他的機甲修好了——開玩笑的！是他自己又修好了。用困難模式幫我再測一次。',
+    done:'測試通過！往沙漠的隧道通了，下面有很老、很老的東西在走路。', reward:{ xp:4000, crystals:240 } }
 ];
 
 })(window.POF_DATA);

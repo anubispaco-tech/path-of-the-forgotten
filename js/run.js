@@ -17,7 +17,7 @@ function beginRun(st,o){const snap=o.resume||null,tw=st.type==='tower',diff=tw?t
   RUN={stage:st,diff,lv:stageLv(st),total:tw?RL.tower.floors:st.type==='main'?RL.rooms:RL.matRooms,tw:tw?{start:st.seg,segs:0,bank:{xp:0,gold:0,shards:0,dust:0,crystals:0,gear:[]}}:null,roomN:0,perks:{},curses:[],gold:0,shards:0,dust:0,crystals:0,kills:0,elites:0,time:0,cleared:0,
     rerolls:base.rerolls,revived:false,phoenix:false,state:'enter',base,seed:(Math.random()*1e9)|0,dmgDone:0,rlv:1,xp:0,need:xpNeedRun(1),cq:[],choosing:false,picks:0,chest:[],runeLoot:[],ev:{},acts:[],actUsed:0};
   const R=seeded(RUN.seed^0x5f3);let last='';for(const n of RL.eventRooms){let e;do{e=wpick(D.EVENTS.map(x=>[x.id,x.w]),R)}while(e===last);RUN.ev[n]=last=e}if(tw)towerEvents();
-  RUN.acts=(SAVE.actEq||[]).filter(id=>unlocked('act:'+id)).slice(0,unlocked('slot:act2')?2:1).map(id=>({id,t:0}));
+  RUN.acts=(SAVE.actEq||[]).filter(id=>unlocked('act:'+id)).slice(0,actSlots()).map(id=>({id,t:0}));
   if(snap){for(const k of['perks','curses','gold','shards','dust','crystals','kills','elites','time','cleared','rerolls','revived','phoenix','seed','rlv','xp','chest','ev','picks','tw'])if(snap[k]!=null)RUN[k]=JSON.parse(JSON.stringify(snap[k]));RUN.need=xpNeedRun(RUN.rlv)}
   runStats();RUN.hp=snap?Math.max(1,Math.round(RUN.maxHp*snap.hpK)):RUN.maxHp;if(!snap){SAVE.runs++;save()}
   tel(snap?'run_resume':'run_start',{ch:st.id,room:snap?snap.roomN:1,power:telPower(),hp:RUN.maxHp,acts:RUN.acts.map(a=>a.id),rerolls:RUN.rerolls});
@@ -163,7 +163,7 @@ function endRun(win){if(!RUN||RUN.ended)return;RUN.ended=true;G.paused=true;$('p
   if(win&&!twr)SAVE.clear[key]=(SAVE.clear[key]||0)+1;SAVE.gold+=gold;SAVE.shards+=shards;SAVE.dust+=dust;SAVE.crystals+=crystals;for(const g of gear)addGear(g);for(const r of runes)SAVE.runes.push(r);
   SAVE.kills=(SAVE.kills||0)+RUN.kills;SAVE.run=null;
   tel('run_end',{win,quit:!!RUN.quit,first,done,total,t:Math.round(RUN.time),kills:RUN.kills,elites:RUN.elites,rlv:RUN.rlv,picks:RUN.picks,perks:telPerks(),streak:RUN.bestStreak||0,au:typeof SFX!=='undefined'&&SFX.ctx?SFX.ctx.state:'none',curses:RUN.curses.join(' '),xp,gold,gear:gear.length,by:RUN.lastBy||''});
-  const unl=[];if(firstN&&st.first)for(const u of st.first.unlock){if(!SAVE.unl.includes(u)){SAVE.unl.push(u);unl.push(u)}if(u.startsWith('act:')&&(SAVE.actEq||[]).length<(unlocked('slot:act2')?2:1)){SAVE.actEq=(SAVE.actEq||[]).concat(u.slice(4))}}
+  const unl=[];if(firstN&&st.first)for(const u of st.first.unlock){if(!SAVE.unl.includes(u)){SAVE.unl.push(u);unl.push(u)}if(u.startsWith('act:')&&(SAVE.actEq||[]).length<actSlots()){SAVE.actEq=(SAVE.actEq||[]).concat(u.slice(4))}}
   const lv0=SAVE.lvl;SAVE.xp+=xp;while(SAVE.xp>=xpNeed(SAVE.lvl)){SAVE.xp-=xpNeed(SAVE.lvl);SAVE.lvl++}
   if(win&&st.type==='main'){track('main');ach('clear:'+st.id);if(df.id!=='n')ach('diff:h');const cnt={};for(const id in RUN.perks){const p=D.PERKS.find(x=>x.id===id);if(p&&p.sch!=='gen')cnt[p.sch]=(cnt[p.sch]||0)+1}for(const s in cnt)if(cnt[s]>=4)ach('school:'+s)}
   if(win&&st.type==='mat')track('mat');ach('lv:'+SAVE.lvl);ach('kills:'+SAVE.kills);save();

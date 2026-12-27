@@ -140,7 +140,7 @@ function renderStages(){const box=$('tabStage');box.replaceChildren();
   const ig=idleGain();box.append(h('div',{cls:'idle'},svg('sweep'),h('div',null,h('b',null,'營地挖掘'),h('span',null,`已累積 ${ig.hrs.toFixed(1)} / ${D.RULES.idleCapH} 小時：金幣 ${ig.gold}、骨片 ${ig.shards}`)),
     h('button',{type:'button',cls:'btn gold sm',disabled:ig.gold<1,on:{click:()=>{const g=idleGain();SAVE.gold+=g.gold;SAVE.shards+=g.shards;SAVE.idle.t=Date.now();save();toast(`領取金幣 ${g.gold}、骨片 ${g.shards}`);renderHub()}}},'領取')));
   const acts=D.ACTIVES.filter(a=>unlocked('act:'+a.id));
-  if(acts.length){const slots=unlocked('slot:act2')?2:1;SAVE.actEq=(SAVE.actEq||[]).filter(id=>acts.some(a=>a.id===id)).slice(0,slots);
+  if(acts.length){const slots=actSlots();SAVE.actEq=(SAVE.actEq||[]).filter(id=>acts.some(a=>a.id===id)).slice(0,slots);
     box.append(title('主動技',`帶 ${slots} 個進副本 · 右下角按鈕施放`),h('div',{cls:'acts'},...acts.map(a=>{const on=SAVE.actEq.includes(a.id);return h('button',{type:'button',cls:'actc'+(on?' on':''),style:'--ac:'+a.col,on:{click:()=>{let L=SAVE.actEq.filter(x=>x!==a.id);if(!on){L.push(a.id);if(L.length>slots)L.shift()}SAVE.actEq=L;save();renderStages()}}},svg(a.icon),h('b',null,a.n),h('span',null,a.d+`（冷卻 ${a.cd} 秒）`))})))}
   box.append(h('div',{cls:'qrow',style:'margin-top:6px'},h('span',null,'美術風格'),h('div',{cls:'seg styleSeg'},h('button',{type:'button','data-s':'paint'},'手繪'),h('button',{type:'button','data-s':'model'},'3D'),h('button',{type:'button','data-s':'pixel'},'像素'))));
   renderWorld(box);

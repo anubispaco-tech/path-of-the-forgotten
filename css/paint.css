@@ -62,3 +62,4 @@ body.paint #bossBar .bn{text-align:left;padding-left:12px}
 /* 主動技名稱不要壓到下一顆按鈕；首領頭像讓開技能列 */
 body.paint #actBtns{gap:24px}
 body.paint #bossBar{top:calc(152px + var(--st))}
+body.paint .tkTree{background:linear-gradient(#0b091266,#0b0912b0),url(../assets/paint/talbg.webp) 50% 0/cover;box-shadow:0 0 0 1px #000,0 0 0 2px #8a6a3a}

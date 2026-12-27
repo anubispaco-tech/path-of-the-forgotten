@@ -235,11 +235,11 @@ function tele(kind,x,z,o,dur,fn){const col=o.col||'#ff3a2a',y=.06;const g=new T.
   const em=new T.MeshBasicMaterial({color:col,transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide}),fm=new T.MeshBasicMaterial({color:col,transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide});
   let edge,fill;
   if(kind==='circle'){edge=new T.Mesh(GEO.ring,em);edge.scale.setScalar(o.r);fill=new T.Mesh(GEO.disc,fm);fill.scale.setScalar(.01)}
-  else{g.rotation.y=o.a;edge=new T.Mesh(GEO.lineFill,em);edge.scale.set(o.w,1,o.len);em.opacity=.22;fill=new T.Mesh(GEO.lineFill,fm);fill.scale.set(o.w,1,.01);fm.opacity=.45}
+  else{g.rotation.y=o.a+Math.PI;edge=new T.Mesh(GEO.lineFill,em);edge.scale.set(o.w,1,o.len);em.opacity=.22;fill=new T.Mesh(GEO.lineFill,fm);fill.scale.set(o.w,1,.01);fm.opacity=.45}
   g.add(edge,fill);tels.push({kind,g,edge,fill,em,fm,o,dur,t:0,fn});return tels[tels.length-1]}
 function updTels(dt){for(let i=tels.length-1;i>=0;i--){const t=tels[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);
   if(t.kind==='circle')t.fill.scale.setScalar(Math.max(.01,t.o.r*k));else t.fill.scale.set(t.o.w,1,Math.max(.01,t.o.len*k));
-  t.em.opacity=(t.kind==='circle'?.6:.18)+Math.sin(t.t*30)*.12;
+  t.em.opacity=(t.kind==='circle'?.6:t.o.hi?.36:.18)+Math.sin(t.t*30)*.12;
   if(t.t>=t.dur){scene.remove(t.g);t.em.dispose();t.fm.dispose();tels.splice(i,1);t.fn&&t.fn()}}}
 function clearTels(){for(const t of tels){scene.remove(t.g);t.em.dispose();t.fm.dispose()}tels.length=0}
 // 擴散環

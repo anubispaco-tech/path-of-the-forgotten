@@ -17,6 +17,7 @@ D.PAINT={
     icemin:{h:2.15}, iceguard:{h:2.7}, frostghost:{h:2.35,float:1}, golem:{h:3.0},
     imp:{h:1.9}, merchant:{h:2.7}, mimic:{h:2.2},
     bogling:{h:2.25}, wasp:{h:1.75,float:1}, toad:{h:1.9}, hexer:{h:2.45}, brute:{h:3.1}, hydra:{h:5.6},
+    goblin:{h:2.0}, bomber:{h:2.15}, gshaman:{h:2.35}, rider:{h:2.7}, scrapbot:{h:2.8}, goblinking:{h:5.8},
     warden:{h:5.4}, inquis:{h:5.2}, mushking:{h:5.0}, wyrm:{h:5.2}, demonR:{h:5.2}, demonB:{h:5.2}
   },
   props:{
@@ -30,6 +31,8 @@ D.PAINT={
     runeped:{h:2.7,r:.55,glow:'#7d9bff'}, shelf:{h:3.0,r:.85}, teal:{h:2.4,r:.8,glow:'#5affe6'}, cart:{h:1.9,r:.85},
     mangrove:{h:4.0,r:.6}, log:{h:1.4,r:.85,glow:'#5affe6'}, wtotem:{h:3.0,r:.5,glow:'#a8ff5a'}, boat:{h:1.6,r:.95},
     reeds:{h:2.4,r:.5}, pitcher:{h:2.4,r:.6}, bogrock:{h:1.8,r:.85}, bogcage:{h:3.0,r:.45,glow:'#a8ff5a'},
+    scrap:{h:1.7,r:.85}, tnt:{h:1.8,r:.6}, tower2:{h:3.8,r:.7}, pot:{h:2.1,r:.7,glow:'#ff8a3a'},
+    glamp:{h:2.9,r:.35,glow:'#ffa04a'}, cannon:{h:1.7,r:.8}, ore:{h:2.1,r:.8}, idol:{h:3.0,r:.6},
     campfire:{h:2.2,r:.95}, stall:{h:3.8,r:1.2}, altar:{h:3.0,r:.95}, well:{h:2.6,r:.95},
     chestopen:{h:2.3,r:.95}, obelisk:{h:3.6,r:.6}, sign:{h:2.2,r:.3}, lantern:{h:2.5,r:.3,glow:'#7dff8a'},
     coin:{h:.55}, shard:{h:.7}, crystal:{h:.75}, heart:{h:.8}, wisp:{h:.95}, tent:{h:4}, cauldron:{h:1.8}, dummy:{h:2.2}
@@ -40,6 +43,7 @@ D.PAINT={
     grove:{ob:['shroom','deadtree','boulder'],boss:'deadtree',deco:['spore','shroom','boulder','spore']},
     frost:{ob:['pine','icecry','snowrock','icegrave'],boss:'icecry',deco:['pine','snowrock','icecry','icegrave']},
     swamp:{ob:['mangrove','log','boat','bogrock','pitcher'],boss:'wtotem',deco:['reeds','reeds','pitcher','bogcage','mangrove','log']},
+    goblin:{ob:['scrap','tnt','ore','cannon','pot'],boss:'idol',deco:['glamp','scrap','tnt','ore','tower2','glamp']},
     abyss:{ob:['spike','totem','cage','brazier'],boss:'spike',deco:['brazier','totem','cage','skulls']},
     grave:{ob:['ribcage','coffin','skulls','cross'],boss:'ribcage',deco:['cross','skulls','bones','coffin']},
     vault:{ob:['goldpile','chest','bust','bars'],boss:'bust',deco:['bars','goldpile','chest','goldpile']},
@@ -48,7 +52,7 @@ D.PAINT={
   },
   // 飛行物：依顏色挑圖
   bolts:{'#b06bff':'bv','#c38cff':'bv','#c06bff':'bv','#9dff6a':'bg','#b0ff3a':'bt','#9fe6ff':'bi','#6ad8ff':'bi','#bfe8ff':'bi','#ff6a2a':'bf','#ffe08a':'bh','#ffe9a0':'bh','#ffd04a':'bh'},
-  bossFace:{warden:'warden',inquis:'inquis',mushking:'mushking',wyrm:'wyrm',demonR:'demonR',demonB:'demonB',hydra:'hydra'},
-  npc:{dorn:'dorn',aldric:'aldric',sylva:'sylva',khass:'khass',morv:'morv',mela:'mela'}
+  bossFace:{warden:'warden',inquis:'inquis',mushking:'mushking',wyrm:'wyrm',demonR:'demonR',demonB:'demonB',hydra:'hydra',goblinking:'goblinking'},
+  npc:{dorn:'dorn',aldric:'aldric',sylva:'sylva',khass:'khass',morv:'morv',mela:'mela',pika:'pika'}
 };
 })(window.POF_DATA);

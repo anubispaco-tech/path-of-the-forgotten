@@ -146,6 +146,10 @@
 - 程式 `js/chapter2.js`：首領階段機制（`phases` 鎖血、`PH_ACT` 演出）、毒息、毒池、第二張地圖
 - 章節加 `cont:2`（骨塔不輪替）；地圖資料 `D.WORLD2`
 
+## v1.2.0
+- `js/talent.js` 天賦樹與本命天賦（`D.KEYSTONES`、`SAVE.key`）
+- `js/bosses.js` 各首領轉階段演出（`PH_ACT.*`）、投彈怪 `lob`、礦車
+
 ## 手繪風格（v1.0.0 起預設）
 - 程式 `js/paint.js`、設定 `data/paint.js`、介面 `css/paint.css`、圖檔 `assets/paint/`
 - 圖檔由 `python tools/build_paint.py <原圖資料夾> .` 切出，尺寸表 `data/paint_meta.js` 自動產生

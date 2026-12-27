@@ -38,7 +38,12 @@ D.STAGES = [
     desc:'大陸另一邊的水是綠的。沉在底下的人，至今還在往上爬。',
     pool:[['bogling',5],['wasp',2],['hexer',2],['toad',2]], late:[['brute',2],['ghost',1]], elite:['brute','toad','hexer'], boss:'hydra',
     reward:{ xp:5600, gold:1350, shards:46, gear:3 },
-    first:{ crystals:260, unlock:['act:miasma'], text:'解鎖主動技「瘴毒沼地」' } },
+    first:{ crystals:260, unlock:['act:miasma'], text:'解鎖主動技「瘴毒沼地」、第七章' } },
+  { id:'c7', type:'main', cont:2, ch:'第七章', name:'地底哥布林城', theme:'goblin', lv:22, req:'c6',
+    desc:'山是空的。裡面住著一群把什麼都拆開、再裝錯回去的傢伙。',
+    pool:[['goblin',6],['bomber',2],['gshaman',2],['rider',2]], late:[['scrapbot',2],['mimic',1]], elite:['scrapbot','rider','mimic'], boss:'goblinking',
+    reward:{ xp:7600, gold:1750, shards:58, gear:3 },
+    first:{ crystals:300, unlock:['slot:act3'], text:'解鎖主動技第三格' } },
 
   { id:'tw', type:'tower', ch:'骨塔', name:'無盡骨塔', theme:'crypt', lv:1, req:'c1',
     desc:'墓窖邊緣的骨塔沒有盡頭。每十層一位守塔首領，越往上，亡者越強。' },
