@@ -28,12 +28,20 @@ D.WORLD = {
   side:[['c1','m1'],['c2','m2'],['c3','m3'],['c4','m4'],['c1','tw']]
 };
 
+// 第二塊大陸；soon：還沒開放的地點
+D.WORLD2 = {
+  name:'瘴霧大陸', map:'map2',
+  nodes:[ { id:'c6', x:64, y:110, icon:'grove' } ], road:['c6'], side:[],
+  soon:[ { x:30, y:88, n:'地底哥布林城' }, { x:77, y:68, n:'沉沙神殿' }, { x:22, y:56, n:'墜星浮島' }, { x:62, y:22, n:'亡者王座' } ]
+};
+
 D.NPCS = {
   dorn:  { n:'守墓人 多恩',   face:[128,260], col:'#e2b84d', where:'c1' },
   aldric:{ n:'叛逃者 艾德里克', face:[128,68],  col:'#7df9ff', where:'c2' },
   sylva: { n:'德魯伊 希爾瓦', face:[128,4],   col:'#8fe36a', where:'c3' },
   khass: { n:'旅者 卡薩',     face:[128,196], col:'#5affe6', where:'c4' },
-  morv:  { n:'老巫師 莫維',   face:[128,132], col:'#c38cff', where:'c5' }
+  morv:  { n:'老巫師 莫維',   face:[128,132], col:'#c38cff', where:'c5' },
+  mela:  { n:'擺渡婆 梅萊',   face:[128,4],   col:'#a8ff5a', where:'c6' }
 };
 
 D.QUESTS = [
@@ -120,7 +128,24 @@ D.QUESTS = [
     done:'殘響消散了。地獄的大門在你面前打開——如果你敢的話。', reward:{ xp:2400, crystals:150 } },
   { id:'q5e', npc:'morv', t:'地獄行者', type:'clear', diff:'x', n:1,
     say:'最後一件事。去任何一章，用地獄難度通關。只有真正被遺忘的人，才敢走那條路。',
-    done:'被遺忘者之路的盡頭……其實是另一條路的起點。大陸的另一邊還有東西在等你。', reward:{ xp:3000, crystals:250 } }
+    done:'被遺忘者之路的盡頭……其實是另一條路的起點。大陸的另一邊還有東西在等你。', reward:{ xp:3000, crystals:250 } },
+
+  /* ---------- 第六章 瘴氣沼澤：擺渡婆 梅萊 ---------- */
+  { id:'q6a', npc:'mela', t:'水面下的手', type:'kill', k:['bogling'], st:'c6', n:80,
+    say:'別看水面，孩子。我瞎了，所以活到現在。底下那些人都是看了一眼才下去的。讓他們躺回去吧。',
+    done:'水聲變輕了。他們謝謝你——大概吧。', reward:{ xp:1800, gold:1200 } },
+  { id:'q6b', npc:'mela', t:'嗡嗡聲', type:'kill', k:['wasp','hexer'], st:'c6', n:60,
+    say:'巫醫養蜂，蜂採毒，毒再餵給沼澤。你從中間打斷它，我的船才划得動。',
+    done:'安靜多了。我聽得見岸在哪裡了。', reward:{ xp:1800, dust:80 } },
+  { id:'q6c', npc:'mela', t:'站得起來的泥巴', type:'elite', st:'c6', n:3,
+    say:'有些泥巴吃了太多骨頭，學會走路了。打碎三隻大的。',
+    done:'泥巴就該是泥巴。', reward:{ xp:2100, shards:60 } },
+  { id:'q6d', npc:'mela', t:'沼淵之母', type:'boss', st:'c6', n:1,
+    say:'墨薩拉有三張嘴，一張說謊，一張唱歌，一張吃人。她潛下去的時候，跟著光站，別跟著歌走。',
+    done:'三張嘴都閉上了。原來這片沼澤的夜晚是有星星的……你幫我看一眼，是嗎？', reward:{ xp:2800, crystals:180 } },
+  { id:'q6e', npc:'mela', t:'再渡一次', type:'clear', st:'c6', diff:'h', n:1,
+    say:'她會再長出來，頭總是會長出來的。用困難的方式再走一趟，我就載你去山的那一邊。',
+    done:'上船吧。山裡有打鐵聲，聽起來不像人在打。', reward:{ xp:3200, crystals:200 } }
 ];
 
 })(window.POF_DATA);

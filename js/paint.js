@@ -207,7 +207,7 @@ const _ptCW=towerCard;towerCard=function(re){return ptBan(_ptCW(re),'tower')};
 const _ptWorld=renderWorld;
 renderWorld=function(box){_ptWorld(box);if(!PT.on())return;const s=box.querySelector('.worldMap');if(!s)return;const ch=[...s.children],defs=ch[0];
   for(const e of ch.slice(1)){if(e.tagName==='rect'||e.tagName==='g'&&!e.classList.contains('wmNode')||e.tagName==='path'&&/z$/i.test(e.getAttribute('d')))e.remove()}
-  defs.after(sv('image',{href:ptUrl('map'),x:0,y:0,width:100,height:150,preserveAspectRatio:'xMidYMid slice'}));
+  defs.after(sv('image',{href:ptUrl(D.WORLD.map||'map'),x:0,y:0,width:100,height:150,preserveAspectRatio:'xMidYMid slice'}));
   defs.append(sv('clipPath',{id:'ptC'},sv('circle',{r:1})));
   s.querySelectorAll('.wmNode').forEach((g,i)=>{const n=D.WORLD.nodes[i],st=stageById(n.id),th=st.type==='tower'?'tower':st.theme,main=st.type==='main',r=main?6.2:4.6,open=!g.classList.contains('lock');
     const base=[...g.children].find(c=>c.tagName==='circle'&&c.getAttribute('fill')!=='none'&&!c.getAttribute('filter'));if(base){base.setAttribute('r',r);base.setAttribute('stroke-width',main?1:.8);

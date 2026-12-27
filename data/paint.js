@@ -16,6 +16,7 @@ D.PAINT={
     mushnub:{h:2.0}, ghost:{h:2.3,float:1}, hywirl:{h:2.5,float:1},
     icemin:{h:2.15}, iceguard:{h:2.7}, frostghost:{h:2.35,float:1}, golem:{h:3.0},
     imp:{h:1.9}, merchant:{h:2.7}, mimic:{h:2.2},
+    bogling:{h:2.25}, wasp:{h:1.75,float:1}, toad:{h:1.9}, hexer:{h:2.45}, brute:{h:3.1}, hydra:{h:5.6},
     warden:{h:5.4}, inquis:{h:5.2}, mushking:{h:5.0}, wyrm:{h:5.2}, demonR:{h:5.2}, demonB:{h:5.2}
   },
   props:{
@@ -27,6 +28,8 @@ D.PAINT={
     ribcage:{h:2.4,r:.95}, coffin:{h:1.9,r:.85}, skulls:{h:1.5,r:.65,glow:'#c08cff'}, cross:{h:2.4,r:.45},
     goldpile:{h:1.6,r:.9}, chest:{h:1.8,r:.75}, bust:{h:2.7,r:.55}, bars:{h:1.5,r:.75},
     runeped:{h:2.7,r:.55,glow:'#7d9bff'}, shelf:{h:3.0,r:.85}, teal:{h:2.4,r:.8,glow:'#5affe6'}, cart:{h:1.9,r:.85},
+    mangrove:{h:4.0,r:.6}, log:{h:1.4,r:.85,glow:'#5affe6'}, wtotem:{h:3.0,r:.5,glow:'#a8ff5a'}, boat:{h:1.6,r:.95},
+    reeds:{h:2.4,r:.5}, pitcher:{h:2.4,r:.6}, bogrock:{h:1.8,r:.85}, bogcage:{h:3.0,r:.45,glow:'#a8ff5a'},
     campfire:{h:2.2,r:.95}, stall:{h:3.8,r:1.2}, altar:{h:3.0,r:.95}, well:{h:2.6,r:.95},
     chestopen:{h:2.3,r:.95}, obelisk:{h:3.6,r:.6}, sign:{h:2.2,r:.3}, lantern:{h:2.5,r:.3,glow:'#7dff8a'},
     coin:{h:.55}, shard:{h:.7}, crystal:{h:.75}, heart:{h:.8}, wisp:{h:.95}, tent:{h:4}, cauldron:{h:1.8}, dummy:{h:2.2}
@@ -36,6 +39,7 @@ D.PAINT={
     abbey:{ob:['column','rack','crates','column'],boss:'column',deco:['candelabra','crates','rack','candelabra']},
     grove:{ob:['shroom','deadtree','boulder'],boss:'deadtree',deco:['spore','shroom','boulder','spore']},
     frost:{ob:['pine','icecry','snowrock','icegrave'],boss:'icecry',deco:['pine','snowrock','icecry','icegrave']},
+    swamp:{ob:['mangrove','log','boat','bogrock','pitcher'],boss:'wtotem',deco:['reeds','reeds','pitcher','bogcage','mangrove','log']},
     abyss:{ob:['spike','totem','cage','brazier'],boss:'spike',deco:['brazier','totem','cage','skulls']},
     grave:{ob:['ribcage','coffin','skulls','cross'],boss:'ribcage',deco:['cross','skulls','bones','coffin']},
     vault:{ob:['goldpile','chest','bust','bars'],boss:'bust',deco:['bars','goldpile','chest','goldpile']},
@@ -44,7 +48,7 @@ D.PAINT={
   },
   // 飛行物：依顏色挑圖
   bolts:{'#b06bff':'bv','#c38cff':'bv','#c06bff':'bv','#9dff6a':'bg','#b0ff3a':'bt','#9fe6ff':'bi','#6ad8ff':'bi','#bfe8ff':'bi','#ff6a2a':'bf','#ffe08a':'bh','#ffe9a0':'bh','#ffd04a':'bh'},
-  bossFace:{warden:'warden',inquis:'inquis',mushking:'mushking',wyrm:'wyrm',demonR:'demonR',demonB:'demonB'},
-  npc:{dorn:'dorn',aldric:'aldric',sylva:'sylva',khass:'khass',morv:'morv'}
+  bossFace:{warden:'warden',inquis:'inquis',mushking:'mushking',wyrm:'wyrm',demonR:'demonR',demonB:'demonB',hydra:'hydra'},
+  npc:{dorn:'dorn',aldric:'aldric',sylva:'sylva',khass:'khass',morv:'morv',mela:'mela'}
 };
 })(window.POF_DATA);

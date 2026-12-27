@@ -33,7 +33,16 @@ D.ENEMIES = {
   // 第五章：魔淵祭壇
   imp:     { n:'魔淵小鬼', model:'monsters/demon', scale:.36, r:.4, hp:70, dmg:16, spd:3.2, ai:'chase', gold:[1,3], xp:1, cost:1, tint:'#ffb0a0' },
 
-  // 首領
+  // 第六章：瘴氣沼澤（pool：死後留下毒池）
+  bogling: { n:'沼澤溺屍', model:'sk_minion', scale:.64, r:.44, hp:95,  dmg:18, spd:2.6, ai:'chase',   gold:[1,3], xp:1, cost:1,   rise:true, eye:'#e8ff5a', tint:'#a8c890', debris:'#7a9a5a' },
+  wasp:    { n:'瘴沼巨蜂', model:'monsters/ghost', scale:.42, r:.38, hp:62, dmg:17, spd:4.1, ai:'chase', gold:[1,3], xp:2, cost:1.5, fly:.75, recolor:{h:.2,s:1,l:1}, debris:'#c8b04a' },
+  toad:    { n:'毒囊巨蟾', model:'monsters/mushnub', scale:.55, r:.56, hp:190, dmg:24, spd:1.9, ai:'charger', gold:[2,4], xp:3, cost:2.5, pool:1, tint:'#a8e0a0', debris:'#7fae5a' },
+  hexer:   { n:'沼地巫醫', model:'sk_mage', scale:.64, r:.42, hp:100, dmg:17, spd:2.1, ai:'caster', gold:[2,4], xp:2, cost:2, eye:'#b0ff3a', rise:true, wr:'w_staff', tint:'#a8c0a0', bolt:'#b0ff3a', shots:3 },
+  brute:   { n:'泥沼巨怪', model:'monsters/cactoro', scale:.6, r:.64, hp:320, dmg:30, spd:1.5, ai:'slammer', gold:[3,6], xp:5, cost:4, pool:1, recolor:{h:.24,s:.6,l:.8}, debris:'#6a5a3a' },
+
+  // 首領（phases：血量門檻，到了就鎖血轉階段；phase：演出，js/chapter2.js 的 PH_ACT）
+  hydra:   { n:'沼淵之母 · 墨薩拉', model:'monsters/dino', scale:1.35, r:1.2, hp:4600, dmg:36, spd:1.7, ai:'boss', boss:1, gold:[80,110], recolor:{h:.27,s:.8,l:.8}, bolt:'#b0ff3a', minion:'bogling', moves:['breath','nova','slam','breath','summon'],
+             phases:[.66,.33], phase:'submerge', phaseHint:'毒潮將淹沒一切，站進光圈', quotes:['「沉下來……」','「三張嘴都餓了。」'] },
   warden:  { n:'墓窖看守者 · 葛雷文', model:'sk_warrior', scale:1.35, r:1.0, hp:1800, dmg:22, spd:1.9, ai:'boss', boss:1, gold:[30,40], eye:'#ff3a2a', wr:'w_axe', wl:'w_shield', bolt:'#9dff6a', minion:'ghoul', moves:['nova','slam','charge','summon'] },
   inquis:  { n:'緋紅大審判官 · 瓦倫', model:'knight', scale:1.3, r:1.0, hp:2400, dmg:26, spd:2.0, ai:'boss', boss:1, gold:[45,60], show:['2H_Sword'], tint:'#ff7a70', bolt:'#ffe08a', minion:'zealot', moves:['nova','slam','charge','summon'] },
   mushking:{ n:'腐林之主 · 蕈王', model:'monsters/mushking', scale:1.15, r:1.0, hp:2600, dmg:28, spd:1.8, ai:'boss', boss:1, gold:[55,70], bolt:'#b0ff3a', minion:'mushnub', moves:['spores','nova','slam','summon'] },

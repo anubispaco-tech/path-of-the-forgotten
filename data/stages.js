@@ -32,7 +32,13 @@ D.STAGES = [
     desc:'瘟疫的源頭不在人間。兩位魔王守著祭壇，等著收割亡魂。',
     pool:[['imp',4],['necro',2],['assassin',2],['barb',1]], late:[['hywirl',1],['golem',1],['ghost',1]], elite:['barb','golem','hywirl'], boss:['demonR','demonB'],
     reward:{ xp:3890, gold:1000, shards:36, gear:3 },
-    first:{ crystals:220, unlock:['diff:x'], text:'解鎖地獄難度' } },
+    first:{ crystals:220, unlock:['diff:x'], text:'解鎖地獄難度、第二塊大陸「瘴霧大陸」' } },
+  // cont:2 = 第二塊大陸；無盡骨塔只輪替第一塊大陸的五章，舊的骨塔進度不受影響
+  { id:'c6', type:'main', cont:2, ch:'第六章', name:'瘴氣沼澤', theme:'swamp', lv:18, req:'c5',
+    desc:'大陸另一邊的水是綠的。沉在底下的人，至今還在往上爬。',
+    pool:[['bogling',5],['wasp',2],['hexer',2],['toad',2]], late:[['brute',2],['ghost',1]], elite:['brute','toad','hexer'], boss:'hydra',
+    reward:{ xp:5600, gold:1350, shards:46, gear:3 },
+    first:{ crystals:260, unlock:['act:miasma'], text:'解鎖主動技「瘴毒沼地」' } },
 
   { id:'tw', type:'tower', ch:'骨塔', name:'無盡骨塔', theme:'crypt', lv:1, req:'c1',
     desc:'墓窖邊緣的骨塔沒有盡頭。每十層一位守塔首領，越往上，亡者越強。' },

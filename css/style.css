@@ -441,3 +441,4 @@ svg{fill:currentColor}
 .twSegs small{font-size:11px;opacity:.7}
 .twSegs .seg{display:flex;flex-wrap:wrap;gap:4px;max-height:96px;overflow-y:auto}
 .twSegs .seg button{flex:1 0 auto;min-width:46px}
+body.paint .wldSeg,.wldSeg{margin-top:14px}.wldSeg button{flex:1;padding:8px}

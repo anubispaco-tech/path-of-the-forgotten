@@ -142,6 +142,10 @@
 - 出發點：已通過的段，或依主線進度（通關第 N 章可從第 10(N-1)+1 層出發）
 - 存檔：`SAVE.tower = { best, top }`、`SAVE.clear['tw段數']`；遙測事件 `tower`
 
+## 第二塊大陸（v1.1.0 起）
+- 程式 `js/chapter2.js`：首領階段機制（`phases` 鎖血、`PH_ACT` 演出）、毒息、毒池、第二張地圖
+- 章節加 `cont:2`（骨塔不輪替）；地圖資料 `D.WORLD2`
+
 ## 手繪風格（v1.0.0 起預設）
 - 程式 `js/paint.js`、設定 `data/paint.js`、介面 `css/paint.css`、圖檔 `assets/paint/`
 - 圖檔由 `python tools/build_paint.py <原圖資料夾> .` 切出，尺寸表 `data/paint_meta.js` 自動產生

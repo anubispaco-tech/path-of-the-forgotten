@@ -38,6 +38,7 @@ D.RULES = {
     step_in:  { src: 'assets/pixfx/step_in.png',  fw: 136, fh: 96,  n: 16,  cols: 4, fps: 30, pv: [68,80],   sc: 1, under: true } } }, // arcane/blink-in（落點光環）
   pack: 3,                               // 近戰小怪一次 3 隻以上會成群出現
   hitstop: { multi: 3, multiT: .045, elite: .08, boss: .16 }, // 命中停頓：多殺門檻、多殺/菁英/首領停頓秒數
+  phase: { tides:[2,3], warn:[2.5,2.1], safe:2, dmg:1.5, adds:2 },   // 沼蛇轉階段：毒潮次數、預警秒數、安全圈半徑、傷害倍率、每波小怪
   roomHp: .05,                           // 每往後一間，怪物生命 +5%
   roomDmg: .012,
   // 無盡骨塔：每段 10 層（第 5 層事件、第 8 層菁英、第 10 層首領），主題依序輪替五章
@@ -60,6 +61,9 @@ D.THEMES = {
   grove: { name:'腐化林地', kind:'outdoor', fog:'#0d1410', torch:'#c6ff6a', torchCore:'#f0ffd0', hemiSky:'#8fa88a', hemiGround:'#1a2016', sun:'#d8ffc8', amb:.72, card:['#1e2a18','#10140d','#b6f06a'],
            ground:['#3b4a2c','#4a5934','#2f3a24'], kit:{ tint:'#c8d8b0', rocks:['nature/rock_medium_1','nature/rock_medium_2','nature/rock_medium_3'], big:['nature/rock_big_1','nature/rock_big_2'], trees:['halloween/tree_dead_large','halloween/tree_dead_medium','halloween/tree_dead_small'],
            obstacles:['nature/rock_medium_1','nature/mushroom_redcap','halloween/tree_dead_large','nature/rock_medium_3'], decor:['nature/mushroom_common','nature/grass_common_short','nature/fern_1','nature/mushroom_redcap','halloween/bone_A','nature/grass_common_short'], light:'halloween/lantern_standing' } },
+  swamp: { name:'瘴氣沼澤', kind:'outdoor', fog:'#0a1210', torch:'#a8ff5a', torchCore:'#f0ffd0', hemiSky:'#7fa88f', hemiGround:'#141c14', sun:'#cfe8c0', amb:.7, card:['#1a2c22','#0c1410','#a8ff5a'],
+           ground:['#2f3d2c','#3a4a34','#22301f'], kit:{ tint:'#a8c0a0', rocks:['nature/rock_medium_1','nature/rock_medium_2','nature/rock_medium_3'], big:['nature/rock_big_1','nature/rock_big_2'], trees:['halloween/tree_dead_large','halloween/tree_dead_medium','halloween/tree_dead_small'],
+           obstacles:['halloween/tree_dead_large','nature/rock_medium_1','nature/mushroom_redcap'], decor:['nature/fern_1','nature/grass_common_short','nature/mushroom_common','halloween/bone_A'], light:'halloween/post_lantern' } },
   frost: { name:'銀霜之巔', kind:'outdoor', fog:'#0c1220', torch:'#9fe6ff', torchCore:'#eafaff', hemiSky:'#b8d0ff', hemiGround:'#1a2232', sun:'#e0ecff', amb:.82, card:['#1a2638','#0e121c','#9fe6ff'],
            ground:['#7f8ea8','#97a6bf','#66748e'], kit:{ tint:'#dbe8ff', rocks:['nature/rock_medium_1','nature/rock_medium_2','nature/rock_medium_3'], big:['nature/rock_big_1','nature/rock_big_2'], trees:['halloween/tree_pine_yellow_large','halloween/tree_pine_yellow_medium','halloween/tree_dead_large'], treeTint:{h:.58,s:.35,l:1.15,add:.08},
            obstacles:['nature/rock_medium_2','halloween/tree_pine_yellow_medium','nature/rock_medium_1','halloween/gravestone'], decor:['nature/rock_medium_2','halloween/bone_A','halloween/ribcage','nature/grass_common_short'], light:'halloween/lantern_standing', snow:true } },
@@ -129,7 +133,7 @@ D.PIXEL = {
     demonR: { f:[16,428,32,36], scale:1.5 },
     demonB: { sh:'lm', w:32, h:36, scale:1.5, anim:{ idle:[1200,36,4], run:[1328,36,4] } }
   },
-  alias:{},
+  alias:{ bogling:'ghoul', wasp:'ghost', toad:'mushnub', hexer:'necro', brute:'golem', hydra:'wyrm' },
   // PixelLab 8 方向素材包：列在這裡的 id 會讀 assets/pixel/pl/<id>.json，覆蓋上面 chars 的同名設定（檔案不存在就沿用舊圖）
   packs:[],
   // 主角像素造型（外觀頁選擇；第一個是預設）

@@ -37,12 +37,12 @@ for f in sorted(os.listdir(RAW)):
     n=f[:-4]
     if n.startswith('hero_'):
         g=grid(rd(n),4,2);one=strip(n,g[0]+g[1],250,True);b=bbox(one[...,3]);save('h_'+n[5:],one[b[1]:b[3],b[0]:b[2]])
-ROWS=dict(m1=['ghoul','guard','necro','minion'],m2=['zealot','priest','fanatic','barb'],m3=['ranger','assassin','mushnub','ghost'],m4=['hywirl','icemin','iceguard','frostghost'],m5=['golem','imp','merchant','mimic'])
+ROWS=dict(m1=['ghoul','guard','necro','minion'],m2=['zealot','priest','fanatic','barb'],m3=['ranger','assassin','mushnub','ghost'],m4=['hywirl','icemin','iceguard','frostghost'],m5=['golem','imp','merchant','mimic'],m6=['bogling','toad','hexer','wasp'],m7=['brute'])   # m7 第 2–4 列是第 7 章哥布林，做到再加
 for s,ids in ROWS.items():
     if has(s):
         g=grid(rd(s),4,4)
         for i,r in zip(ids,g):strip(i,r,210)
-for b in ['warden','inquis','mushking','wyrm','demonR','demonB']:
+for b in ['warden','inquis','mushking','wyrm','demonR','demonB','hydra']:
     if has('boss_'+b):
         g=grid(rd('boss_'+b),3,2);strip(b,g[0]+g[1],360)
 # 地板：去邊、做成無縫
@@ -56,15 +56,18 @@ def level(t,mean):
 def calm(t,k):
     """壓低地板對比，彈幕和角色才看得清楚"""
     m=cv2.GaussianBlur(t,(0,0),40).astype(np.float32);return np.clip(m+(t-m)*k,0,255).astype(np.uint8)
+def cool(t):
+    """沼澤地板偏冷、降飽和，讓酸黃色毒息跳出來"""
+    h=cv2.cvtColor(t,cv2.COLOR_BGR2HSV).astype(np.int16);h[...,0]=np.clip(h[...,0]+22,0,105);h[...,1]=h[...,1]*.62;return cv2.cvtColor(h.astype(np.uint8),cv2.COLOR_HSV2BGR)
 def quad(im,c,r):
     H,W=im.shape[:2];return [im[H*j//r:H*(j+1)//r,W*i//c:W*(i+1)//c] for j in range(r) for i in range(c)]
-for s,ids in dict(fl1=['crypt','abbey','grove','frost'],fl2=['abyss','grave','vault','runes']).items():
+for s,ids in dict(fl1=['crypt','abbey','grove','frost'],fl2=['abyss','grave','vault','runes'],fl3=['swamp']).items():
     if has(s):
-        for i,q in zip(ids,quad(rd(s),2,2)):save('floor_'+i,calm(level(seamless(q),dict(frost=104,abyss=66,runes=84).get(i,100)),dict(frost=.62,abyss=.6,runes=.75).get(i,.9)),80)
+        for i,q in zip(ids,quad(rd(s),2,2)):save('floor_'+i,(cool if i=='swamp' else np.asarray)(calm(level(seamless(q),dict(frost=104,abyss=66,runes=84,swamp=62).get(i,100)),dict(frost=.62,abyss=.6,runes=.75,swamp=.7).get(i,.9))),80)
 if has('fl2') and has('fl1'):
     t=cv2.imread(OUT+'floor_crypt.webp');h=cv2.cvtColor(t,cv2.COLOR_BGR2HSV);h[...,0]=90;h[...,1]=cv2.add(h[...,1]//2,35);save('floor_mine',cv2.convertScaleAbs(cv2.cvtColor(h,cv2.COLOR_HSV2BGR),alpha=.85),80)
 # 牆：三條橫幅
-for s,ids in dict(wl1=['crypt','abbey','abyss'],wl2=['grove','frost','mine'],wl3=['grave','vault','runes']).items():
+for s,ids in dict(wl1=['crypt','abbey','abyss'],wl2=['grove','frost','mine'],wl3=['grave','vault','runes'],wl4=['swamp']).items():
     if not has(s):continue
     k=key(rd(s));p=(k[...,3]>60).mean(1);on=p>.5;seg=[];st=None
     for y,v in enumerate(list(on)+[False]):
@@ -80,7 +83,7 @@ for s,ids in dict(wl1=['crypt','abbey','abyss'],wl2=['grove','frost','mine'],wl3
         w=cv2.resize(w,(1536,round(w.shape[0]*1536/w.shape[1])),interpolation=cv2.INTER_AREA);save('wall_'+i,w,84);META['wall_'+i]=dict(w=w.shape[1],h=w.shape[0])
         d=w[:,40:40+512];d=cv2.resize(d,(512,512),interpolation=cv2.INTER_AREA);save('side_'+i,d,80);META['side_'+i]=dict(w=512,h=w.shape[0])
 # 物件圖集
-PR=dict(pr1='pillar sarco tomb bones column rack crates candelabra shroom deadtree boulder spore pine icecry snowrock icegrave',pr2='spike totem cage brazier ribcage coffin skulls cross goldpile chest bust bars runeped shelf teal cart',pr3='campfire stall altar well chestopen obelisk sign lantern coin shard crystal heart wisp tent cauldron dummy')
+PR=dict(pr1='pillar sarco tomb bones column rack crates candelabra shroom deadtree boulder spore pine icecry snowrock icegrave',pr2='spike totem cage brazier ribcage coffin skulls cross goldpile chest bust bars runeped shelf teal cart',pr3='campfire stall altar well chestopen obelisk sign lantern coin shard crystal heart wisp tent cauldron dummy',pr4='mangrove log wtotem boat reeds pitcher bogrock bogcage')
 items=[]
 for s,ids in PR.items():
     if has(s):
@@ -125,6 +128,10 @@ for s,ids in IC.items():
             if i.endswith('_t'):continue
             save('i_'+i,sq(q,112),84);icons.append(i)
 META['icons']=icons
+if has('npc2'):
+    for i,q in zip(['mela','hydra'],cells(rd('npc2'),2,2,.02)):save('f_'+i,cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA),82)
+if has('ban2'):
+    for i,q in zip(['swamp'],cells(rd('ban2'),2,2,.02)):save('b_'+i,cv2.resize(q,(560,round(q.shape[0]*560/q.shape[1])),interpolation=cv2.INTER_AREA),78);save('n_'+i,sq(q,128),80)
 if has('npc'):
     for i,q in zip('dorn aldric sylva khass morv merchant warden inquis mushking wyrm demonR demonB'.split(),cells(rd('npc'),4,3,.02)):
         q=cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA);save('f_'+i,q,82)
@@ -132,7 +139,7 @@ if has('ban'):
     for i,q in zip('crypt abbey grove frost abyss grave vault runes tower'.split(),cells(rd('ban'),3,3,.02)):
         save('b_'+i,cv2.resize(q,(560,round(q.shape[0]*560/q.shape[1])),interpolation=cv2.INTER_AREA),78);save('n_'+i,sq(q,128),80)
     q=cv2.imread(OUT+'b_runes.webp');h=cv2.cvtColor(q,cv2.COLOR_BGR2HSV);h[...,0]=(h[...,0].astype(int)-26)%180;q=cv2.cvtColor(h,cv2.COLOR_HSV2BGR);save('b_mine',q,78);save('n_mine',sq(q,128),80)
-for n,w in(('title',941),('map',900),('camp',941)):
+for n,w in(('title',941),('map',900),('map2',900),('camp',941)):
     if has(n):
         q=rd(n);q=cv2.resize(q,(w,round(q.shape[0]*w/q.shape[1])),interpolation=cv2.INTER_AREA);save(n,q,80)
 META['camp']=dict(foot=.52)

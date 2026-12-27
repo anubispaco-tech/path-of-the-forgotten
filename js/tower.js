@@ -8,7 +8,7 @@
 'use strict';
 const TW=D.RULES.tower;
 function twState(){if(!SAVE.tower)SAVE.tower={best:0,top:0};return SAVE.tower}
-function twMain(){return D.STAGES.filter(s=>s.type==='main')}
+function twMain(){return D.STAGES.filter(s=>s.type==='main'&&!s.cont)}
 function twLv(k){return Math.round(TW.lvBase+TW.lvPer*k)}
 // 可選的最高出發段：已通過的段，或依主線進度（通關第 N 章 → 可從第 N 段出發）
 function twMaxSeg(){const m=twMain().filter(s=>SAVE.clear[s.id]).length;return Math.max(Math.floor(twState().best/TW.floors),m-1)}

@@ -89,7 +89,8 @@ D.ACTIVES = [
   { id:'burst',    n:'靈魂爆發', cd:18, icon:'burst',    col:'#c38cff', d:'向四周射出 24 發暗影彈，並在 1 秒內無敵。' },
   { id:'march',    n:'亡者行軍', cd:25, icon:'minion',   col:'#9dff6a', d:'召喚 4 名骷髏戰士，戰鬥 10 秒。' },
   { id:'blizzard', n:'寒冬風暴', cd:28, icon:'frost',    col:'#9fe6ff', d:'凍結所有敵人 2.5 秒，並造成攻擊力 150% 傷害。' },
-  { id:'step',     n:'幽影步',   cd:10, icon:'move',     col:'#9fb4ff', d:'朝移動方向瞬移 5 公尺，原地留下爆炸，並短暫無敵。' }
+  { id:'step',     n:'幽影步',   cd:10, icon:'move',     col:'#9fb4ff', d:'朝移動方向瞬移 5 公尺，原地留下爆炸，並短暫無敵。' },
+  { id:'miasma',   n:'瘴毒沼地', cd:24, icon:'plague',   col:'#b0ff3a', d:'腳下展開毒沼 6 秒，範圍內的敵人緩速並持續受傷。' }
 ];
 
 })(window.POF_DATA);
