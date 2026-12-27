@@ -49,4 +49,4 @@ updEnemies=function(dt){_pfxUpd(dt);updPfx(dt)};
 const _pfxClear=clearCombat;
 clearCombat=function(){_pfxClear();clearPfx()};
 
-pfxLoad();
+// pfxLoad() 由 js/paint.js 在開機時呼叫（手繪風格不需要下載這些圖）

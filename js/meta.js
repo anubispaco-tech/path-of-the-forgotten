@@ -4,12 +4,12 @@
 const KEY='pof_save_v2',KEY_OLD='pof_save_v1';
 let SAVE=null;
 function newSave(){return{v:2,lvl:1,xp:0,gold:0,shards:0,crystals:0,dust:0,tal:{},inv:[],eq:{weapon:null,head:null,armor:null,ring:null,neck:null},runes:[],clear:{},uid:1,q:isTouch?'mid':'high',runs:0,
-  style:'pixel',pix8:1,look:null,lookSet:false,showGear:true,unl:[],actEq:[],pity:{soul:0,soulL:0,rune:0},daily:null,ach:{},mat:null,idle:{t:Date.now()},kills:0,run:null}}
+  style:'paint',pix8:1,pt1:1,look:null,lookSet:false,showGear:true,unl:[],actEq:[],pity:{soul:0,soulL:0,rune:0},daily:null,ach:{},mat:null,idle:{t:Date.now()},kills:0,run:null}}
 // v0.8：像素成為正式風格，舊存檔切換一次（之後玩家自己選的就不再動）
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2){if(!s.pix8){s.pix8=1;s.style='pixel'}return Object.assign(newSave(),s)}}catch(e){}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2){if(!s.pt1){s.pt1=1;s.pix8=1;s.style='paint'}return Object.assign(newSave(),s)}}catch(e){}
   try{const o=JSON.parse(localStorage.getItem(KEY_OLD)||'null');if(o&&o.v===1)return migrate(o)}catch(e){}return null}
 // 舊存檔（v0.4）轉成新格式：稀有度對應、裝備改名、補上解鎖
-function migrate(o){const s=Object.assign(newSave(),{lvl:o.lvl,xp:o.xp,gold:o.gold,shards:o.shards,tal:o.tal||{},clear:o.clear||{},uid:o.uid||1,q:o.q||'mid',runs:o.runs||0,style:o.style||'model',look:o.look||null,lookSet:!!o.lookSet});
+function migrate(o){const s=Object.assign(newSave(),{lvl:o.lvl,xp:o.xp,gold:o.gold,shards:o.shards,tal:o.tal||{},clear:o.clear||{},uid:o.uid||1,q:o.q||'mid',runs:o.runs||0,style:'paint',look:o.look||null,lookSet:!!o.lookSet});
   const RM={0:0,1:2,2:3,3:4};s.inv=(o.inv||[]).map(it=>{const list=D.GEAR[it.slot]||D.GEAR.ring,b=it.slot==='weapon'?0:it.id%list.length;const n={id:it.id,slot:it.slot,r:RM[it.r]??0,lv:it.lv,up:it.up||0,base:b,n:list[b].n,sock:[]};n.sock=Array(D.RARITY[n.r].sock).fill(null);if(D.RARITY[n.r].fx)n.fx=pick(D.GEAR_FX).id;return n});
   for(const k in o.eq||{})if(k in s.eq)s.eq[k]=o.eq[k];
   if(s.clear.c1){s.unl.push('act:burst');s.actEq=['burst']}if(s.clear.c2){s.unl.push('slot:neck','act:march')}
@@ -142,7 +142,7 @@ function renderStages(){const box=$('tabStage');box.replaceChildren();
   const acts=D.ACTIVES.filter(a=>unlocked('act:'+a.id));
   if(acts.length){const slots=unlocked('slot:act2')?2:1;SAVE.actEq=(SAVE.actEq||[]).filter(id=>acts.some(a=>a.id===id)).slice(0,slots);
     box.append(title('主動技',`帶 ${slots} 個進副本 · 右下角按鈕施放`),h('div',{cls:'acts'},...acts.map(a=>{const on=SAVE.actEq.includes(a.id);return h('button',{type:'button',cls:'actc'+(on?' on':''),style:'--ac:'+a.col,on:{click:()=>{let L=SAVE.actEq.filter(x=>x!==a.id);if(!on){L.push(a.id);if(L.length>slots)L.shift()}SAVE.actEq=L;save();renderStages()}}},svg(a.icon),h('b',null,a.n),h('span',null,a.d+`（冷卻 ${a.cd} 秒）`))})))}
-  if(PIX.base)box.append(h('div',{cls:'qrow',style:'margin-top:6px'},h('span',null,'角色風格'),h('div',{cls:'seg styleSeg'},h('button',{type:'button','data-s':'model'},'3D 模型'),h('button',{type:'button','data-s':'pixel'},'像素'))));
+  box.append(h('div',{cls:'qrow',style:'margin-top:6px'},h('span',null,'美術風格'),h('div',{cls:'seg styleSeg'},h('button',{type:'button','data-s':'paint'},'手繪'),h('button',{type:'button','data-s':'model'},'3D'),h('button',{type:'button','data-s':'pixel'},'像素'))));
   renderWorld(box);
   syncStyleSeg()}
 function stageCardMain(st,re){re=re||renderStages;const lock=st.req&&!SAVE.clear[st.req],cl=SAVE.clear[st.id],c=D.THEMES[st.theme].card;

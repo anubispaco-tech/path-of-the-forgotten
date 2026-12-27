@@ -141,3 +141,8 @@
 - 首次通過每段：魂晶 30 + 10 × 段數、經驗 ×1.5、多一件稀有以上裝備
 - 出發點：已通過的段，或依主線進度（通關第 N 章可從第 10(N-1)+1 層出發）
 - 存檔：`SAVE.tower = { best, top }`、`SAVE.clear['tw段數']`；遙測事件 `tower`
+
+## 手繪風格（v1.0.0 起預設）
+- 程式 `js/paint.js`、設定 `data/paint.js`、介面 `css/paint.css`、圖檔 `assets/paint/`
+- 圖檔由 `python tools/build_paint.py <原圖資料夾> .` 切出，尺寸表 `data/paint_meta.js` 自動產生
+- 出征頁或暫停選單的「美術風格」可切回 3D／像素
