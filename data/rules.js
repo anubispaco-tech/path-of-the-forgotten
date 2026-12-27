@@ -39,6 +39,10 @@ D.RULES = {
   pack: 3,                               // 近戰小怪一次 3 隻以上會成群出現
   hitstop: { multi: 3, multiT: .045, elite: .08, boss: .16 }, // 命中停頓：多殺門檻、多殺/菁英/首領停頓秒數
   phase: { tides:[2,3], warn:[2.5,2.1], safe:2, dmg:1.5, adds:2 },   // 沼蛇轉階段：毒潮次數、預警秒數、安全圈半徑、傷害倍率、每波小怪
+  // 夢魘 N 階：生命 hp × gHp^(N-1)、傷害 dmg × gDmg^(N-1)，以第七章 Lv lv 為基準（v1.3.0 用自動玩家＋實際遊玩紀錄校準）
+  // ramp：第 1 間到最後一間的倍率（開局手上沒技能，前面放輕、後面加重）
+  // skip：整局受傷總量（以最大生命為 1）低於這兩個數字，一次解鎖 3 階、2 階
+  nightmare: { lv:22, hp:3, gHp:1.5, dmg:2.2, gDmg:1.22, loot:.12, lootMax:6, gear:24, gearPer:5, rampHp:[.6,1.9], rampDmg:[.75,1.2], skip:[.6,1.5] },
   roomHp: .05,                           // 每往後一間，怪物生命 +5%
   roomDmg: .012,
   // 無盡骨塔：每段 10 層（第 5 層事件、第 8 層菁英、第 10 層首領），主題依序輪替五章
@@ -46,7 +50,7 @@ D.RULES = {
   //   gHp 1.035 ≈ 每 10 層 ×1.41；gDmg 1.025 ≈ 每 10 層 ×1.28
   // press：塔之重壓，同一局每多通過一段，怪物生命與傷害再 +8%
   // lv / lvPer 只用在獎勵與裝備等級；cyc 只影響數量、詞綴、速度、神話掉落
-  tower: { floors:10, event:[5], elite:[8], lvBase:3, lvPer:3.2, gHp:1.035, gDmg:1.025, press:.08, budget:{ base:4, seg:2.5, per:1.5 }, heal:.25 }
+  tower: { floors:10, event:[5], elite:[8], lvBase:3, lvPer:3.2, gHp:1.035, gDmg:1.025, press:.08, head:{ from:5, per:1, max:18 }, budget:{ base:4, seg:2.5, per:1.5 }, heal:.25 }
 };
 
 /* ---------- 場景主題 ----------

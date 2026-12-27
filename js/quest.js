@@ -14,7 +14,7 @@ function activeQuests(){const out=[];for(const id in D.NPCS){if(!npcOpen(id))con
 function qProg(q){return Math.min(q.n,qState().prog[q.id]||0)}
 function qReady(q){return qProg(q)>=q.n}
 function npcMark(id){if(!npcOpen(id))return'';const q=curQuest(id);if(!q)return'';if(qReady(q))return'?';return qState().seen[q.id]?'':'!'}
-const DIFF_RANK={n:0,h:1,x:2};
+const DIFF_RANK={n:0,h:1,x:2,m:3};
 
 function qGoal(q){const st=q.st&&stageById(q.st),sn=st?st.name:'';
   const en=k=>D.ENEMIES[k].n.split(' · ')[0];

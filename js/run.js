@@ -158,7 +158,7 @@ function endRun(win){if(!RUN||RUN.ended)return;RUN.ended=true;G.paused=true;$('p
   const B=twr?RUN.tw.bank:null,xp=twr?Math.round(B.xp+RUN.kills):Math.round((win?rw.xp:rw.xp*.5*done/total)*lvK*(first?1.5:1)*(1+(lm-1)*.5)+RUN.kills);
   const gold=twr?Math.round((RUN.gold+B.gold)*b.goldM):Math.round((RUN.gold+(win?(rw.gold||0)*lvK:0))*b.goldM*lm),shards=twr?Math.round((RUN.shards+B.shards)*b.lootM):Math.round((RUN.shards+(win?(rw.shards||0)*lvK:0))*b.lootM*lm);
   const dust=twr?RUN.dust+B.dust:Math.round((RUN.dust+(win?(rw.dust||0)*lvK:0))*lm),crystals=twr?RUN.crystals+B.crystals:Math.round(RUN.crystals+(win?(rw.crystals||0)*lvK:0)+(firstN&&st.first?st.first.crystals:0));
-  const gear=RUN.chest.slice();if(twr)gear.push(...B.gear);else if(win)for(let i=0;i<(rw.gear||0)+(first?1:0);i++)gear.push(genGear(st.lv+ri(0,2)+(df.id==='x'?3:df.id==='h'?1:0),null,first&&i===0?2:df.id==='x'?2:df.id==='h'?1:null,{diff:df}));
+  const gear=RUN.chest.slice();if(twr)gear.push(...B.gear);else if(win)for(let i=0;i<(rw.gear||0)+(first?1:0);i++)gear.push(genGear((df.gearLv||st.lv)+ri(0,2)+(df.id==='x'?3:df.id==='h'?1:0),null,first&&i===0?2:df.mythic?2:df.id==='h'?1:null,{diff:df}));
   const runes=[];if(win&&rw.rune)for(let i=0;i<rw.rune;i++)runes.push(genRune(wpick([[1,60],[2,30],[3,10]])));
   if(win&&!twr)SAVE.clear[key]=(SAVE.clear[key]||0)+1;SAVE.gold+=gold;SAVE.shards+=shards;SAVE.dust+=dust;SAVE.crystals+=crystals;for(const g of gear)addGear(g);for(const r of runes)SAVE.runes.push(r);
   SAVE.kills=(SAVE.kills||0)+RUN.kills;SAVE.run=null;

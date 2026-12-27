@@ -69,7 +69,9 @@ D.STAGES = [
 D.DIFFS = [
   { id:'n', n:'普通', hp:1,   dmg:1,   loot:1,   affix:0,   count:1,    spd:1,    heal:1,   waveP:.45, col:'#c9c2b0' },
   { id:'h', n:'困難', hp:1.5, dmg:1.35,loot:1.6, affix:.3,  count:1.25, spd:1.08, heal:.85, waveP:.6,  col:'#ffa53a' },
-  { id:'x', n:'地獄', hp:2.2, dmg:1.8, loot:2.4, affix:.6,  count:1.55, spd:1.16, heal:.65, waveP:.75, col:'#ff4a4a', mythic:true }
+  { id:'x', n:'地獄', hp:2.2, dmg:1.8, loot:2.4, affix:.6,  count:1.55, spd:1.16, heal:.65, waveP:.75, col:'#ff4a4a', mythic:true },
+  // 夢魘：地獄之後的可疊階難度；數值由 RULES.nightmare 依階數算出（js/nightmare.js）
+  { id:'m', n:'夢魘', hp:3,   dmg:2.2, loot:2.5, affix:.6,  count:1.55, spd:1.16, heal:.65, waveP:.75, col:'#d86aff', mythic:true }
 ];
 
 /* ---------- 房間事件（第 5、15、25 間） ---------- */

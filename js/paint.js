@@ -60,7 +60,7 @@ makeActor=function(model,o,pid){const id=pid&&ptCharId(pid);if(PT.on()&&id&&PT.m
 const _ptFlash=flash;
 flash=function(c,col,k){if(!c.pt)return _ptFlash(c,col,k);c.u.uF.value=k*(c.C.h>4?.28:.6);c.u.uFc.value.setRGB(col[0],col[1],col[2]);if(k>0)c.hitT=.14};
 const _ptDispose=disposeChar;
-disposeChar=function(c){_ptDispose(c);if(c&&c.pt)c.geo.dispose()};
+disposeChar=function(c){_ptDispose(c);if(c&&c.pt){c.geo.dispose();c.mat.dispose()}};
 
 /* ================= 物件圖（props 圖集） ================= */
 const PT_GEO={},PT_MATS={};
@@ -165,9 +165,15 @@ shoot=function(x,z,a,dmg,col,o){_ptShoot(x,z,a,dmg,col,o);if(!PT.on())return;con
 const _ptEshoot=eshoot;
 eshoot=function(e,a,sp,col,dmg,big){_ptEshoot(e,a,sp,col,dmg,big);if(!PT.on())return;const b=ebolts[ebolts.length-1];if(b&&!b.pm)ptBolt(b,PT.cfg.bolts[col]||'bb',big?2.8:2.3)};
 const _ptUpdBolts=updBolts;updBolts=function(dt){_ptUpdBolts(dt);if(PT.on())for(const b of bolts)if(b.pm)ptAim(b)};
+/* 掉落物圖示：共用 props 圖集，只換 UV（v1.3.0 以前每種圖示各複製一張 14 MB 圖集到顯示記憶體） */
 const PT_SPR={};
-function ptSprite(k,size){let m=PT_SPR[k];if(!m){const r=PT.meta.props.f[k],W=PT.meta.props.w,Hh=PT.meta.props.h,t=PT.tex.props.clone();t.needsUpdate=true;t.repeat.set(r[2]/W,r[3]/Hh);t.offset.set(r[0]/W,1-(r[1]+r[3])/Hh);m=PT_SPR[k]={mat:new T.SpriteMaterial({map:t,transparent:true,alphaTest:.3,fog:false}),a:r[2]/r[3]}}
-  const s=new T.Sprite(m.mat);s.scale.set(size*m.a,size,1);return s}
+function ptSprite(k,size){let q=PT_SPR[k];if(!q){const r=PT.meta.props.f[k],W=PT.meta.props.w,Hh=PT.meta.props.h,a=r[0]/W,b=(r[0]+r[2])/W,v1=1-r[1]/Hh,v0=1-(r[1]+r[3])/Hh,g=new T.BufferGeometry();
+    g.setIndex([0,1,2,0,2,3]);g.setAttribute('position',new T.BufferAttribute(new Float32Array([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0]),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array([a,v0,b,v0,b,v1,a,v1]),2));q=PT_SPR[k]={g,a:r[2]/r[3]}}
+  const s=new T.Sprite(PT_SPR.mat||(PT_SPR.mat=new T.SpriteMaterial({map:PT.tex.props,transparent:true,alphaTest:.3,fog:false})));s.geometry=q.g;s.scale.set(size*q.a,size,1);return s}
+/* 換場景時，把用不到的章節貼圖移出顯示記憶體（圖檔還在，再進去會自動補上） */
+const _ptRoomMem=buildRoom;
+buildRoom=function(key,seed,opts){_ptRoomMem(key,seed,opts);if(!PT.on()||!RUN||PT.memK===RUN.stage.id)return;PT.memK=RUN.stage.id;const keep=new Set(stageAssets(RUN.stage).map(k=>k.replace('paint:','')));
+  for(const n in PT.tex)if(PT.tex[n]&&/^(c_|floor_|wall_|side_)/.test(n)&&!/^c_(hero_|minion$|merchant$)/.test(n)&&!keep.has(n))PT.tex[n].dispose()};
 const PT_LOOT={gold:['coin',.62],shard:['shard',.8],crystal:['crystal',.85],xp:['wisp',.6]};
 const _ptDrop=dropLoot;
 dropLoot=function(kind,x,z,v){_ptDrop(kind,x,z,v);const L=PT_LOOT[kind];if(!PT.on()||!L)return;const l=loot[loot.length-1];if(!l)return;scene.remove(l.m);const g=new T.Group();g.add(ptSprite(L[0],L[1]*(kind==='xp'&&v>=8?1.7:1)));if(kind!=='gold')glow(kind==='xp'?'#9dff6a':'#7de8ff',.8,g,.45);scene.add(g);l.m=g};

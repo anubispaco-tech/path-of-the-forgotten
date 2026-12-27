@@ -11,15 +11,15 @@ function key(id){return !!(RUN&&RUN.keys&&RUN.keys.includes(id))}
 const _tkBegin=beginRun;
 beginRun=function(st,o){const keys=[0,1,2].map(keySel).filter(Boolean),r=_tkBegin(st,o);if(RUN)RUN.keys=keys;return r};
 const _tkAttack=attack;
-attack=function(t,mv){_tkAttack(t,mv);if(key('k_ring')&&P.atkN%4===0)later(.12,()=>{if(RUN&&fighting()&&!P.dead)ringShot(8,.7,'#c38cff')})};
+attack=function(t,mv){_tkAttack(t,mv);if(key('k_ring')&&P.atkN%3===0)later(.12,()=>{if(RUN&&fighting()&&!P.dead)ringShot(10,.9,'#c38cff')})};
 const _tkHit=hitEnemy;
 hitEnemy=function(e,b,a,col,o){if(key('k_reap')&&e&&e.boss)b*=1.2;_tkHit(e,b,a,col,o);
   if(key('k_reap')&&e&&!e.dead&&!e.boss&&!e.phInv&&e.hp<e.max*(e.elite?.12:.25)){floatTxt(e.x,2.6,e.z,'收割','#ff5a6a','crit');e.hp=0;killEnemy(e,'reap')}};
 const _tkHurt=hurtP;
-hurtP=function(d,s,dot){const h0=RUN&&RUN.hp;_tkHurt(d,s,dot);if(!dot&&key('k_spike')&&RUN&&RUN.hp<h0&&!P.dead&&G.time>(P.spkT||0)){P.spkT=G.time+2;explode(P.x,P.z,3,RUN.st.atk*2.5,'#e8d9a8','spike');for(let i=0;i<10;i++)shoot(P.x,P.z,i/10*TAU,RUN.st.atk*.9,'#e8d9a8',{spike:true,life:.7})}};
+hurtP=function(d,s,dot){const h0=RUN&&RUN.hp;_tkHurt(d,s,dot);if(!dot&&key('k_spike')&&RUN&&RUN.hp<h0&&!P.dead&&G.time>(P.spkT||0)){P.spkT=G.time+2;explode(P.x,P.z,3.6,RUN.st.atk*6,'#e8d9a8','spike');for(let i=0;i<10;i++)shoot(P.x,P.z,i/10*TAU,RUN.st.atk*.9,'#e8d9a8',{spike:true,life:.7})}};
 const _tkKill=killEnemy;
 killEnemy=function(e,src){const alive=!e.dead;_tkKill(e,src);if(!alive||!RUN||P.dead)return;
-  if(key('k_vamp')){RUN.vamp=(RUN.vamp||0)+RUN.maxHp*(e.boss?.2:e.elite?.08:.008);if(RUN.vamp>=RUN.maxHp*.024){healP(Math.round(RUN.vamp),true);RUN.vamp=0;emit(P.x,1,P.z,'#ff5a6a',4,1.4,.5,{up:1.4})}}
+  if(key('k_vamp')){RUN.vamp=(RUN.vamp||0)+RUN.maxHp*(e.boss?.3:e.elite?.15:.025);if(RUN.vamp>=RUN.maxHp*.024){healP(Math.round(RUN.vamp),true);RUN.vamp=0;emit(P.x,1,P.z,'#ff5a6a',4,1.4,.5,{up:1.4})}}
   if(key('k_loop'))for(const a of RUN.acts)if(a.t>0)a.t=Math.max(0,a.t-(e.elite||e.boss?3:.35))};
 const _tkRoll=rollPerks;
 rollPerks=function(n,o){return _tkRoll(n===3&&o&&o.title&&key('k_fate')?4:n,o)};

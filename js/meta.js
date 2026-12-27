@@ -146,7 +146,7 @@ function renderStages(){const box=$('tabStage');box.replaceChildren();
   renderWorld(box);
   syncStyleSeg()}
 function stageCardMain(st,re){re=re||renderStages;const lock=st.req&&!SAVE.clear[st.req],cl=SAVE.clear[st.id],c=D.THEMES[st.theme].card;
-    const dOk=d=>d.id==='n'||(d.id==='h'&&SAVE.clear[st.id])||(d.id==='x'&&SAVE.clear[st.id+':h']&&unlocked('diff:x'));const sel=(SAVE.diffSel||{})[st.id]||'n';const df=D.DIFFS.find(d=>d.id===sel&&dOk(d))||D.DIFFS[0];
+    const dOk=d=>d.id==='n'||(d.id==='h'&&SAVE.clear[st.id])||(d.id==='x'&&SAVE.clear[st.id+':h']&&unlocked('diff:x'))||(d.id==='m'&&SAVE.clear[st.id+':x']);const sel=(SAVE.diffSel||{})[st.id]||'n';const df=D.DIFFS.find(d=>d.id===sel&&dOk(d))||D.DIFFS[0];
     const boss=[].concat(st.boss).map(k=>D.ENEMIES[k].n.split(' · ')[0]).join(' & ');
     return(h('div',{cls:'stg'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:${c[2]}`},cl?h('div',{cls:'clr'},'✓ 已通關'+(cl>1?' ×'+cl:'')+(SAVE.clear[st.id+':h']?' · 困難':'')+(SAVE.clear[st.id+':x']?' · 地獄':'')):null,
       h('div',{cls:'ch'},st.ch+` · 建議等級 ${st.lv}`),h('h4',null,st.name),h('p',null,lock?'需要先通關「'+D.STAGES.find(s=>s.id===st.req).name+'」':st.desc),

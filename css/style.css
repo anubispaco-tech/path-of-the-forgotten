@@ -473,3 +473,9 @@ body.paint .wldSeg,.wldSeg{margin-top:14px}.wldSeg button{flex:1;padding:8px}
 .msC b{font-size:11px;color:var(--gold)}.msC strong{display:block;font-family:var(--fd);font-size:14px}.msC span{font-size:11px;color:var(--mute)}
 @media (max-aspect-ratio:1/1){#tabTal{max-height:calc(var(--vh,100vh) - var(--st) - 158px)}}
 #tabTal .ptsBox{margin:6px 0 8px;padding:7px 12px}
+
+/* 夢魘階數 */
+.nmRow{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:8px}
+.nmRow b{min-width:78px;text-align:center;color:#d86aff;font-size:15px;line-height:1.15}
+.nmRow b small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.nmRow .btn{min-width:40px;min-height:36px;padding:4px 10px}

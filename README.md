@@ -146,6 +146,11 @@
 - 程式 `js/chapter2.js`：首領階段機制（`phases` 鎖血、`PH_ACT` 演出）、毒息、毒池、第二張地圖
 - 章節加 `cont:2`（骨塔不輪替）；地圖資料 `D.WORLD2`
 
+## v1.3.0
+- `js/nightmare.js` 夢魘難度（`RULES.nightmare`、`SAVE.nm`）、骨塔起步技能（`RULES.tower.head`）、幀率遙測
+- `tools/sim/` 自動玩家平衡測試：`python3 tools/sim/sim.py jobs.json out.json`，再用 `rep.py` 看結果
+- `sw.js` 圖檔另存 `ART` 快取；圖檔內容有換才把數字 +1
+
 ## v1.2.0
 - `js/talent.js` 天賦樹與本命天賦（`D.KEYSTONES`、`SAVE.key`）
 - `js/bosses.js` 各首領轉階段演出（`PH_ACT.*`）、投彈怪 `lob`、礦車

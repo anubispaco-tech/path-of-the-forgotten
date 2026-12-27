@@ -42,12 +42,16 @@ PH_ACT.bloom=function(e,dt){const a=e.ai.ph,T0=9;if(e.t<.6)return;if(!phCenter(e
 PH_ACT.strafe=function(e,dt){const a=e.ai.ph;if(e.t<.9){e.c.root.position.y=Math.pow(e.t/.9,2)*11;return}
   if(!a.land){e.c.root.visible=false;e.c.root.position.y=11}
   const n=phWaves(e,3),gap=2*phSpd();if(a.s==null)a.s=e.t+.1;
-  if(a.i<n&&e.t>=a.s+a.i*gap){const k=8,g=clamp(Math.floor((P.z+HZ)/RD*k)+(Math.random()<.5?-2:2),0,k-1);phLanes(e,'x',k,[g,Math.min(k-1,g+1)],1.6*phSpd(),'#9fe6ff',1.2);a.i++}
+  if(a.i<n&&e.t>=a.s+a.i*gap){const k=8,g=clamp(Math.floor((P.z+HZ)/RD*k)+(Math.random()<.5?-2:1),0,k-1);phLanes(e,'x',k,[g,Math.min(k-1,g+1)],1.6*phSpd(),'#9fe6ff',1.2);a.i++}
   if(a.i>=n&&e.t>=a.s+n*gap+.2){if(!a.land){a.land=e.t;e.x=0;e.z=-3;tele('circle',0,-3,{r:3,col:'#9fe6ff'},1,()=>{if(e.dead)return;ringFx(0,-3,3.6,'#9fe6ff',.5);shake=.45;if(Math.hypot(P.x,P.z+3)<3.2)hurtP(e.dmg*1.4,e)})}
     e.c.root.visible=true;const k=Math.min(1,(e.t-a.land)/1);e.c.root.position.y=11*(1-k*k);if(k>=1)phEnd(e)}};
 
 /* 雙子「冰火交替」：半場輪流爆發，越來越快 */
-PH_ACT.halves=function(e,dt){if(e.t<.5)return;const fire=e.key==='demonR';if(!phCenter(e,-HZ+5.5,dt)){e.t=.5;return}e.yaw=0;
+PH_ACT.halves=function(e,dt){const q=e.ai.ph;
+  // 兩隻同時轉階段時只由先開始的那隻主導，另一隻旁觀；否則左右半場會一起爆，無處可躲
+  if(!q.role){const o=enemies.find(o=>o!==e&&!o.dead&&o.phInv&&o.ai.ph&&o.ai.ph.role==='lead');q.role=o?'wait':'lead';q.tw=o}
+  if(q.role==='wait'){play(e.c,'Idle_Combat');if(!q.tw.phInv||q.tw.dead)phEnd(e);return}
+  if(e.t<.5)return;const fire=e.key==='demonR';if(!phCenter(e,-HZ+5.5,dt)){e.t=.5;return}e.yaw=0;
   phSeq(e,phWaves(e,4),1.45*phSpd(),i=>{once(e.c,'Spellcast_Raise',1.3);const s=(i%2?1:-1)*(fire?1:-1),col=(i%2===0)===fire?'#ff6a2a':'#6ad8ff';
     tele('line',s*HX/2,-HZ,{a:0,w:HX*.98,len:RD,col,hi:1},1.15*phSpd(),()=>{if(e.dead||!RUN)return;for(let k=0;k<12;k++)phBoom(s*rnd(.5,HX-.5),rnd(-HZ+1,HZ-1),col,1.3);shake=Math.max(shake,.35);if(typeof sfx==='function')sfx('boom',.8);if(P.x*s>0.1)hurtP(e.dmg*1.2,e)})})};
 
