@@ -277,7 +277,9 @@ function updFloats(dt){for(const f of floats){if(!f.on)continue;f.t+=dt;if(f.t>.
   const s=f.t<.1?1.35-f.t*3.5:1;f.el.style.opacity=f.t>.6?String((.9-f.t)/.3):'1';f.el.style.transform=`translate(${p[0]|0}px,${p[1]|0}px) translate(-50%,-50%) scale(${s})`}}
 function clearFloats(){for(const f of floats){f.on=false;f.el.style.display='none'}}
 let banT=0;function banner(t,s,col){$('bnT').textContent=t;$('bnT').className=t.length>8?'lng':'';$('bnS').textContent=s||'';$('banner').style.setProperty('--bc',col||'#8fe36a');$('banner').classList.add('on');banT=2.2}
-let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');toastT=2.2}
+let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.toggle('top',G.mode==='run'&&!document.querySelector('.ov:not([hidden])'));e.classList.add('on');toastT=2.2;placeToast()}
+/* 戰鬥中的提示放在上方：技能列、首領血條、計時、離開提示的下面，不擋主角 */
+function placeToast(){const e=$('toast');if(!e.classList.contains('top')){e.style.top='';return}let y=0;for(const q of['.hpWrap','#perkRow','#bossBar','#hudTimer','#tipQuit']){const n=document.querySelector(q);if(!n||n.hidden)continue;const r=n.getBoundingClientRect();if(r.height)y=Math.max(y,r.bottom)}e.style.top=(y||120)+10+'px'}
 function fadeTo(on){$('fade').classList.toggle('on',on);return new Promise(r=>setTimeout(r,360))}
 
 /* ================= 鏡頭（RO 式斜視角，自動框住整個房間） ================= */

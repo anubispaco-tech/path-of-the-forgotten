@@ -207,6 +207,7 @@ svg{fill:currentColor}
 #toast{position:fixed;left:50%;bottom:calc(120px + var(--sb));transform:translateX(-50%);z-index:60;pointer-events:none;padding:9px 16px;border-radius:20px;background:#000d;box-shadow:0 0 0 1px var(--line2);
   font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;white-space:nowrap}
 #toast.on{opacity:1}
+#toast.top{bottom:auto;z-index:20;width:max-content;max-width:86vw;white-space:normal;text-align:center;text-wrap:balance;line-height:1.45}
 
 /* ---------- 三選一 ---------- */
 #perk{background:radial-gradient(ellipse at 50% 45%,#120e1acc,#050408f2)}
