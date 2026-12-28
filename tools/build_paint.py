@@ -56,9 +56,13 @@ def variant(n,src,pal,k):
     if os.path.exists(p) and 'c_'+src in META:
         im=cv2.cvtColor(np.array(Image.open(p).convert('RGBA')),cv2.COLOR_RGBA2BGRA);save('c_'+n,duo(im,*pal,k));META['c_'+n]=dict(META['c_'+src])
 variant('blackscarab','scarab',OBS,.85);variant('sandpriest','necro',PRI,.6);variant('dustdevil','hywirl',SAND,.8);variant('sandgolem','golem',SAND,.85)
+def depink(c):
+    """半透明的沙塵會透出洋紅底，改回沙色（這張圖本來就沒有粉紫色）"""
+    f=c[...,:3].astype(np.float32);b,g,r=f[...,0],f[...,1],f[...,2];m=np.clip((np.minimum(b,r)-g-4)/14,0,1)[...,None];L=(g*.75+r*.25)[...,None]
+    o=c.copy();o[...,:3]=np.clip(f*(1-m)+L*np.array([.66,.92,1.12],np.float32)*m,0,255).astype(np.uint8);return o
 # 首領：等 boss_pharaoh.png（3×2 六格）；沒有的話先用放大的木乃伊佔位
 if has('boss_pharaoh'):
-    g=grid(rd('boss_pharaoh'),3,2);strip('pharaoh',g[0]+g[1],360)
+    g=grid(rd('boss_pharaoh'),3,2);strip('pharaoh',[depink(c) for c in g[0]+g[1]],360)
 elif has('m8'):
     g=grid(rd('m8'),4,4)[3];strip('pharaoh',[duo(c,(10,20,60),(40,150,220),(190,240,255),.45) for c in g],360)
 # 地板：去邊、做成無縫
@@ -156,10 +160,10 @@ if has('key'):
     for i,q in zip('ring reap spike vamp fate loop'.split(),cells(rd('key'),3,2,.04)):save('k_'+i,sq(q,160),86)
 if has('npc2'):
     for i,q in zip(['mela','hydra','pika','goblinking'],cells(rd('npc2'),2,2,.02)):save('f_'+i,cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA),82)
-if has('m8') and not has('f_pharaoh'):   # 首領頭像佔位：木乃伊頭部特寫
+if has('m8') and not has('npc3'):   # 首領頭像佔位：木乃伊頭部特寫
     c=grid(rd('m8'),4,4)[3][0];b=bbox(c[...,3]);w=b[2]-b[0];s=int((b[3]-b[1])*.46);x=(b[0]+b[2])//2+int(w*.04);q=c[b[1]:b[1]+s,max(0,x-s//2):x-s//2+s];q=duo(q,(10,20,60),(40,150,220),(190,240,255),.45);a=q[...,3:]/255.;bg=np.full(q[...,:3].shape,(24,38,58),np.float32);save('f_pharaoh',cv2.resize((q[...,:3]*a+bg*(1-a)).astype(np.uint8),(320,320),interpolation=cv2.INTER_CUBIC),82)
-for n in('pharaoh','nefra'):
-    if has('f_'+n):q=rd('f_'+n);save('f_'+n,cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA),82)
+if has('npc3'):   # 下排是第 9 章的觀星隱士與星骸龍，做到再加名字
+    for i,q in zip(['pharaoh','nefra'],cells(rd('npc3'),2,2,.02)):save('f_'+i,cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA),82)
 if has('ban2'):
     for i,q in zip(['swamp','goblin','desert'],cells(rd('ban2'),2,2,.02)):save('b_'+i,cv2.resize(q,(560,round(q.shape[0]*560/q.shape[1])),interpolation=cv2.INTER_AREA),78);save('n_'+i,sq(q,128),80)
 if has('npc'):

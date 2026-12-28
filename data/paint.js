@@ -18,7 +18,7 @@ D.PAINT={
     imp:{h:1.9}, merchant:{h:2.7}, mimic:{h:2.2},
     bogling:{h:2.25}, wasp:{h:1.75,float:1}, toad:{h:1.9}, hexer:{h:2.45}, brute:{h:3.1}, hydra:{h:5.6},
     goblin:{h:2.0}, bomber:{h:2.15}, gshaman:{h:2.35}, rider:{h:2.7}, scrapbot:{h:2.8}, goblinking:{h:5.8},
-    scarab:{h:1.45}, mummy:{h:2.45}, blackscarab:{h:2.3}, sandpriest:{h:2.5,run:'a'}, dustdevil:{h:2.5,float:1}, sandgolem:{h:3.1}, pharaoh:{h:5.6},
+    scarab:{h:1.45}, mummy:{h:2.45}, blackscarab:{h:2.3}, sandpriest:{h:2.5,run:'a'}, dustdevil:{h:2.5,float:1}, sandgolem:{h:3.1}, pharaoh:{h:6.0},
     warden:{h:5.4}, inquis:{h:5.2}, mushking:{h:5.0}, wyrm:{h:5.2}, demonR:{h:5.2}, demonB:{h:5.2}
   },
   props:{
@@ -56,6 +56,6 @@ D.PAINT={
   // 飛行物：依顏色挑圖
   bolts:{'#b06bff':'bv','#c38cff':'bv','#c06bff':'bv','#9dff6a':'bg','#b0ff3a':'bt','#9fe6ff':'bi','#6ad8ff':'bi','#bfe8ff':'bi','#ff6a2a':'bf','#ffe08a':'bh','#ffe9a0':'bh','#ffd04a':'bh'},
   bossFace:{warden:'warden',inquis:'inquis',mushking:'mushking',wyrm:'wyrm',demonR:'demonR',demonB:'demonB',hydra:'hydra',goblinking:'goblinking',pharaoh:'pharaoh'},
-  npc:{dorn:'dorn',aldric:'aldric',sylva:'sylva',khass:'khass',morv:'morv',mela:'mela',pika:'pika'}
+  npc:{dorn:'dorn',aldric:'aldric',sylva:'sylva',khass:'khass',morv:'morv',mela:'mela',pika:'pika',nefra:'nefra'}
 };
 })(window.POF_DATA);
