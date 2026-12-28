@@ -13,8 +13,8 @@ function stageAssets(st){const keys=new Set(themeAssets(st.theme));const add=k=>
 function startRun(stageId,o){o=o||{};const st=stageFind(stageId);if(!st||st.id==='tw')return;
   if(st.type==='mat'&&!o.resume){if(matLeft(st)<=0){toast('今天的挑戰次數用完了');return}useMat(st)}
   $('fadeTxt').textContent='載入中…';fadeTo(true).then(()=>ensureAssets(stageAssets(st),(d,n)=>{$('fadeTxt').textContent=`載入素材 ${d} / ${n}`})).then(()=>{$('fadeTxt').textContent='';beginRun(st,o)})}
-function beginRun(st,o){const snap=o.resume||null,tw=st.type==='tower',diff=tw?towerDiff(st.seg):D.DIFFS.find(d=>d.id===(snap?snap.diff:o.diff||'n'))||D.DIFFS[0],base=baseStats();
-  RUN={stage:st,diff,lv:stageLv(st),total:tw?RL.tower.floors:st.type==='main'?RL.rooms:RL.matRooms,tw:tw?{start:st.seg,segs:0,bank:{xp:0,gold:0,shards:0,dust:0,crystals:0,gear:[]}}:null,roomN:0,perks:{},curses:[],gold:0,shards:0,dust:0,crystals:0,kills:0,elites:0,time:0,cleared:0,
+function beginRun(st,o){const snap=o.resume||null,tw=st.type==='tower',diff=st.type==='arena'?arDiff(st.rank):tw?towerDiff(st.seg):D.DIFFS.find(d=>d.id===(snap?snap.diff:o.diff||'n'))||D.DIFFS[0],base=baseStats();
+  RUN={stage:st,diff,lv:stageLv(st),total:st.type==='arena'?RL.arena.fights:tw?RL.tower.floors:st.type==='main'?RL.rooms:RL.matRooms,tw:tw?{start:st.seg,segs:0,bank:{xp:0,gold:0,shards:0,dust:0,crystals:0,gear:[]}}:null,roomN:0,perks:{},curses:[],gold:0,shards:0,dust:0,crystals:0,kills:0,elites:0,time:0,cleared:0,
     rerolls:base.rerolls,revived:false,phoenix:false,state:'enter',base,seed:(Math.random()*1e9)|0,dmgDone:0,rlv:1,xp:0,need:xpNeedRun(1),cq:[],choosing:false,picks:0,chest:[],runeLoot:[],ev:{},acts:[],actUsed:0};
   const R=seeded(RUN.seed^0x5f3);let last='';for(const n of RL.eventRooms){let e;do{e=wpick(D.EVENTS.map(x=>[x.id,x.w]),R)}while(e===last);RUN.ev[n]=last=e}if(tw)towerEvents();
   RUN.acts=(SAVE.actEq||[]).filter(id=>unlocked('act:'+id)).slice(0,actSlots()).map(id=>({id,t:0}));
@@ -39,7 +39,7 @@ function enterRoom(n){RUN.roomN=n;RUN.wave=0;RUN.waveQ=false;RUN.state='enter';R
   if(RUN.base.runeSet.def>=4)P.shieldUp=true;
   pLight.intensity=.9;camSnap();snapRun();updHud();
   const lab=type==='boss'?'首領':type==='elite'?'菁英':type==='event'?D.EVENTS.find(e=>e.id===evId).n:'';
-  $('hudFloor').textContent=(RUN.stage.type==='tower'?`第 ${twFloor(n)} 層`:`第 ${n} / ${RUN.total} 間`)+(lab?' · '+lab:'');if(RUN.stage.type==='tower'&&twFloor(n)>twState().top){twState().top=twFloor(n)}$('hudFloor').className=type;
+  $('hudFloor').textContent=(RUN.stage.type==='tower'?`第 ${twFloor(n)} 層`:RUN.stage.type==='arena'?`第 ${n} / ${RUN.total} 場`:`第 ${n} / ${RUN.total} 間`)+(lab?' · '+lab:'');if(RUN.stage.type==='tower'&&twFloor(n)>twState().top){twState().top=twFloor(n)}$('hudFloor').className=type;
   const th=D.THEMES[RUN.stage.theme];
   if(type==='event'){const ev=D.EVENTS.find(e=>e.id===evId);return fadeTo(false).then(()=>{banner(ev.n,ev.d,ev.col);later(.5,()=>{if(RUN&&RUN.roomN===n&&RUN.state==='enter'){RUN.state='event';processQueue()}})})}
   RUN.cm=type==='boss'?1:crowdMul();RUN.waves=genWaves(n,type);
@@ -73,6 +73,7 @@ function waveCleared(){if(!RUN||!(RUN.state==='fight'||RUN.state==='ritual'))ret
   if(RUN.waves&&RUN.wave<RUN.waves.length-1){RUN.wave++;RUN.waveQ=true;banner('下一波','敵人逼近','#ff8a4a');later(.6,()=>{if(RUN&&RUN.state==='fight')spawnWave()});return}
   const wasRitual=RUN.state==='ritual';RUN.state='clear';for(const l of loot)l.mag=true;RUN.cleared++;track('room');tel('room',{type:RUN.type,t:Math.round(RUN.roomT||0),hp:telHp(),rlv:RUN.rlv,dmg:Math.round(RUN.dmgDone||0)});
   if(RUN.type==='boss'&&RUN.stage.type==='tower'){later(.6,towerSegClear);return}
+  if(RUN.stage.type==='arena'){later(.8,arenaNext);return}
   if(RUN.type==='boss'||(RUN.stage.type==='mat'&&RUN.roomN===RUN.total)){later(.6,()=>{RUN.state='won';banner('副本完成',RUN.stage.name,'#e2b84d');once(P.c,'Cheer');later(2.2,()=>endRun(true))});return}
   if(wasRitual){const ok=RUN.ritT>0;$('hudTimer').hidden=true;if(ok){banner('儀式完成','選擇一項傳說技能','#c38cff');RUN.cq.push('legend')}else banner('儀式結束','時間到了，祭壇沉寂了','#8a8090')}
   if(RUN.type==='elite')RUN.cq.push('elite');

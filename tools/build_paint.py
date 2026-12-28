@@ -39,13 +39,20 @@ for f in sorted(os.listdir(RAW)):
         g=grid(rd(n),4,2);one=strip(n,g[0]+g[1],250,True);b=bbox(one[...,3]);save('h_'+n[5:],one[b[1]:b[3],b[0]:b[2]])
 if has('doll0') and has('gparts'):   # 換裝用紙娃娃（js/gearlook.js 在遊戲裡合成）
     import doll;DA={}
-    for i in range(4):
+    for i in range(8):
+        if not has(f'doll{i}'):continue
         q,a=doll.body(rd(f'doll{i}'));save(f'doll_{i}',q);DA[i]=a
+        if i<4:   # 階級 0：同一件褪色磨舊
+            h=cv2.cvtColor(q[...,:3],cv2.COLOR_BGR2HSV).astype(np.float32);m=(h[...,1]>70)&((h[...,2]<225)|(h[...,1]>140))&~((h[...,0]>45)&(h[...,0]<88)&(h[...,2]>150));h[...,1][m]*=.5;h[...,2][m]=h[...,2][m]*.78+14;save(f'doll_{i}w',np.dstack([cv2.cvtColor(np.clip(h,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR),q[...,3]]))
         if i==0:   # 沒穿護甲時的舊紫袍：把緋紅轉成灰紫
             h=cv2.cvtColor(q[...,:3],cv2.COLOR_BGR2HSV);m=((h[...,1]>105)&((h[...,0]<9)|(h[...,0]>170)));h[...,0][m]=138;h[...,1][m]=(h[...,1][m]*.42).astype(np.uint8);h[...,2][m]=(h[...,2][m]*.72).astype(np.uint8);save('doll_d',np.dstack([cv2.cvtColor(h,cv2.COLOR_HSV2BGR),q[...,3]]));DA['d']=a
-    P=doll.parts(rd('gparts'));W=sum(s.shape[1]+4 for s in P.values());at=np.zeros((max(s.shape[0] for s in P.values()),W,4),np.uint8);F={};x=0
-    for k,s in P.items():at[:s.shape[0],x:x+s.shape[1]]=s;F[k]=[x,0,s.shape[1],s.shape[0]];x+=s.shape[1]+4
-    save('doll_parts',at);META['c_hero_doll']=dict(w=doll.DW,h=doll.DH,n=8,body=doll.BODY,pad=doll.FOOT,back=1);META['doll']=dict(a=DA,f=F,head=doll.HEAD,headb=doll.HEADB,weap=doll.WEAP)
+    P=doll.parts2(*[rd(n) for n in('gparts','gw2','gh2','gcape','gx')]);items=sorted(P.items(),key=lambda t:-t[1].shape[0]);W=2048;x=y=2;rh=0;F={}
+    for k,s in items:
+        if x+s.shape[1]+4>W:x=2;y+=rh+4;rh=0
+        F[k]=[x,y,s.shape[1],s.shape[0]];x+=s.shape[1]+4;rh=max(rh,s.shape[0])
+    at=np.zeros((y+rh+2,W,4),np.uint8)
+    for k,s in P.items():x,y,w,h=F[k];at[y:y+h,x:x+w]=s
+    save('doll_parts',at);print('doll_parts',at.shape);META['c_hero_doll']=dict(w=doll.DW,h=doll.DH,n=8,body=doll.BODY,pad=doll.FOOT,back=1);META['doll']=dict(a=DA,f=F,head=doll.HEAD,headb=doll.HEADB,weap=doll.WEAP,back=doll.BACK)
 ROWS=dict(m1=['ghoul','guard','necro','minion'],m2=['zealot','priest','fanatic','barb'],m3=['ranger','assassin','mushnub','ghost'],m4=['hywirl','icemin','iceguard','frostghost'],m5=['golem','imp','merchant','mimic'],m6=['bogling','toad','hexer','wasp'],m7=['brute','goblin','bomber','gshaman'],m8=['rider','scrapbot','scarab','mummy'],m9=['stargoyle','skyknight','astromancer','marblegolem'],m10=['comet','royalguard','banshee','headsman'],m11=['bonehound','courtnec','gladiator','obgargoyle'])
 for s,ids in ROWS.items():
     if has(s):
@@ -168,6 +175,9 @@ if has('gicon'):   # 裝備圖示 g_<欄位><種類編號>，第 5 格是備用
     GI='weapon0 weapon1 weapon2 weapon3 - head0 head1 head2 armor0 armor1 armor2 armor3 ring0 ring1 ring2 ring3 neck0 neck1 neck2 neck3'.split()
     for i,q in zip(GI,cells(rd('gicon'),5,4,.035)):
         if i!='-':save('i_g_'+i,sq(q,144),86);icons.append('g_'+i)
+if has('gicon2'):   # 階級 0（_0）、階級 2（_2）
+    for i,q in zip([k+t for t in('_0','_2') for k in'weapon0 weapon1 weapon2 weapon3 head0 head1 head2 armor0 armor1 armor2 armor3 -'.split()],cells(rd('gicon2'),6,4,.04)):
+        if i[0]!='-':save('i_g_'+i,sq(q,144),86);icons.append('g_'+i)
 if has('ic3'):   # 第 1 列主動技，其餘是怪物詞條 af_*；af 圖集給頭上的標籤用
     AF='meteor thunder bonestorm gate af_berserk af_split af_shield af_toxic af_blink af_molten af_frozen af_arcane af_storm af_magnet af_vampire af_horn'.split();at=np.zeros((48,48*12,3),np.uint8)
     for j,(i,q) in enumerate(zip(AF,cells(rd('ic3'),4,4,.045))):

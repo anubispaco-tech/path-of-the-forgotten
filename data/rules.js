@@ -49,6 +49,13 @@ D.RULES = {
   sky: { every:5.5, r:1.5, dmg:.14, foe:4, life:7, buff:1.35, buffT:6 },
   // 第十章王令（js/chapter10.js）：from 第幾間開始、every 平均間隔秒、warn 預警秒、dmg 抗命傷害（最大生命比例）
   throne: { from:8, every:12, warn:1.9, dmg:.15 },
+  // 亡者競技場（js/arena.js）：hp＝首領血量（本週基準每秒傷害的秒數）、dmg＝一擊傷害（有效生命比例）、step 每場遞增、add 召喚物血量、head 起步技能、heal 每場回血、picks 每場選技能次數
+  //   rank：hp、dmg 倍率，gear 裝備等級加成，cry…xp 每位首領每週一次的獎勵，chest 全勝裝備件數，minR 其中一件保底稀有度
+  arena: { fights:5, hp:120, dmg:.066, stepHp:1.15, stepDmg:.2, add:9, head:10, heal:.3, picks:4, rank:[
+    { n:'見習', col:'#c9c2b0', hp:1,   dmg:1,   spd:1,    gear:0, cry:20, gold:1800, dust:15, sh:25, xp:1500, chest:2, minR:3 },
+    { n:'鬥士', col:'#6ad0a0', hp:1.7, dmg:1.2, spd:1.04, gear:2, cry:30, gold:2600, dust:25, sh:35, xp:2300, chest:3, minR:3 },
+    { n:'冠軍', col:'#ffb04a', hp:2.7, dmg:1.42,spd:1.08,  gear:4, cry:45, gold:3600, dust:40, sh:50, xp:3300, chest:3, minR:4 },
+    { n:'不朽', col:'#ff5a5a', hp:4.0, dmg:1.6, spd:1.12, gear:7, cry:65, gold:5000, dust:60, sh:70, xp:4500, chest:4, minR:5 } ] },
   // 美術風格切換（手繪／3D／像素）：false 隱藏選項並固定手繪，要恢復改成 true
   styleSwitch: false,
   // 快速通關（js/quick.js）：c 難度係數、daily 每日重複次數、loot 局內撿取折算

@@ -135,7 +135,7 @@ const curChip=(cur,v)=>{const c=D.CURRENCY[cur];const e=h('span',{cls:'cc'+(SAVE
 
 /* ---------- 出征 ---------- */
 function renderStages(){const box=$('tabStage');box.replaceChildren();
-  if(SAVE.run){const r=SAVE.run,st=stageFind(r.id);if(st)box.append(h('div',{cls:'resume'},h('div',null,h('small',null,'副本進行中'),h('b',null,`${st.ch} · ${st.name}`),h('span',null,st.type==='tower'?`第 ${st.seg*D.RULES.tower.floors+r.roomN} 層`:`第 ${r.roomN} / ${st.type==='main'?D.RULES.rooms:D.RULES.matRooms} 間 · 局內等級 ${r.rlv} · 生命 ${Math.round(r.hpK*100)}%`)),
+  if(SAVE.run){const r=SAVE.run,st=stageFind(r.id);if(st)box.append(h('div',{cls:'resume'},h('div',null,h('small',null,'副本進行中'),h('b',null,`${st.ch} · ${st.name}`),h('span',null,st.type==='tower'?`第 ${st.seg*D.RULES.tower.floors+r.roomN} 層`:`第 ${r.roomN} / ${st.type==='arena'?D.RULES.arena.fights:st.type==='main'?D.RULES.rooms:D.RULES.matRooms} 間 · 局內等級 ${r.rlv} · 生命 ${Math.round(r.hpK*100)}%`)),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>{showModal(h('div',{cls:'resHead'},h('h2',null,'放棄這一局？')),h('p',{cls:'lkNote'},'這一局撿到的金幣、經驗與技能都不會保留。'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn',on:{click:()=>{SAVE.run=null;save();closeModal();renderHub()}}},'放棄')))}}},'放棄'),
       h('button',{type:'button',cls:'btn pri',on:{click:()=>startRun(st.id,{resume:r})}},'繼續')))) }
   const ig=idleGain();box.append(h('div',{cls:'idle'},svg('sweep'),h('div',null,h('b',null,'營地挖掘'),h('span',null,`已累積 ${ig.hrs.toFixed(1)} / ${D.RULES.idleCapH} 小時：金幣 ${ig.gold}、骨片 ${ig.shards}`)),
@@ -174,7 +174,7 @@ function renderGear(){const box=$('tabGear');box.replaceChildren();const runesOn
   box.append(h('div',{cls:'statGrid'},...[['攻擊',s.atk],['生命',s.hp],['攻速',s.aspd.toFixed(2)+'/秒'],['爆擊',Math.round(s.crit*100)+'%'],['爆擊傷害',Math.round(s.critM*100)+'%'],['減傷',Math.round(s.def*100)+'%'],['元素傷害','+'+Math.round((s.elemM-1)*100)+'%'],['召喚傷害','+'+Math.round((s.sumM-1)*100)+'%'],['局內經驗','+'+Math.round((s.xpM-1)*100)+'%']].map(([a,b])=>h('div',null,h('span',null,a),String(b)))));
   const fxs=[...s.fx].map(id=>D.GEAR_FX.find(f=>f.id===id).d);if(fxs.length)box.append(h('div',{cls:'fxList'},...fxs.map(t=>h('div',null,'✦ '+t))));
   const rs=s.runeSet,sets=[];for(const k in rs){const R=D.RUNES[k];if(rs[k]>=2)sets.push(R.n+'×2：'+R.set2);if(rs[k]>=4)sets.push(R.n+'×4：'+R.set4)}if(sets.length)box.append(h('div',{cls:'fxList'},...sets.map(t=>h('div',null,'◆ '+t))));
-  box.append(h('label',{cls:'tgl'},h('input',{type:'checkbox',checked:SAVE.showGear,on:{change:e=>{SAVE.showGear=e.target.checked;save();rebuildHero();toast(SAVE.showGear?'顯示裝備外觀':'保留自訂外觀')}}}),h('span',null,'顯示裝備外觀（主手、頭飾、護甲）')));
+  box.append(h('label',{cls:'tgl'},h('input',{type:'checkbox',checked:SAVE.showGear,on:{change:e=>{SAVE.showGear=e.target.checked;save();rebuildHero();toast(SAVE.showGear?'顯示裝備外觀':'保留自訂外觀')}}}),h('span',null,'顯示裝備外觀')));
   const mg=mergeGroups();
   box.append(h('div',{cls:'tabTitle'},h('h3',null,'背包'),h('small',null,SAVE.inv.length+' 件'),h('button',{type:'button',cls:'btn gold sm',disabled:!mg.length,on:{click:mergeModal}},svg('merge'),mg.length?`合成（${mg.length}）`:'合成'),h('button',{type:'button',cls:'btn ghost sm',on:{click:cleanModal}},'清理')));
   box.append(h('div',{cls:'chips'},...[['all','全部']].concat(Object.keys(D.SLOTS).filter(slotOpen).map(k=>[k,D.SLOTS[k].n])).map(([k,n])=>h('button',{type:'button',cls:gearFilter===k?'on':'',on:{click:()=>{gearFilter=k;renderGear()}}},n))));

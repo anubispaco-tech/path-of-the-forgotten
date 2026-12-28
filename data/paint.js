@@ -53,7 +53,7 @@ D.PAINT={
     desert:{ob:['dcol','dsarco','dbust','dcrate','dtomb'],boss:'dcol',deco:['dbraz','dsarco','dobel','dtomb','dbraz','dcrate']},
     sky:{ob:['scol','starcl','shead','smeteor','frock'],boss:'scol',deco:['starcl','armil','sarch','saltar','scol','frock']},
     throne:{ob:['tpil','tcoffin','tthrone','tking','tcrowns'],boss:'tpil',deco:['tbraz','tbanner','tarmor','tcrowns','tbraz','tcoffin']},
-    arena:{ob:['bones','skulls','rack'],boss:'cross',deco:['brazier','rack','skulls','bones','cage','brazier']},
+    arena:{ob:['bones','skulls','rack'],boss:'column',deco:['brazier','rack','skulls','bones','cage','brazier']},
     abyss:{ob:['spike','totem','cage','brazier'],boss:'spike',deco:['brazier','totem','cage','skulls']},
     grave:{ob:['ribcage','coffin','skulls','cross'],boss:'ribcage',deco:['cross','skulls','bones','coffin']},
     vault:{ob:['goldpile','chest','bust','bars'],boss:'bust',deco:['bars','goldpile','chest','goldpile']},

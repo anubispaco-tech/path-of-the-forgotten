@@ -38,13 +38,13 @@ window.BOT=(()=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function run(id,o){prof=o;SK=o.sk==null?.5:o.sk;log={src:{},dmg:0,phases:0,phHits:0,boss:0,rooms:[]};SAVE.key=o.key||{};SAVE.lvl=o.lvl||1;SAVE.tal=o.tal||{};SAVE.inv=[];SAVE.eq={};if(o.gear)for(const sl of['weapon','head','armor','ring','neck']){const it=genGear(o.gear.lv,sl,null,{r:o.gear.r});it.fx=null;it.up=o.gear.up;SAVE.inv.push(it);SAVE.eq[sl]=it.id}SAVE.actEq=o.acts||['burst'];if(!SAVE._big){SAVE._big=1}
   if(o.df){const i=D.DIFFS.findIndex(d=>d.id==='zz');if(i>=0)D.DIFFS.splice(i,1);D.DIFFS.push(Object.assign({},D.DIFFS.find(d=>d.id==='x'),{id:'zz'},o.df))}
-  if(o.nm)SAVE.nm={max:o.nm,sel:o.nm};
+  if(/^ar/.test(id)){SAVE.arena=null;const w=20270000+Math.floor(Math.random()*9000);arKey=()=>w}if(o.nm)SAVE.nm={max:o.nm,sel:o.nm};
   startRun(id,{diff:o.df?'zz':o.diff||'n'});for(let i=0;i<4000&&!(RUN&&RUN.roomN>=1&&RUN.keys);i++)await wait(3);RUN.keys=Object.values(o.key||{}).filter(Boolean);if(o.pre)for(let i=0;i<o.pre;i++)RUN.cq.push('lv');
   let n=0,last=0,wt=0;const dt=1/30,max=(o.maxT||1500)*30;let rm=0,rt=0,idle=0;
   while(n<max&&!RUN.ended&&RUN.state!=='dead'){if(RUN.choosing){choose();RUN.lastOffer=RUN.choosing?RUN.lastOffer:null;if(RUN.choosing&&++idle>30){await wait(1);if(idle>200)break}continue}idle=0;
    if(RUN.state==='trans'){await wait(1);if(++wt>9000)break;continue}wt=0;
    if(RUN.roomN!==rm){rm=RUN.roomN;rt=RUN.time;if(o.stopSeg&&RUN.tw&&RUN.tw.segs>=o.stopSeg)break}
    if(n%(SK>.6?3:5)===0)think();G.time+=dt;hitStopT=0;if(!G.paused)step(dt);else G.paused=RUN.choosing;const B=enemies.find(e=>e.boss&&!e.dead);if(B&&fighting())log.boss+=dt;n++;if(n%600===0)await wait(0);if(RUN.state==='won'&&RUN.stage.type!=='tower')break}
-  const r={id,win:!!(RUN.state==='won'||(RUN.tw&&RUN.tw.segs>0)),room:RUN.roomN,segs:RUN.tw?RUN.tw.segs:0,t:Math.round(RUN.time),rlv:RUN.rlv,kills:RUN.kills,dmg:+log.dmg.toFixed(2),boss:+log.boss.toFixed(1),ph:log.phases,phHits:log.phHits,by:RUN.state==='dead'?RUN.lastBy:'',src:log.src,hurt:+(RUN.hurt||0).toFixed(2),nmax:SAVE.nm&&SAVE.nm.max,loot:[RUN.gold,RUN.shards,RUN.dust,RUN.crystals,RUN.chest.length,RUN.elites],steps:n};
+  const r={rule:RUN.stage.rule,bs:RUN.stage.boss&&[].concat(RUN.stage.boss).join('+'),id,win:!!(RUN.state==='won'||(RUN.tw&&RUN.tw.segs>0)),room:RUN.roomN,segs:RUN.tw?RUN.tw.segs:0,t:Math.round(RUN.time),rlv:RUN.rlv,kills:RUN.kills,dmg:+log.dmg.toFixed(2),boss:+log.boss.toFixed(1),ph:log.phases,phHits:log.phHits,by:RUN.state==='dead'?RUN.lastBy:'',src:log.src,hurt:+(RUN.hurt||0).toFixed(2),nmax:SAVE.nm&&SAVE.nm.max,loot:[RUN.gold,RUN.shards,RUN.dust,RUN.crystals,RUN.chest.length,RUN.elites],steps:n};
   RUN.ended=true;$('perk').hidden=true;G.paused=false;clearRun();P.dead=false;await wait(1);return r}
  return{install,run}})();

@@ -31,7 +31,7 @@ D.WORLD = {
 // 第二塊大陸；soon：還沒開放的地點
 D.WORLD2 = {
   name:'瘴霧大陸', map:'map2',
-  nodes:[ { id:'c6', x:64, y:110, icon:'grove' }, { id:'c7', x:30, y:88, icon:'mine' }, { id:'c8', x:77, y:68, icon:'tower' }, { id:'c9', x:22, y:56, icon:'runes' }, { id:'c10', x:62, y:22, icon:'tower' } ], road:['c6','c7','c8','c9','c10'], side:[],
+  nodes:[ { id:'c6', x:64, y:110, icon:'grove' }, { id:'c7', x:30, y:88, icon:'mine' }, { id:'c8', x:77, y:68, icon:'tower' }, { id:'c9', x:22, y:56, icon:'runes' }, { id:'c10', x:62, y:22, icon:'tower' }, { id:'ar', x:26, y:120, icon:'bones' } ], road:['c6','c7','c8','c9','c10'], side:[['c6','ar']],
   soon:[]
 };
 

@@ -147,7 +147,7 @@ function renderWorld(box){const W=D.WORLD,Q=qState();
     box.append(h('div',{cls:'qMini'},...act.map(q=>{const p=qProg(q),ready=qReady(q);return h('button',{type:'button',cls:'qm'+(ready?' ready':''),on:{click:()=>npcModal(q.npc)}},npcFace(q.npc),
       h('div',null,h('b',null,q.t),h('span',null,qGoal(q)),h('div',{cls:'qbar'},h('i',{style:`width:${p/q.n*100}%`}),h('span',null,`${p} / ${q.n}`))),h('em',null,ready?'領獎':''))})))}}
 function regionModal(id){const st=stageById(id),npc=Object.keys(D.NPCS).find(k=>D.NPCS[k].where===id);
-  const re=()=>{regionModal(id)};const card=st.type==='tower'?towerCard(re):st.type==='main'?stageCardMain(st,re):stageCardMat(st,re);
+  const re=()=>{regionModal(id)};const card=st.type==='tower'?towerCard(re):st.type==='arena'?arenaCard(re):st.type==='main'?stageCardMain(st,re):stageCardMat(st,re);
   const kids=[card];
   if(npc&&stageOpen(id)){const q=curQuest(npc),mark=npcMark(npc);kids.push(h('button',{type:'button',cls:'npcBtn'+(mark==='?'?' ready':''),on:{click:()=>npcModal(npc,re)}},npcFace(npc),
     h('div',null,h('small',null,'區域 NPC'),h('b',null,D.NPCS[npc].n),h('span',null,q?(qReady(q)?'任務完成，點我領獎':`任務：${q.t}`):'任務全部完成')),mark?h('em',null,mark):null))}
