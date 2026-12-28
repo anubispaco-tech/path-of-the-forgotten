@@ -6,7 +6,7 @@ const stars9=[];              // 地上的星光碎片
 const S9=D.RULES.sky;
 /* o.src 施放者（沒有就是場地流星）；o.shard 是否留下碎片 */
 function starFall(x,z,r,dur,o){o=o||{};x=clamp(x,-HX+.8,HX-.8);z=clamp(z,-HZ+.8,HZ-.8);const lv=RUN.st.atk;
-  tele('circle',x,z,{r,col:SKY},dur,()=>{if(!RUN||o.src&&o.src.dead)return;ptFx('frost',x,z,r*2.6,{y:1.1,dur:.45})||ringFx(x,z,r,SKY,.4);emit(x,.5,z,'#cfe8ff',14,4,.5,{up:2.5,gr:6});shake=Math.max(shake,.12);if(typeof sfx==='function')sfx('boom',1.3);
+  tele('circle',x,z,{r,col:SKY},dur,()=>{if(!RUN||o.src&&o.src.dead)return;burst({circ:[[x,z,r]],pal:'star',st:0,h:3,cr:.5});emit(x,.5,z,'#cfe8ff',8,4,.5,{up:2.5,gr:6});shake=Math.max(shake,.12);if(typeof sfx==='function')sfx('boom',1.3);
     if(Math.hypot(P.x-x,P.z-z)<r+.15)hurtP(o.dmg||RUN.maxHp*S9.dmg,o.src);
     if(!o.src)for(const e of enemies)if(!e.dead&&!e.phInv&&Math.hypot(e.x-x,e.z-z)<r+e.r)hitEnemy(e,lv*S9.foe,Math.atan2(e.x-x,e.z-z),SKY,{noCrit:true,src:'aoe'});
     if(o.shard&&stars9.length<4)starShard(x,z)});
@@ -39,7 +39,7 @@ aiBoss=function(e,dt,slow,dist,dx,dz,face){const a=e.ai,rage=e.phN>1;
   if(e.state==='starfall'){const n=rage?9:6;e.yaw=face;if(a.k<n&&e.t>=.25+a.k*.2){if(!a.k)once(e.c,'Spellcast_Raise',1);const lead=a.k%3===0;starFall(P.x+(lead?0:rnd(-3.2,3.2)),P.z+(lead?0:rnd(-3.6,3.6)),1.55,1.05,{src:e,dmg:e.dmg*1.1,shard:a.k===n-1});a.k++}
     if(e.t>.25+n*.2+.9){e.state='act';e.cd=rage?1:1.6}return}
   // 引力：把你往牠身上拉，結束時身邊大爆炸——往外跑
-  if(e.state==='gravity'){const T0=2.1,R=rage?4.9:4.3;e.yaw=face;if(!a.k){a.k=1;once(e.c,'Spellcast_Raise',.6);floatTxt(e.x,3.4,e.z,'引力','#c0a0ff','big');tele('circle',e.x,e.z,{r:R,col:'#b080ff',hi:1},T0,()=>{if(e.dead||!RUN)return;ringFx(e.x,e.z,R+.4,'#c0a0ff',.5);for(let i=0;i<9;i++){const g=i/9*TAU;phBoom(e.x+Math.sin(g)*R*.6,e.z+Math.cos(g)*R*.6,'#9fc8ff',1.2)}shake=Math.max(shake,.35);if(typeof sfx==='function')sfx('boom',.8);if(Math.hypot(P.x-e.x,P.z-e.z)<R+.1)hurtP(e.dmg*1.5,e)})}
+  if(e.state==='gravity'){const T0=2.1,R=rage?4.9:4.3;e.yaw=face;if(!a.k){a.k=1;once(e.c,'Spellcast_Raise',.6);floatTxt(e.x,3.4,e.z,'引力','#c0a0ff','big');tele('circle',e.x,e.z,{r:R,col:'#b080ff',hi:1},T0,()=>{if(e.dead||!RUN)return;burst({circ:[[e.x,e.z,R*.5],[e.x,e.z,R,.07]],pal:'void',st:0,h:4.4,cr:.92});shake=Math.max(shake,.35);if(typeof sfx==='function')sfx('boom',.8);if(Math.hypot(P.x-e.x,P.z-e.z)<R+.1)hurtP(e.dmg*1.5,e)})}
     if(e.t<T0){if(dist>1.6&&!P.dead)moveEnt(P,-dx/dist*2.1*dt,-dz/dist*2.1*dt,.38);const g=rnd(0,TAU),r=rnd(3,6);emit(e.x+Math.sin(g)*r,.6,e.z+Math.cos(g)*r,'#c0a0ff',1,.3,.5)}
     if(e.t>T0+.5){e.state='act';e.cd=rage?1.1:1.7}return}
   return _c9Boss(e,dt,slow,dist,dx,dz,face)};

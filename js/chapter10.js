@@ -40,11 +40,11 @@ const _tBoss=aiBoss;
 aiBoss=function(e,dt,slow,dist,dx,dz,face){const a=e.ai,rage=e.phN>1;
   // 橫掃：面前的大扇形，連續兩（三）刀，角度左右錯開；繞到背後或退開
   if(e.state==='cleave'){const n=rage?3:2,gap=.75;if(a.k<n&&e.t>=.1+a.k*gap){const f=face+(a.k?(a.k%2?.5:-.5):0),x=e.x,z=e.z,len=7.2;e.yaw=f;once(e.c,'2H_Melee_Attack_Chop',1.05);
-      for(let i=-2;i<=2;i++)tele('line',x,z,{a:f+i*.27,w:1.7,len,col:'#ff5a4a',hi:1},.8,i?null:()=>{if(e.dead||!RUN)return;for(let q=-2;q<=2;q++)for(let d=2;d<len;d+=2.1)phBoom(x+Math.sin(f+q*.27)*d,z+Math.cos(f+q*.27)*d,'#ff8a5a',.7);shake=Math.max(shake,.25);if(typeof sfx==='function')sfx('boom',1);const D0=Math.hypot(P.x-x,P.z-z),da=Math.abs(((Math.atan2(P.x-x,P.z-z)-f+Math.PI*3)%TAU)-Math.PI);if(D0<len+.2&&(da<.68||D0<1.1))hurtP(e.dmg*1.4,e)});a.k++}
+      for(let i=-2;i<=2;i++)tele('line',x,z,{a:f+i*.27,w:1.7,len,col:'#ff5a4a',hi:1},.8,i?null:()=>{if(e.dead||!RUN)return;slashArc(x,z,f,len+.4,'blood',a.k%2);shake=Math.max(shake,.25);if(typeof sfx==='function')sfx('boom',1);const D0=Math.hypot(P.x-x,P.z-z),da=Math.abs(((Math.atan2(P.x-x,P.z-z)-f+Math.PI*3)%TAU)-Math.PI);if(D0<len+.2&&(da<.68||D0<1.1))hurtP(e.dmg*1.4,e)});a.k++}
     if(e.t>.1+n*gap+.45){e.state='act';e.cd=rage?.9:1.5}return}
   // 王劍陣：巨劍依序插滿一整排再換一排，留一格空位
   if(e.state==='swords'){const n=rage?5:4,gap=.55;e.yaw=face;if(a.k<n&&e.t>=.2+a.k*gap){if(!a.k)once(e.c,'Spellcast_Raise',.8);const m=5,z0=clamp(P.z,-HZ+1.6,HZ-1.6),hole=clamp(Math.floor((P.x+HX)/RW*m)+pick([-1,1,0]),0,m-1);let lead=true;
-      for(let i=0;i<m;i++){if(i===hole)continue;const x=-HX+RW/m*(i+.5),l=lead;lead=false;tele('circle',x,z0,{r:RW/m*.52,col:'#7dff8a'},1.05,()=>{if(e.dead||!RUN)return;ptFx('pillar',x,z0,3.6,{y:1.7,dur:.4});emit(x,.4,z0,'#7dff8a',8,3,.4,{up:2,gr:6});if(l){shake=Math.max(shake,.2);if(typeof sfx==='function')sfx('boom',1.2)}if(Math.hypot(P.x-x,P.z-z0)<RW/m*.52+.1)hurtP(e.dmg*1.1,e)})}a.k++}
+      for(let i=0;i<m;i++){if(i===hole)continue;const x=-HX+RW/m*(i+.5),l=lead;lead=false;tele('circle',x,z0,{r:RW/m*.52,col:'#7dff8a'},1.05,()=>{if(e.dead||!RUN)return;swordDrop(x,z0,Math.abs(i-hole)*.02);if(l){burst({circ:Array.from({length:m},(_,j)=>j).filter(j=>j!==hole).map(j=>[-HX+RW/m*(j+.5),z0,RW/m*.5,.07+Math.abs(j-hole)*.02]),pal:'soul',st:4,h:2.8,cr:.6});shake=Math.max(shake,.2);if(typeof sfx==='function')sfx('boom',1.2)}if(Math.hypot(P.x-x,P.z-z0)<RW/m*.52+.1)hurtP(e.dmg*1.1,e)})}a.k++}
     if(e.t>.2+n*gap+.8){e.state='act';e.cd=rage?1:1.6}return}
   return _tBoss(e,dt,slow,dist,dx,dz,face)};
 /* 轉階段「王令」：連續下令；第二次起，奔走的同時地上會亮起通道 */

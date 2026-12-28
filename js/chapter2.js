@@ -48,18 +48,18 @@ const PH_ACT={
       if(enemies.filter(o=>!o.dead&&!o.boss).length<6)for(let i=0;i<(R.adds||2);i++){const s=freeSpot(4,.5);spawnEnemy(e.d.minion,s[0],s[1],{summoned:true})}
       a.i++;a.next=e.t+warn+.75}
     if(tideM){const k=clamp((e.t-tideM.userData.t0)/tideM.userData.w,0,1);tideM.material.opacity=.1+.42*k+Math.sin(G.time*(8+k*14))*.05*k;if(Math.random()<.5)emit(rnd(-HX,HX),.15,rnd(-HZ,HZ),'#d88aff',1,.5,.8,{up:1.4})}
-    if(a.i>=n&&e.t>=a.next&&!a.up){a.up=1;const x=clamp(P.x,-HX+1.6,HX-1.6),z=clamp(P.z,-HZ+2.4,HZ-2);a.x=x;a.z=z;a.upT=e.t;tele('circle',x,z,{r:2.7},1.15,()=>{if(e.dead)return;ringFx(x,z,3.4,'#f4ff3a',.5);emit(x,.4,z,'#8fd04a',34,6,.8,{up:4,gr:8});shake=.5;if(typeof sfx==='function')sfx('boom',.7);if(Math.hypot(P.x-x,P.z-z)<2.9)hurtP(e.dmg*1.6,e)})}
+    if(a.i>=n&&e.t>=a.next&&!a.up){a.up=1;const x=clamp(P.x,-HX+1.6,HX-1.6),z=clamp(P.z,-HZ+2.4,HZ-2);a.x=x;a.z=z;a.upT=e.t;tele('circle',x,z,{r:2.7},1.15,()=>{if(e.dead)return;burst({circ:[[x,z,2.7],[x,z,1.4,.04]],pal:'toxic',st:4,h:4.4,cr:.85});emit(x,.4,z,'#8fd04a',18,6,.8,{up:4,gr:8});shake=.5;if(typeof sfx==='function')sfx('boom',.7);if(Math.hypot(P.x-x,P.z-z)<2.9)hurtP(e.dmg*1.6,e)})}
     if(a.up&&e.t>=a.upT+1.05){const k=Math.min(1,(e.t-a.upT-1.05)/.3);e.x=a.x;e.z=a.z;e.c.root.visible=true;e.c.root.position.y=-6*(1-k);if(k>=1){phEnd(e);once(e.c,'Spellcast_Raise',1)}}}
 };
 function tideHit(spots,r,dmg,e){tideOff();shake=Math.max(shake,.35);if(typeof sfx==='function')sfx('boom',.8);
-  for(let i=0;i<26;i++)emit(rnd(-HX,HX),.2,rnd(-HZ,HZ),'#d88aff',4,3,.7,{up:3,gr:7});ringFx(0,0,Math.max(HX,HZ),'#d88aff',.6);
+  burst({segs:Array.from({length:8},(_,k)=>{const z=-HZ+RD*(k+.5)/8;return[-HX,z,HX,z,k*.035,RD/16]}),pal:'tide',st:4,h:3.6});burst({circ:spots.map(s=>[s[0],s[1],r]),pal:'ice',st:0,h:2.4,cr:1,});
   if(!spots.some(s=>Math.hypot(P.x-s[0],P.z-s[1])<r+.25)){P.inv=0;hurtP(dmg,e)}else floatTxt(P.x,2.4,P.z,'安全','#7dfff0','big')}
 
 /* 三道毒息：朝玩家扇形噴三條直線，殘留毒池 */
 function bossBreath(e,face){const a=e.ai,rage=e.phN>1;if(!a.br){a.br=1;e.yaw=face;play(e.c,'Idle_Combat');const n=rage?5:3,len=15;
     for(let i=0;i<n;i++){const g=face+(i-(n-1)/2)*.4,x0=e.x,z0=e.z;tele('line',x0,z0,{a:g,w:1.35,len,col:'#f4ff3a'},.95,()=>{if(e.dead||!RUN)return;const sx=Math.sin(g),cz=Math.cos(g);
-        for(let d=1.5;d<len;d+=1.1){const x=x0+sx*d,z=z0+cz*d;if(Math.abs(x)>HX||Math.abs(z)>HZ)break;emit(x,.7,z,'#f4ff3a',5,1.6,.5,{up:.8});if((d*10|0)%33<11)puddle(x,z,.95,'#f4ff3a',2.6,{kind:'toxic',dmg:e.dmg*.35})}
-        const px=P.x-x0,pz=P.z-z0,al=px*sx+pz*cz,pe=Math.abs(px*cz-pz*sx);if(al>0&&al<len&&pe<.95)hurtP(e.dmg*1.35,e);if(!i){shake=Math.max(shake,.2);if(typeof sfx==='function')sfx('boom',1.1)}})}}
+        for(let d=1.5;d<len;d+=1.1){const x=x0+sx*d,z=z0+cz*d;if(Math.abs(x)>HX||Math.abs(z)>HZ)break;emit(x,.7,z,'#f4ff3a',1,1.6,.5,{up:.8});if((d*10|0)%33<11)puddle(x,z,.95,'#f4ff3a',2.6,{kind:'toxic',dmg:e.dmg*.35})}
+        if(!i)burst({segs:Array.from({length:n},(_,j)=>{const q=face+(j-(n-1)/2)*.4,L=roomLine(x0,z0,q),e1=Math.min(len,Math.max(1,(L.x+Math.sin(q)*L.len-x0)*Math.sin(q)+(L.z+Math.cos(q)*L.len-z0)*Math.cos(q)));return buRay(x0,z0,q,e1,0,.68)}),pal:'toxic',st:4,h:2.6,w:.16});const px=P.x-x0,pz=P.z-z0,al=px*sx+pz*cz,pe=Math.abs(px*cz-pz*sx);if(al>0&&al<len&&pe<.95)hurtP(e.dmg*1.35,e);if(!i){shake=Math.max(shake,.2);if(typeof sfx==='function')sfx('boom',1.1)}})}}
   if(e.t>.7&&a.br===1){a.br=2;once(e.c,'Spellcast_Shoot',.7)}
   if(e.t>1.5){a.br=0;e.state='act';e.cd=rage?1.1:1.7}}
 

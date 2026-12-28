@@ -41,10 +41,10 @@ aiBoss=function(e,dt,slow,dist,dx,dz,face){const a=e.ai,rage=e.phN>1;
   // 日光束：連續幾道光穿過玩家腳下，角度每次轉一些
   if(e.state==='sunray'){const n=rage?5:3,gap=rage?.42:.5;e.yaw=face;if(!a.k)a.ra=Math.random()*Math.PI;
     if(a.k<n&&e.t>=.3+a.k*gap){if(!a.k)once(e.c,'Spellcast_Raise',1.2);const g=a.ra+a.k*1.05,L=roomLine(P.x,P.z,g),lead=a.k;
-      tele('line',L.x,L.z,{a:g,w:1.3,len:L.len,col:'#ffe08a',hi:1},.95,()=>{if(e.dead||!RUN)return;const s=Math.sin(g),c=Math.cos(g),px=P.x-L.x,pz=P.z-L.z;for(let d=1;d<L.len;d+=2)phBoom(L.x+s*d,L.z+c*d,'#ffe08a',.8);if(Math.abs(px*c-pz*s)<.9)hurtP(e.dmg*1.2,e);if(lead===0)shake=Math.max(shake,.2);if(typeof sfx==='function')sfx('boom',1.3)});a.k++}
+      tele('line',L.x,L.z,{a:g,w:1.3,len:L.len,col:'#ffe08a',hi:1},.95,()=>{if(e.dead||!RUN)return;const s=Math.sin(g),c=Math.cos(g),px=P.x-L.x,pz=P.z-L.z;burst({segs:[buRay(L.x,L.z,g,L.len,0,.62)],pal:'holy',st:3,h:5.2,w:.07});if(Math.abs(px*c-pz*s)<.9)hurtP(e.dmg*1.2,e);if(lead===0)shake=Math.max(shake,.2);if(typeof sfx==='function')sfx('boom',1.3)});a.k++}
     if(e.t>.3+n*gap+.8){e.state='act';e.cd=rage?1.1:1.7}return}
   // 流沙坑：預警後在場上開坑，其中一個在玩家腳下
-  if(e.state==='pits'){const n=rage?4:3;e.yaw=face;if(!a.k){a.k=1;once(e.c,'2H_Melee_Attack_Chop',.9);for(let i=0;i<n;i++){const s=i?freeSpot(2.5,1):[P.x,P.z],x=s[0],z=s[1];tele('circle',x,z,{r:1.9,col:'#ffc060'},.85,()=>{if(e.dead||!RUN)return;sandPit(x,z,1.9,7);ringFx(x,z,2.1,'#ffd070',.4);if(Math.hypot(P.x-x,P.z-z)<2)hurtP(e.dmg*.7,e)})}}
+  if(e.state==='pits'){const n=rage?4:3;e.yaw=face;if(!a.k){a.k=1;once(e.c,'2H_Melee_Attack_Chop',.9);for(let i=0;i<n;i++){const s=i?freeSpot(2.5,1):[P.x,P.z],x=s[0],z=s[1];tele('circle',x,z,{r:1.9,col:'#ffc060'},.85,()=>{if(e.dead||!RUN)return;sandPit(x,z,1.9,7);burst({circ:[[x,z,1.9]],pal:'sand',st:5,h:2.6});if(Math.hypot(P.x-x,P.z-z)<2)hurtP(e.dmg*.7,e)})}}
     if(e.t>1.3){e.state='act';e.cd=rage?.8:1.2}return}
   return _c8Boss(e,dt,slow,dist,dx,dz,face)};
 
@@ -57,7 +57,7 @@ PH_ACT.storm=function(e,dt){if(e.t<.6)return;const q=e.ai.ph;if(!phCenter(e,-HZ+
     Z.forEach(o=>tele('line',o.x,o.z,{a,w:STORM_W,len:o.len,col:'#7dfff0',hi:1},warn));
     stormOff();stormM=new T.Mesh(GEO.plane,new T.MeshBasicMaterial({color:'#d89a3a',transparent:true,opacity:0,depthWrite:false,fog:false}));stormM.rotation.x=-Math.PI/2;stormM.position.y=.05;stormM.scale.set(RW,RD,1);scene.add(stormM);q.sa=a;q.st=e.t;q.warn=warn;
     later(warn,()=>{stormOff();if(e.dead||!RUN||!e.phInv)return;shake=Math.max(shake,.45);if(typeof sfx==='function')sfx('boom',.7);
-      for(let k=0;k<40;k++)emit(rnd(-HX,HX),rnd(.3,2),rnd(-HZ,HZ),'#e8c070',2,5,.5,{up:.5});
+      for(let k=0;k<14;k++)emit(rnd(-HX,HX),rnd(.3,2),rnd(-HZ,HZ),'#e8c070',2,5,.5,{up:.5});{const ax=Math.abs(s)>.5,n=ax?5:8;burst({segs:Array.from({length:n},(_,k)=>{const u=(k+.5)/n,d=(ax?(s>0?u:1-u):(c>0?u:1-u))*.26;return ax?[-HX+RW*u,-HZ,-HX+RW*u,HZ,d,.9]:[-HX,-HZ+RD*u,HX,-HZ+RD*u,d,.9]}),pal:'sand',st:5,h:4.2})}
       const ok=Z.some(o=>{const dx=P.x-o.x,dz=P.z-o.z,al=dx*s+dz*c,pe=Math.abs(dx*c-dz*s);return al>-.7&&al<STORM_L+.25&&pe<STORM_W/2+.2});
       if(ok)floatTxt(P.x,2.4,P.z,'安全','#7dfff0','big');else{hurtP(e.dmg*1.5,e);for(let k=0;k<6;k++)moveEnt(P,s*.25,c*.25,.38)}})});
   if(stormM){const k=clamp((e.t-q.st)/q.warn,0,1);stormM.material.opacity=.08+.34*k;const s=Math.sin(q.sa),c=Math.cos(q.sa);for(let n=0;n<2+k*4;n++){const i=(PS.length&&pIdx);emit(rnd(-HX,HX),rnd(.2,1.6),rnd(-HZ,HZ),'#ffdf9a',1,.1,.45,{});const p=PS[i];if(p){p.vx=s*(7+k*9);p.vz=c*(7+k*9)}}}};
