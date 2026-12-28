@@ -13,6 +13,12 @@ window.POF_DATA = {};
 D.RULES = {
   moveAttack: .6,
   rooms: 30,
+  // 前三章普通難度的短版（困難以上仍是 30 間）：xp 局內經驗倍率、boss 首領血量倍率、step 房間進度換算（決定怪物數量）
+  short: {
+    c1: { rooms:10, event:[4], elite:[7], xp:2.2, boss:.6, step:1.6 },
+    c2: { rooms:15, event:[5,11], elite:[8], xp:1.8, boss:.72, step:1.5 },
+    c3: { rooms:20, event:[5,14], elite:[10,17], xp:1.4, boss:.85, step:1.3 },
+  },
   eventRooms: [5, 15, 25],
   eliteRooms: [10, 20],
   matRooms: 6,

@@ -135,7 +135,7 @@ const curChip=(cur,v)=>{const c=D.CURRENCY[cur];const e=h('span',{cls:'cc'+(SAVE
 
 /* ---------- 出征 ---------- */
 function renderStages(){const box=$('tabStage');box.replaceChildren();
-  if(SAVE.run){const r=SAVE.run,st=stageFind(r.id);if(st)box.append(h('div',{cls:'resume'},h('div',null,h('small',null,'副本進行中'),h('b',null,`${st.ch} · ${st.name}`),h('span',null,st.type==='tower'?`第 ${st.seg*D.RULES.tower.floors+r.roomN} 層`:`第 ${r.roomN} / ${st.type==='arena'?D.RULES.arena.fights:st.type==='main'?D.RULES.rooms:D.RULES.matRooms} 間 · 局內等級 ${r.rlv} · 生命 ${Math.round(r.hpK*100)}%`)),
+  if(SAVE.run){const r=SAVE.run,st=stageFind(r.id);if(st)box.append(h('div',{cls:'resume'},h('div',null,h('small',null,'副本進行中'),h('b',null,`${st.ch} · ${st.name}`),h('span',null,st.type==='tower'?`第 ${st.seg*D.RULES.tower.floors+r.roomN} 層`:`第 ${r.roomN} / ${st.type==='arena'?D.RULES.arena.fights:st.type==='main'?(r.sh?stageRooms(st):D.RULES.rooms):D.RULES.matRooms} 間 · 局內等級 ${r.rlv} · 生命 ${Math.round(r.hpK*100)}%`)),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>{showModal(h('div',{cls:'resHead'},h('h2',null,'放棄這一局？')),h('p',{cls:'lkNote'},'這一局撿到的金幣、經驗與技能都不會保留。'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn',on:{click:()=>{SAVE.run=null;save();closeModal();renderHub()}}},'放棄')))}}},'放棄'),
       h('button',{type:'button',cls:'btn pri',on:{click:()=>startRun(st.id,{resume:r})}},'繼續')))) }
   const ig=idleGain();box.append(h('div',{cls:'idle'},svg('sweep'),h('div',null,h('b',null,'營地挖掘'),h('span',null,`已累積 ${ig.hrs.toFixed(1)} / ${D.RULES.idleCapH} 小時：金幣 ${ig.gold}、骨片 ${ig.shards}`)),
@@ -151,7 +151,7 @@ function stageCardMain(st,re){re=re||renderStages;const lock=st.req&&!SAVE.clear
     const boss=[].concat(st.boss).map(k=>D.ENEMIES[k].n.split(' · ')[0]).join(' & ');
     return(h('div',{cls:'stg'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:${c[2]}`},cl?h('div',{cls:'clr'},'✓ 已通關'+(cl>1?' ×'+cl:'')+(SAVE.clear[st.id+':h']?' · 困難':'')+(SAVE.clear[st.id+':x']?' · 地獄':'')):null,
       h('div',{cls:'ch'},st.ch+` · 建議等級 ${st.lv}`),h('h4',null,st.name),h('p',null,lock?'需要先通關「'+D.STAGES.find(s=>s.id===st.req).name+'」':st.desc),
-      lock?null:h('div',{cls:'meta'},h('span',null,h('b',null,D.RULES.rooms),' 間'),h('span',null,'首領 ',h('b',null,boss)),h('span',null,'裝備 ×',h('b',null,st.reward.gear))),
+      lock?null:h('div',{cls:'meta'},h('span',null,h('b',null,stageRooms(st,df)),' 間'),h('span',null,'首領 ',h('b',null,boss)),h('span',null,'裝備 ×',h('b',null,st.reward.gear))),
       lock?null:h('div',{cls:'seg diffSeg'},...D.DIFFS.map(d=>h('button',{type:'button',cls:(d===df?'on':'')+(dOk(d)?'':' lk'),disabled:!dOk(d),style:'--dc:'+d.col,on:{click:()=>{SAVE.diffSel=Object.assign(SAVE.diffSel||{},{[st.id]:d.id});save();re()}}},d.n))),
       lock||df.id==='n'?null:h('div',{cls:'dnote'},`怪物生命 ×${df.hp}、傷害 ×${df.dmg}，獎勵 ×${df.loot}`+(df.mythic?'，可能掉落神話裝備':'')),
       h('button',{type:'button',cls:'btn '+(lock?'':'pri'),disabled:lock,on:{click:()=>dropThen(()=>startRun(st.id,{diff:df.id}))}},lock?'鎖定':'出征')))}

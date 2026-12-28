@@ -553,3 +553,7 @@ body.paint .wldSeg,.wldSeg{margin-top:14px}.wldSeg button{flex:1;padding:8px}
 #coach.drag i{animation:cDrag 1.6s ease-in-out infinite}#coach.stop i{animation:cStop 1.2s ease-in-out infinite}#coach.up i{animation:cUp 1.1s ease-in infinite}
 @keyframes cDrag{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}@keyframes cStop{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.15}}@keyframes cUp{0%{transform:translateY(24px);opacity:0}40%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
 #title:not([hidden])~#modal,#modal{z-index:80}
+/* v1.9.2 */
+.saveNote{margin:8px 4px 0;font-size:12.5px;line-height:1.6;color:#c9c0ac;text-align:center}#pause .wLink{display:block;margin:2px auto 0}
+#tipQuit{position:absolute;right:12px;top:calc(var(--st) + 128px);padding:9px 13px;border-radius:10px;background:#000d;box-shadow:0 0 0 1px var(--gold);text-align:right;pointer-events:none;z-index:3}#tipQuit::before{content:"";position:absolute;right:16px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--gold)}
+#tipQuit b{display:block;font-size:14px;color:#8fe36a}#tipQuit span{font-size:13px;color:#f2ead8}.tipOn{animation:tipP 1s ease-in-out infinite}@keyframes tipP{50%{box-shadow:0 0 0 7px #e2b84d66}}

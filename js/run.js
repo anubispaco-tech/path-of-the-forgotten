@@ -1,9 +1,11 @@
 /* 被遺忘者之路 · 副本流程：房間、波次、局內經驗、三選一、事件房、結算、續玩
- * 主線章節 30 間：第 5、15、25 間事件房，第 10、20 間菁英房，第 30 間首領（data/rules.js 可改） */
+ * 主線章節 30 間（前三章普通是短版，見 rules.js 的 short）：第 5、15、25 間事件房，第 10、20 間菁英房，第 30 間首領（data/rules.js 可改） */
 'use strict';
 const RL=D.RULES;
 function stageLv(st){if(st.type!=='mat')return st.lv;let best=st.lv;for(const s of D.STAGES)if(s.type==='main'&&SAVE.clear[s.id])best=Math.max(best,s.lv+2);return best}
-function roomType(n){if(RUN.stage.type==='tower'){const T=D.RULES.tower;return n===RUN.total?'boss':T.event.includes(n)?'event':T.elite.includes(n)?'elite':'battle'}if(RUN.stage.type==='mat')return n===RUN.total?'elite':'battle';if(n===RUN.total)return'boss';if(RL.eventRooms.includes(n))return'event';if(RL.eliteRooms.includes(n))return'elite';return'battle'}
+const shortOf=(st,df)=>st.type==='main'&&(!df||df.id==='n')?RL.short[st.id]||null:null;
+const stageRooms=(st,df)=>{const s=shortOf(st,df);return s?s.rooms:RL.rooms};
+function roomType(n){if(RUN.stage.type==='tower'){const T=D.RULES.tower;return n===RUN.total?'boss':T.event.includes(n)?'event':T.elite.includes(n)?'elite':'battle'}if(RUN.stage.type==='mat')return n===RUN.total?'elite':'battle';if(n===RUN.total)return'boss';if((RUN.sh?RUN.sh.event:RL.eventRooms).includes(n))return'event';if((RUN.sh?RUN.sh.elite:RL.eliteRooms).includes(n))return'elite';return'battle'}
 function xpNeedRun(l){return Math.round(RL.runXp.base+RL.runXp.per*l)}
 function stageAssets(st){const keys=new Set(themeAssets(st.theme));const add=k=>{const d=D.ENEMIES[k];if(!d)return;keys.add(d.model);if(d.wr)keys.add(d.wr);if(d.wl)keys.add(d.wl);if(d.minion)add(d.minion)};
   for(const[k]of(st.pool||[]).concat(st.late||[]))add(k);for(const k of st.elite||[])add(k);[].concat(st.boss||[]).forEach(add);
@@ -13,10 +15,10 @@ function stageAssets(st){const keys=new Set(themeAssets(st.theme));const add=k=>
 function startRun(stageId,o){o=o||{};const st=stageFind(stageId);if(!st||st.id==='tw')return;
   if(st.type==='mat'&&!o.resume){if(matLeft(st)<=0){toast('今天的挑戰次數用完了');return}useMat(st)}
   $('fadeTxt').textContent='載入中…';fadeTo(true).then(()=>ensureAssets(stageAssets(st),(d,n)=>{$('fadeTxt').textContent=`載入素材 ${d} / ${n}`})).then(()=>{$('fadeTxt').textContent='';beginRun(st,o)})}
-function beginRun(st,o){const snap=o.resume||null,tw=st.type==='tower',diff=st.type==='arena'?arDiff(st.rank):tw?towerDiff(st.seg):D.DIFFS.find(d=>d.id===(snap?snap.diff:o.diff||'n'))||D.DIFFS[0],base=baseStats();
-  RUN={stage:st,diff,lv:stageLv(st),total:st.type==='arena'?RL.arena.fights:tw?RL.tower.floors:st.type==='main'?RL.rooms:RL.matRooms,tw:tw?{start:st.seg,segs:0,bank:{xp:0,gold:0,shards:0,dust:0,crystals:0,gear:[]}}:null,roomN:0,perks:{},curses:[],gold:0,shards:0,dust:0,crystals:0,kills:0,elites:0,time:0,cleared:0,
+function beginRun(st,o){const snap=o.resume||null,tw=st.type==='tower',diff=st.type==='arena'?arDiff(st.rank):tw?towerDiff(st.seg):D.DIFFS.find(d=>d.id===(snap?snap.diff:o.diff||'n'))||D.DIFFS[0],base=baseStats();let sh=shortOf(st,diff);if(sh&&snap&&!snap.sh&&snap.roomN>1)sh=null; // 改版前的進行中存檔照舊打完 30 間
+  RUN={sh,stage:st,diff,lv:stageLv(st),total:st.type==='arena'?RL.arena.fights:tw?RL.tower.floors:st.type==='main'?(sh?sh.rooms:RL.rooms):RL.matRooms,tw:tw?{start:st.seg,segs:0,bank:{xp:0,gold:0,shards:0,dust:0,crystals:0,gear:[]}}:null,roomN:0,perks:{},curses:[],gold:0,shards:0,dust:0,crystals:0,kills:0,elites:0,time:0,cleared:0,
     rerolls:base.rerolls,revived:false,phoenix:false,state:'enter',base,seed:(Math.random()*1e9)|0,dmgDone:0,rlv:1,xp:0,need:xpNeedRun(1),cq:[],choosing:false,picks:0,chest:[],runeLoot:[],ev:{},acts:[],actUsed:0};
-  const R=seeded(RUN.seed^0x5f3);let last='';for(const n of RL.eventRooms){let e;do{e=wpick(D.EVENTS.map(x=>[x.id,x.w]),R)}while(e===last);RUN.ev[n]=last=e}if(tw)towerEvents();
+  const R=seeded(RUN.seed^0x5f3);let last='';for(const n of sh?sh.event:RL.eventRooms){let e;do{e=wpick(D.EVENTS.map(x=>[x.id,x.w]),R)}while(e===last);RUN.ev[n]=last=e}if(tw)towerEvents();
   RUN.acts=(SAVE.actEq||[]).filter(id=>unlocked('act:'+id)).slice(0,actSlots()).map(id=>({id,t:0}));
   if(snap){for(const k of['perks','curses','gold','shards','dust','crystals','kills','elites','time','cleared','rerolls','revived','phoenix','seed','rlv','xp','chest','ev','picks','tw'])if(snap[k]!=null)RUN[k]=JSON.parse(JSON.stringify(snap[k]));RUN.need=xpNeedRun(RUN.rlv)}
   runStats();RUN.hp=snap?Math.max(1,Math.round(RUN.maxHp*snap.hpK)):RUN.maxHp;if(!snap){SAVE.runs++;save()}
@@ -28,7 +30,7 @@ function beginRun(st,o){const snap=o.resume||null,tw=st.type==='tower',diff=st.t
     const b=RUN.base,give=(rar,label)=>{const p=rollPerks(1,{only:rar})[0];if(p){applyPerk(p.id,true);setTimeout(()=>toast(label+'：獲得「'+p.n+'」'),900)}};
     if(b.fx.has('fx_orb'))applyPerk('orbit',true);if(tal('t_start'))give('c','先知');if(milestone('ms_rare'))give('r','亡者的饋贈');if(milestone('ms_epic'))give('e','不朽傳承')});
   $('joyHint').style.opacity='1';setTimeout(()=>$('joyHint').style.opacity='0',4500)}
-function snapRun(){if(!RUN||RUN.ended)return;const s={id:RUN.stage.id,diff:RUN.diff.id,roomN:RUN.roomN,hpK:clamp(RUN.hp/RUN.maxHp,.05,1),at:Date.now()};
+function snapRun(){if(!RUN||RUN.ended)return;const s={id:RUN.stage.id,diff:RUN.diff.id,roomN:RUN.roomN,hpK:clamp(RUN.hp/RUN.maxHp,.05,1),at:Date.now(),sh:RUN.sh?1:0};
   for(const k of['perks','curses','gold','shards','dust','crystals','kills','elites','time','cleared','rerolls','revived','phoenix','seed','rlv','xp','chest','ev','picks','tw'])s[k]=RUN[k];SAVE.run=s;save()}
 
 /* ================= 房間 ================= */
@@ -49,11 +51,11 @@ function enterRoom(n){RUN.roomN=n;RUN.wave=0;RUN.waveQ=false;RUN.state='enter';R
 function chapterIdx(st){const main=D.STAGES.filter(s=>s.type==='main');const i=main.indexOf(st);if(i>=0)return i;return Math.max(0,main.filter(s=>s.lv<=st.lv).length-1)}
 function crowdMul(){const C=RL.crowd||{};return(1+(C.chapter||0)*chapterIdx(RUN.stage))*Math.pow(RD/D.RULES.roomDepth.min,C.depth||0)}
 function genWaves(n,type){const st=RUN.stage,R=seeded(RUN.seed+n*131),df=RUN.diff;
-  const pool=(st.pool||[]).concat(n>=12||st.type==='mat'?st.late||[]:[]);const cost=k=>D.ENEMIES[k].cost||1;
+  const pool=(st.pool||[]).concat(n>=(RUN.sh?RUN.sh.rooms*.4:12)||st.type==='mat'?st.late||[]:[]);const cost=k=>D.ENEMIES[k].cost||1;
   const fill=b=>{const out={};let guard=0;while(b>.4&&guard++<40){const ok=pool.filter(([k])=>cost(k)<=b+.5);const k=ok.length?wpick(ok,R):pool.reduce((a,c)=>cost(c[0])<cost(a[0])?c:a)[0];out[k]=(out[k]||0)+1;b-=cost(k)}
     return Object.entries(out).map(([k,c])=>({k,n:c,aff:df.affix}))};
   if(type==='boss')return[[].concat(st.boss).map(k=>({k,n:1}))];
-  const tb=RL.tower.budget,bn=st.type==='tower'?Math.min(RL.rooms,tb.base+tb.seg*st.seg+tb.per*n):n,cm=crowdMul(),budget=(st.type==='mat'?3+n*.8:RL.roomBudget.base+RL.roomBudget.per*bn)*(df.count||1)*cm,W=RL.waves||{two:8,three:99},wp=df.waveP||.35;
+  const tb=RL.tower.budget,bn=st.type==='tower'?Math.min(RL.rooms,tb.base+tb.seg*st.seg+tb.per*n):RUN.sh?n*RUN.sh.step:n,cm=crowdMul(),budget=(st.type==='mat'?3+n*.8:RL.roomBudget.base+RL.roomBudget.per*bn)*(df.count||1)*cm,W=RL.waves||{two:8,three:99},wp=df.waveP||.35;
   if(type==='elite'){const ek=st.elite[Math.floor(R()*st.elite.length)];return[[{k:ek,n:1,elite:true}].concat(fill(budget*.45)),fill(budget*.4)]}
   const nW=bn>=W.three&&R()<wp*.6?3:bn>=W.two&&R()<wp?2:1;if(nW===1)return[fill(budget)];
   const per=budget*(1+.15*(nW-1))/nW,out=[];for(let i=0;i<nW;i++)out.push(fill(per));return out}
@@ -89,7 +91,7 @@ function updRun(dt){if(RUN.state==='fight'){RUN.roomT=(RUN.roomT||0)+dt;if(RUN.r
   if(RUN.state==='ritual'){RUN.ritT-=dt;const s=Math.max(0,Math.ceil(RUN.ritT));$('hudTimer').textContent=s>0?`儀式 ${s} 秒`:'時間到';$('hudTimer').classList.toggle('late',RUN.ritT<6)}}
 
 /* ================= 局內經驗、升級 ================= */
-function gainXp(v,quiet){if(!RUN||RUN.ended)return;RUN.xp+=v;let up=0;while(RUN.xp>=RUN.need){RUN.xp-=RUN.need;RUN.rlv++;RUN.need=xpNeedRun(RUN.rlv);RUN.cq.push('lv');up++}
+function gainXp(v,quiet){if(!RUN||RUN.ended)return;RUN.xp+=v*(RUN.sh?RUN.sh.xp:1);let up=0;while(RUN.xp>=RUN.need){RUN.xp-=RUN.need;RUN.rlv++;RUN.need=xpNeedRun(RUN.rlv);RUN.cq.push('lv');up++}
   if(up){healP(Math.round(RUN.maxHp*.1*up*(RUN.diff.heal||1)),true)}
   if(up&&!quiet){floatTxt(P.x,2.8,P.z,'升級！','#9dff6a','big');ringFx(P.x,P.z,2.4,'#9dff6a',.5);emit(P.x,1,P.z,'#9dff6a',24,3,.7,{up:2});later(.35,processQueue)}updXp()}
 function processQueue(){if(!RUN||RUN.ended||RUN.choosing||RUN.state==='dead'||RUN.state==='won'||!$('pause').hidden)return;const k=RUN.cq.shift();if(!k)return;

@@ -27,6 +27,11 @@ const _wPl=updPlayer;updPlayer=function(dt){_wPl(dt);const s=SAVE.coach;if(!s||!
   if(s===1){coachShow(0);if(P.moving)wAcc+=dt;if(wAcc>.8){SAVE.coach=2;wK=RUN.kills}}
   else if(s===2){coachShow(1);if(RUN.kills>=wK+2)SAVE.coach=3}else coachShow(null)};
 
+/* 隨時能離開：第一次玩在第 3 間指給他看；30 間的長章節每 10 間提醒一次 */
+const _wEnter=enterRoom;enterRoom=function(n){const r=_wEnter(n);Promise.resolve(r).then(()=>{if(!RUN||RUN.ended||RUN.roomN!==n||RUN.stage.type!=='main')return;
+  if(!SAVE.tipQuit&&n>=3){SAVE.tipQuit=1;save();const b=$('hud').querySelector('.pauseBtn')||$('pauseBtn');const t=h('div',{id:'tipQuit'},h('b',null,'已自動保存'),h('span',null,'想休息就按這裡，下次接著打'));$('hud').append(t);if(b)b.classList.add('tipOn');setTimeout(()=>{t.remove();if(b)b.classList.remove('tipOn')},6500)}
+  else if(RUN.total>=30&&(n===11||n===21))toast(`已保存，剩 ${RUN.total-n+1} 間；想休息隨時按暫停`)});return r};
+
 /* ---------- 第一次回營地 ---------- */
 const _wHub2=renderHub;renderHub=function(){_wHub2();if(SAVE.coach===0&&!SAVE.camp&&G.mode==='hub'&&$('modal').hidden){SAVE.camp=1;save();
   const li=(ic,t,d)=>{const e=h('div',{cls:'loot'},svg(ic),h('span',null,h('b',null,t),h('small',null,d)));return e};

@@ -5,8 +5,8 @@
  *   第一次通關該難度（或夢魘新階）不扣次數，重複刷每天 RULES.quick.daily 次 */
 'use strict';
 const QK=D.RULES.quick;
-function stageNeed(st,df){const old=RUN,a=nmAvg(st),nm=df.id==='m'?(df.tier||nmState().sel):0,tot=D.RULES.rooms;
-  try{RUN={stage:st,lv:st.lv,roomN:20,total:tot,diff:df,nm};const m=enemyScale({}),hp=a.hp*m.hpM*(df.count||1),dm=a.dm*m.dmM*Math.sqrt(df.count||1);RUN.roomN=tot;const b=enemyScale({boss:true});
+function stageNeed(st,df){const old=RUN,a=nmAvg(st),nm=df.id==='m'?(df.tier||nmState().sel):0,sh=shortOf(st,df),tot=stageRooms(st,df);
+  try{RUN={sh,stage:st,lv:st.lv,roomN:Math.round(tot*2/3),total:tot,diff:df,nm};const m=enemyScale({}),hp=a.hp*m.hpM*(df.count||1),dm=a.dm*m.dmM*Math.sqrt(df.count||1);RUN.roomN=tot;const b=enemyScale({boss:true});
     return QK.c*Math.sqrt(hp*a.bh*b.hpM)*Math.sqrt(Math.sqrt(dm*a.bd*b.dmM))}finally{RUN=old}}
 /* 戰力數字：萬、億 */
 function pw(n){return n>=1e8?(n/1e8).toFixed(n>=1e9?0:1)+' 億':n>=1e4?(n/1e4).toFixed(n>=1e6?0:1)+' 萬':String(Math.round(n))}
@@ -22,12 +22,12 @@ function qkInfo(st,df){df=df||qkDiff(st);const me=gearScore(baseStats()),need=st
 /* ---------- 結算：組一局假的副本丟進 endRun，獎勵、成就、任務、解鎖都走同一套 ---------- */
 let QK_ON=false;
 const _qkTel=tel;tel=function(ev,x){if(QK_ON)return;return _qkTel(ev,x)};
-function qkSettle(st,df){const x=df.id==='n'?0:df.id==='h'?1:2,kills=Math.round((st.id==='c1'?200:285)*[1,1.42,1.98][x]*rnd(.96,1.04)),b=baseStats();
+function qkSettle(st,df){const x=df.id==='n'?0:df.id==='h'?1:2,kills=Math.round((st.id==='c1'?200:285)*Math.pow(stageRooms(st,df)/RL.rooms,1.2)*[1,1.42,1.98][x]*rnd(.96,1.04)),b=baseStats();
   let w=0,g=0;for(const[k,c]of st.pool){const d=D.ENEMIES[k];w+=c;g+=c*(d.gold[0]+d.gold[1])/2}
   const gold=Math.round(kills*(g/w)*(1+Math.floor((stageLv(st)-1)*.3))*QK.loot),keep=SAVE.run;
-  RUN={quick:true,stage:st,diff:df,nm:df.id==='m'?df.tier:0,lv:stageLv(st),total:RL.rooms,cleared:RL.rooms,roomN:RL.rooms,base:b,st:b,hp:b.hp,maxHp:b.hp,hurt:9,kills,elites:2,time:0,rlv:1,perks:{},curses:[],picks:0,keys:[],gold,shards:Math.round(kills*.11*QK.loot),dust:0,crystals:0,chest:[],cq:[],acts:[],state:'won'};
+  RUN={quick:true,stage:st,diff:df,nm:df.id==='m'?df.tier:0,lv:stageLv(st),total:stageRooms(st,df),cleared:stageRooms(st,df),roomN:stageRooms(st,df),base:b,st:b,hp:b.hp,maxHp:b.hp,hurt:9,kills,elites:2,time:0,rlv:1,perks:{},curses:[],picks:0,keys:[],gold,shards:Math.round(kills*.11*QK.loot),dust:0,crystals:0,chest:[],cq:[],acts:[],state:'won'};
   QK_ON=true;try{endRun(true)}finally{QK_ON=false;RUN=null;G.paused=false;SAVE.run=keep}
-  track('kill',kills);track('room',RL.rooms);track('elite',2);
+  track('kill',kills);track('room',stageRooms(st,df));track('elite',2);
   const share=q=>st.pool.reduce((n,[k,c])=>n+(q.k.includes(k)?c:0),0)/w;
   for(const q of activeQuests())if(!q.st||q.st===st.id){if(q.type==='kill'){const n=Math.round(kills*share(q))+([].concat(st.boss).some(k=>q.k.includes(k))?1:0);if(n)qAdd('kill',x=>x===q,n)}else if(q.type==='elite')qAdd('elite',x=>x===q,2)}
   return kills}
