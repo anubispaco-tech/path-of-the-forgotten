@@ -6,7 +6,7 @@ let SAVE=null;
 function newSave(){return{v:2,lvl:1,xp:0,gold:0,shards:0,crystals:0,dust:0,tal:{},inv:[],eq:{weapon:null,head:null,armor:null,ring:null,neck:null},runes:[],clear:{},uid:1,q:isTouch?'mid':'high',runs:0,
   style:'paint',pix8:1,pt1:1,look:null,lookSet:false,showGear:true,unl:[],actEq:[],pity:{soul:0,soulL:0,rune:0},daily:null,ach:{},mat:null,idle:{t:Date.now()},kills:0,run:null}}
 // v0.8：像素成為正式風格，舊存檔切換一次（之後玩家自己選的就不再動）
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2){if(!s.pt1){s.pt1=1;s.pix8=1;s.style='paint'}const S=Object.assign(newSave(),s);for(const k of['gold','shards','crystals','dust','xp'])if(!Number.isFinite(S[k]))S[k]=0;return S}}catch(e){}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2){if(!s.pt1){s.pt1=1;s.pix8=1;s.style='paint'}const S=Object.assign(newSave(),s);for(const k of['gold','shards','crystals','dust','xp'])if(!Number.isFinite(S[k]))S[k]=0;if(!D.RULES.styleSwitch)S.style='paint';return S}}catch(e){}
   try{const o=JSON.parse(localStorage.getItem(KEY_OLD)||'null');if(o&&o.v===1)return migrate(o)}catch(e){}return null}
 // 舊存檔（v0.4）轉成新格式：稀有度對應、裝備改名、補上解鎖
 function migrate(o){const s=Object.assign(newSave(),{lvl:o.lvl,xp:o.xp,gold:o.gold,shards:o.shards,tal:o.tal||{},clear:o.clear||{},uid:o.uid||1,q:o.q||'mid',runs:o.runs||0,style:'paint',look:o.look||null,lookSet:!!o.lookSet});
@@ -143,7 +143,7 @@ function renderStages(){const box=$('tabStage');box.replaceChildren();
   const acts=D.ACTIVES.filter(a=>unlocked('act:'+a.id));
   if(acts.length){const slots=actSlots();SAVE.actEq=(SAVE.actEq||[]).filter(id=>acts.some(a=>a.id===id)).slice(0,slots);
     box.append(title('主動技',`帶 ${slots} 個進副本 · 右下角按鈕施放`),h('div',{cls:'acts'},...acts.map(a=>{const on=SAVE.actEq.includes(a.id);return h('button',{type:'button',cls:'actc'+(on?' on':''),style:'--ac:'+a.col,on:{click:()=>{let L=SAVE.actEq.filter(x=>x!==a.id);if(!on){L.push(a.id);if(L.length>slots)L.shift()}SAVE.actEq=L;save();renderStages()}}},svg(a.icon),h('b',null,a.n),h('span',null,a.d+`（冷卻 ${a.cd} 秒）`))})))}
-  box.append(h('div',{cls:'qrow',style:'margin-top:6px'},h('span',null,'美術風格'),h('div',{cls:'seg styleSeg'},h('button',{type:'button','data-s':'paint'},'手繪'),h('button',{type:'button','data-s':'model'},'3D'),h('button',{type:'button','data-s':'pixel'},'像素'))));
+  if(D.RULES.styleSwitch)box.append(h('div',{cls:'qrow',style:'margin-top:6px'},h('span',null,'美術風格'),h('div',{cls:'seg styleSeg'},h('button',{type:'button','data-s':'paint'},'手繪'),h('button',{type:'button','data-s':'model'},'3D'),h('button',{type:'button','data-s':'pixel'},'像素'))));
   renderWorld(box);
   syncStyleSeg()}
 function stageCardMain(st,re){re=re||renderStages;const lock=st.req&&!SAVE.clear[st.req],cl=SAVE.clear[st.id],c=D.THEMES[st.theme].card;
@@ -271,4 +271,4 @@ function setStyle(st){if(!SAVE||SAVE.style===st)return;SAVE.style=st;save();
   if(P.c){const vis=P.c.root.visible&&!!RUN;disposeChar(P.c);P.c=makeHero(.78);if(RUN){scene.add(P.c.root);P.c.root.position.set(P.x,0,P.z);P.c.root.rotation.y=P.yaw;P.c.root.visible=vis||true;play(P.c,'Idle_Combat',0)}}
   for(const e of enemies){if(e.dead)continue;const d=e.d;disposeChar(e.c);e.c=makeActor(d.model,{scale:d.scale*(e.elite?D.ELITE.scale:1),eye:d.eye,tint:d.tint,recolor:d.recolor,show:d.show,wr:d.wr,wl:d.wl,emis:d.emis},e.key);e.c.root.position.set(e.x,d.fly||0,e.z);e.c.root.rotation.y=e.yaw;scene.add(e.c.root);play(e.c,'Idle_Combat',0)}
   syncStyleSeg();toast(st==='pixel'?'角色風格：像素':'角色風格：3D 模型')}
-function syncStyleSeg(){document.querySelectorAll('.styleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===(SAVE&&SAVE.style||'model')))}
+function syncStyleSeg(){document.querySelectorAll('#pause .styleSeg').forEach(e=>e.parentNode.hidden=!D.RULES.styleSwitch);document.querySelectorAll('.styleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===(SAVE&&SAVE.style||'model')))}
