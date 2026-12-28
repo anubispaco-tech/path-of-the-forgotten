@@ -63,4 +63,4 @@ const _tPl=updPlayer;updPlayer=function(dt){_tPl(dt);if(P.crownT>0)P.crownT-=dt}
 /* ================= 結局：第一次通關第十章；之後主角改稱「遺忘者之王」 ================= */
 function endingShow(){SAVE.ending=1;save();const T0=['王座空了。沒有人記得，是誰先坐上去的。','奧德里安最後看著你，念出一個名字。那是你的名字——他一直沒有忘記，只是不敢說。','你把王冠放在椅子上，沒有戴。門外的亡者一個接一個抬起頭，像是終於想起自己是誰。'];
   showModal(h('div',{cls:'ending'},h('small',null,'被遺忘者之路'),h('h2',null,'終章 · 有名字的人'),...T0.map(t=>h('p',null,t)),h('p',{cls:'enNote'},'稱號變更為「遺忘者之王」。夢魘難度與無盡骨塔沒有盡頭，路還長。')),h('div',{cls:'row'},h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'繼續前行')));tel('ending',{lvl:SAVE.lvl})}
-const _tHub=renderHub;renderHub=function(){_tHub();const n=document.querySelector('.acctName');if(n)n.textContent=SAVE.clear.c10?'遺忘者之王':'無名的被遺忘者';if(SAVE.clear.c10&&!SAVE.ending&&G.mode==='hub'&&$('modal').hidden)endingShow()};
+const _tHub=renderHub;renderHub=function(){_tHub();if(SAVE.clear.c10&&!SAVE.ending&&G.mode==='hub'&&$('modal').hidden)endingShow()};
