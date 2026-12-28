@@ -64,7 +64,7 @@ function spawnWave(){RUN.waveQ=false;const w=RUN.waves&&RUN.waves[RUN.wave];if(!
     if(pack){let ok=false;for(let t=0;t<24&&!ok;t++){const a=rnd(0,TAU),r=rnd(.5,1.7);x=clamp(c[0]+Math.sin(a)*r,-HX+1,HX-1);z=clamp(c[1]+Math.cos(a)*r,-HZ+1.2,HZ-7);ok=!blocked(x,z,.5)&&!spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<.85)}if(!ok)[x,z]=free(6,1.6)}
     else[x,z]=free(6,1.6);
     const d=d0;if(d.boss){const twin=w.filter(q=>D.ENEMIES[q.k].boss).length>1;x=twin?(spots.length?2.6:-2.6):0;z=-5}spots.push([x,z]);
-    const aff=g.elite?rollAffixes(RUN.diff.id==='n'?1:2):(g.aff&&Math.random()<g.aff?rollAffixes(1):[]);spawnEnemy(g.k,x,z,{elite:g.elite,aff})}}}
+    const aff=g.elite?rollAffixes(RUN.diff.id==='n'?1:2,true):(g.aff&&Math.random()<g.aff?rollAffixes(1):[]);spawnEnemy(g.k,x,z,{elite:g.elite,aff})}}}
 /* 這一波快清完時，下一波提前進場（節奏不斷檔） */
 function earlyWave(){if(!RUN||RUN.waveQ||!(RUN.state==='fight')||!RUN.waves||RUN.wave>=RUN.waves.length-1||!RL.waveEarly)return;
   const alive=enemies.filter(o=>!o.dead&&!o.summoned).length;if(alive===0||alive>Math.max(1,Math.round((RUN.waveN||1)*RL.waveEarly)))return;

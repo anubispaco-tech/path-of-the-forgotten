@@ -34,7 +34,7 @@ function spawnEnemy(key,x,z,o){o=o||{};const d=D.ENEMIES[key];if(!d)return null;
   c.root.rotation.y=e.yaw;enemies.push(e);
   if(d.rise){once(c,'Skeletons_Awaken_Floor',1.4);emit(x,.2,z,'#8a8070',16,2.2,.8,{gr:4,up:2,flat:1});ringFx(x,z,1.4,d.eye||'#ff4a3a',.6)}
   else{c.root.scale.setScalar(.01);const col=glow(d.fly?'#c8b0ff':'#ffe9a0',3,null,.9);col.position.set(x,2,z);col.scale.set(1.2,5,1);e.beam=col;emit(x,.4,z,'#ffe9a0',20,2,.8,{up:2})}
-  if(el){e.aura=glow('#ffd04a',e.r*3.2,null,.35);e.aura.position.set(x,.15,z);later(.6,()=>{if(!e.dead)floatTxt(e.x,2.6,e.z,'菁英'+(e.aff.length?' · '+e.aff.map(a=>D.AFFIXES[a].n).join('、'):''),'#ffd04a','big')})}
+  if(el){e.aura=glow('#ffd04a',e.r*3.2,null,.35);e.aura.position.set(x,.15,z);later(.6,()=>{if(!e.dead&&!e.tag)floatTxt(e.x,2.6,e.z,'菁英'+(e.aff.length?' · '+e.aff.map(a=>D.AFFIXES[a].n).join('、'):''),'#ffd04a','big')})}
   if(d.boss||el)updBoss();
   return e}
 function addAffix(e,a){if(e.aff.includes(a))return;e.aff.push(a);

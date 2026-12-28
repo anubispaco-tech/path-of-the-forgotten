@@ -72,14 +72,24 @@ D.ENEMIES = {
 };
 
 /* ---------- 怪物詞綴 ----------
- * 菁英怪一定有 1–2 個；困難、地獄難度的一般怪也有機率出現 */
+ * 菁英怪一定有 1–2 個；困難、地獄難度的一般怪也有機率出現；每波另有機率出現「勇者」小怪（RULES.champ） */
 D.AFFIXES = {
   berserk: { n:'狂暴', col:'#ff5a3a', d:'攻擊與移動速度提高 50%' },
   split:   { n:'分裂', col:'#9dff6a', d:'死亡時分裂成兩隻較弱的分身' },
   shield:  { n:'護盾', col:'#7df9ff', d:'護盾吸收相當於 30% 生命的傷害' },
   toxic:   { n:'劇毒', col:'#b0ff3a', d:'走過的地方留下毒圈' },
-  blink:   { n:'傳送', col:'#c38cff', d:'受到攻擊時有機率瞬間移動' }
+  blink:   { n:'傳送', col:'#c38cff', d:'受到攻擊時有機率瞬間移動' },
+  // 招式詞條：效果在 js/affix.js 的 AF_ACT
+  molten:  { n:'熔火', col:'#ff8a3a', d:'走過留下火焰，死後一秒爆炸，記得離開屍體' },
+  frozen:  { n:'冰爆', col:'#9fe6ff', d:'在你周圍丟出三顆冰彈，炸到會受傷並減速' },
+  arcane:  { n:'秘法', col:'#d08aff', d:'放出旋轉的光束，順著轉動方向走就能躲開' },
+  storm:   { n:'雷擊', col:'#8fb4ff', d:'挨打時向四周噴出電球' },
+  magnet:  { n:'磁吸', col:'#c070ff', d:'每隔幾秒把你拉到身邊' },
+  vampire: { n:'嗜血', col:'#ff5a5a', d:'打到你時回復 20% 生命' },
+  horn:    { n:'號令', col:'#ffd04a', d:'讓附近的同伴動作加快 40%，優先擊殺' }
 };
+D.AFFIX_BASE=['berserk','split','shield','toxic','blink'];
+D.AFFIX_SKILL=['molten','frozen','arcane','storm','magnet','vampire','horn'];
 
 /* 菁英怪：生命、傷害、體型倍率 */
 D.ELITE = { hp:5, dmg:1.25, scale:1.35, xp:15, gold:[8,14] };

@@ -146,6 +146,11 @@
 - 程式 `js/chapter2.js`：首領階段機制（`phases` 鎖血、`PH_ACT` 演出）、毒息、毒池、第二張地圖
 - 章節加 `cont:2`（骨塔不輪替）；地圖資料 `D.WORLD2`
 
+## v1.6.0
+- `js/affix.js` 怪物詞條（`D.AFFIX_SKILL`、勇者小怪 `RULES.champ`、頭上標籤、圖鑑）
+- `js/skills2.js` 新主動技與解鎖條件（`D.ACTIVES[].need`）
+- `js/forge.js` 強化與符文繼承 `equipIt`、合成規則 `mergeKey`、清理背包、符文整頁
+
 ## v1.5.0
 - `js/gearlook.js` 換裝紙娃娃（對位在 `tools/doll.py`）、裝備圖示 `g_<欄位><編號>`、戰力比較 `gearScore`／`gearDelta`
 

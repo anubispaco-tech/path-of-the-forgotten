@@ -168,6 +168,12 @@ if has('gicon'):   # 裝備圖示 g_<欄位><種類編號>，第 5 格是備用
     GI='weapon0 weapon1 weapon2 weapon3 - head0 head1 head2 armor0 armor1 armor2 armor3 ring0 ring1 ring2 ring3 neck0 neck1 neck2 neck3'.split()
     for i,q in zip(GI,cells(rd('gicon'),5,4,.035)):
         if i!='-':save('i_g_'+i,sq(q,144),86);icons.append('g_'+i)
+if has('ic3'):   # 第 1 列主動技，其餘是怪物詞條 af_*；af 圖集給頭上的標籤用
+    AF='meteor thunder bonestorm gate af_berserk af_split af_shield af_toxic af_blink af_molten af_frozen af_arcane af_storm af_magnet af_vampire af_horn'.split();at=np.zeros((48,48*12,3),np.uint8)
+    for j,(i,q) in enumerate(zip(AF,cells(rd('ic3'),4,4,.045))):
+        save('i_'+i,sq(q,112),84);icons.append(i)
+        if j>3:at[:,(j-4)*48:(j-3)*48]=sq(q,48)
+    save('affix',at,88);META['affix']=[x[3:] for x in AF[4:]]
 META['icons']=icons
 if has('key'):
     for i,q in zip('ring reap spike vamp fate loop'.split(),cells(rd('key'),3,2,.04)):save('k_'+i,sq(q,160),86)
@@ -190,7 +196,7 @@ for n,w in(('title',941),('map',900),('map2',900),('talbg',760),('camp',941)):
     if has(n):
         q=rd(n);q=cv2.resize(q,(w,round(q.shape[0]*w/q.shape[1])),interpolation=cv2.INTER_AREA);save(n,q,80)
 META['camp']=dict(foot=.52)
-for n in('fx1','fx2'):
+for n in('fx1','fx2','fx3'):
     if has(n):
         q=cv2.resize(rd(n),(1024,1024),interpolation=cv2.INTER_AREA).astype(np.int16);q=np.clip((q-14)*1.06,0,255).astype(np.uint8)
         for i in range(1,4):q[i*256-3:i*256+3]=0;q[:,i*256-3:i*256+3]=0   # 格邊留黑，取樣不滲色

@@ -58,7 +58,8 @@ function rollRarity(lv,minR,diff){const bonus=Math.min(25,lv*2);let roll=Math.ra
 function genGear(lv,slot,minR,o){o=o||{};const slots=Object.keys(D.SLOTS).filter(slotOpen);slot=slot||pick(slots);const r=o.r!=null?o.r:rollRarity(lv,minR,o.diff);
   const list=D.GEAR[slot],b=Math.floor(Math.random()*list.length);const it={id:SAVE.uid++,slot,r,lv:Math.max(1,lv),up:0,base:b,n:list[b].n,sock:Array(D.RARITY[r].sock).fill(null)};if(D.RARITY[r].fx)it.fx=pick(D.GEAR_FX).id;return it}
 function addGear(it){SAVE.inv.push(it);if(it.r>=5)ach('myth')}
-const upCost=it=>({gold:Math.round(25*(it.up+1)*D.RARITY[it.r].m*(1+it.lv*.15)),sh:2+it.up*2});
+/* 強化費用只看強化等級（v1.6.0 起強化可以繼承，不再依裝等、稀有度計價） */
+const upCost=it=>({gold:Math.round(40*(it.up+1)*(1+it.up*.45)),sh:2+it.up*2});
 // 一鍵強化：每次挑「強化等級最低（同級挑最便宜）」的已裝備裝備 +1，直到錢不夠或全部到上限
 function autoUpPlan(){let gold=SAVE.gold,sh=SAVE.shards;const items=equipped().map(it=>({it,up:it.up,from:it.up,cap:D.RARITY[it.r].cap}));let n=0;
   for(let guard=0;guard<500;guard++){const c=items.filter(x=>x.up<x.cap).map(x=>({x,c:upCost(Object.assign({},x.it,{up:x.up}))})).sort((a,b)=>a.x.up-b.x.up||a.c.gold-b.c.gold);
@@ -75,7 +76,7 @@ function mergeOne(list){const eqIds=Object.values(SAVE.eq);list=list.slice().sor
   let refund=0;for(const x of rest){refund+=x.up*2;for(const r of x.sock||[])if(r)SAVE.runes.push(r);SAVE.inv=SAVE.inv.filter(i=>i!==x)}
   base.r++;base.up=Math.max(base.up,...rest.map(x=>x.up));base.lv=Math.max(base.lv,...rest.map(x=>x.lv));const ns=D.RARITY[base.r].sock;while(base.sock.length<ns)base.sock.push(null);if(D.RARITY[base.r].fx&&!base.fx)base.fx=pick(D.GEAR_FX).id;
   SAVE.shards+=refund;ach('merge');if(base.r>=5)ach('myth');return base}
-function mergeAll(){let n=0,guard=0;let g;while((g=mergeGroups()).length&&guard++<200){mergeOne(g[0]);n++}save();if(n)tel('merge',{n});return n}
+function mergeAll(){let n=0,guard=0;let g;while((g=mergeGroups()).length&&guard++<3000){mergeOne(g[0]);n++}save();if(n)tel('merge',{n});return n}
 function dismantleGain(it){return 1+it.r*3+it.up}
 /* ================= 符文 ================= */
 function genRune(t,sys){return{id:SAVE.uid++,sys:sys||pick(Object.keys(D.RUNES)),t:clamp(t||1,1,5)}}
@@ -175,23 +176,23 @@ function renderGear(){const box=$('tabGear');box.replaceChildren();const runesOn
   const rs=s.runeSet,sets=[];for(const k in rs){const R=D.RUNES[k];if(rs[k]>=2)sets.push(R.n+'×2：'+R.set2);if(rs[k]>=4)sets.push(R.n+'×4：'+R.set4)}if(sets.length)box.append(h('div',{cls:'fxList'},...sets.map(t=>h('div',null,'◆ '+t))));
   box.append(h('label',{cls:'tgl'},h('input',{type:'checkbox',checked:SAVE.showGear,on:{change:e=>{SAVE.showGear=e.target.checked;save();rebuildHero();toast(SAVE.showGear?'顯示裝備外觀':'保留自訂外觀')}}}),h('span',null,'顯示裝備外觀（主手、頭飾、護甲）')));
   const mg=mergeGroups();
-  box.append(h('div',{cls:'tabTitle'},h('h3',null,'背包'),h('small',null,SAVE.inv.length+' 件'),h('button',{type:'button',cls:'btn gold sm',disabled:!mg.length,on:{click:()=>{const n=mergeAll();toast(n?`合成了 ${n} 次`:'沒有可以合成的裝備');rebuildHero();renderHub()}}},svg('merge'),mg.length?`一鍵合成（${mg.length}）`:'一鍵合成')));
+  box.append(h('div',{cls:'tabTitle'},h('h3',null,'背包'),h('small',null,SAVE.inv.length+' 件'),h('button',{type:'button',cls:'btn gold sm',disabled:!mg.length,on:{click:mergeModal}},svg('merge'),mg.length?`合成（${mg.length}）`:'合成'),h('button',{type:'button',cls:'btn ghost sm',on:{click:cleanModal}},'清理')));
   box.append(h('div',{cls:'chips'},...[['all','全部']].concat(Object.keys(D.SLOTS).filter(slotOpen).map(k=>[k,D.SLOTS[k].n])).map(([k,n])=>h('button',{type:'button',cls:gearFilter===k?'on':'',on:{click:()=>{gearFilter=k;renderGear()}}},n))));
   const base=gearScore(baseStats()),dl=new Map(SAVE.inv.map(i=>[i,gearDelta(i,base)])),rk=i=>{const d=dl.get(i);return d.eq?1e9:d.now>.002?1e3+d.now:d.pot};
-  box.append(h('div',{cls:'gsort'},h('span',null,h('u',{cls:'dl up'},'▲'),'換上就變強　',h('u',{cls:'dl pot'},'↗'),'強化後變強　',h('u',{cls:'dl dn'},'▼'),'較弱'),h('button',{type:'button',on:{click:()=>{gearSort=gearSort==='pow'?'rar':'pow';renderGear()}}},gearSort==='pow'?'排序：強弱':'排序：稀有度')));
+  box.append(h('div',{cls:'gsort'},h('span',null,h('u',{cls:'dl up'},'▲'),'換上變強　',h('u',{cls:'dl dn'},'▼'),'較弱（強化與符文會自動繼承）'),h('button',{type:'button',on:{click:()=>{gearSort=gearSort==='pow'?'rar':'pow';renderGear()}}},gearSort==='pow'?'排序：強弱':'排序：稀有度')));
   const inv=SAVE.inv.filter(i=>gearFilter==='all'||i.slot===gearFilter).sort((a,b)=>(gearSort==='pow'?rk(b)-rk(a):0)||b.r-a.r||b.lv-a.lv||b.up-a.up);
   if(!inv.length)box.append(h('div',{cls:'empty'},'通關主線、開寶箱或抽卡可以獲得裝備'));
   else box.append(h('div',{cls:'inv'},...inv.map(it=>{const eq=SAVE.eq[it.slot]===it.id;return h('button',{type:'button',cls:'it'+(eq?' eq':''),style:'--rc:'+D.RARITY[it.r].col,on:{click:()=>itemModal(it)},title:it.n},svg(gearIc(it),'gi'),h('em',null,it.up?'+'+it.up:'Lv'+it.lv),deltaTag(dl.get(it)),it.sock.some(Boolean)?h('i',{cls:'rdot'}):null)})))}
 function itemModal(it){const r=D.RARITY[it.r],g=gearStats(it),eq=SAVE.eq[it.slot]===it.id,c=upCost(it),maxUp=it.up>=r.cap,can=!maxUp&&SAVE.gold>=c.gold&&SAVE.shards>=c.sh;
-  const g2=gearStats(Object.assign({},it,{up:it.up+1})),same=SAVE.inv.filter(x=>x.slot===it.slot&&x.base===it.base&&x.r===it.r),canMerge=it.r<5&&same.length>=3,fx=it.fx&&D.GEAR_FX.find(f=>f.id===it.fx);
+  const g2=gearStats(Object.assign({},it,{up:it.up+1})),same=SAVE.inv.filter(x=>mergeKey(x)===mergeKey(it)),canMerge=same.length>=3,fx=it.fx&&D.GEAR_FX.find(f=>f.id===it.fx);
   const socks=unlocked('sys:runes')?h('div',{cls:'socks'},...it.sock.map((s,i)=>s?h('button',{type:'button',cls:'sock on',style:'--sc:'+D.RUNES[s.sys].col,title:runeName(s),on:{click:()=>{it.sock[i]=null;SAVE.runes.push(s);save();itemModal(it);renderHub()}}},svg('rune'),h('span',null,runeName(s)),h('small',null,runeLine(s)+' · 點擊取下'))
     :h('button',{type:'button',cls:'sock',on:{click:()=>runePicker(it,i)}},svg('rune'),h('span',null,'空的符文孔'),h('small',null,SAVE.runes.length?'點擊鑲嵌':'沒有可用的符文')))):h('div',{cls:'dnote'},`符文孔 ${it.sock.length} 個（首次通關第三章解鎖符文系統）`);
   showModal(h('div',{cls:'itemCard',style:'--rc:'+r.col},svg(gearIc(it),'gi'),h('h2',null,it.n+(it.up?' +'+it.up:'')),h('div',{cls:'r'},`${r.n} · ${D.SLOTS[it.slot].n} · 物品等級 ${it.lv} · 強化上限 +${r.cap}`),
     h('div',{cls:'st'},...statLine(g).map((s,i)=>h('div',null,s,!maxUp?h('b',null,'  →  '+(statLine(g2)[i]||'').split('+')[1]):null))),fx?h('div',{cls:'fx'},'✦ '+fx.d):null,cmpTable(it),socks,
     h('div',{cls:'cost'},maxUp?'已強化至上限':'強化需要：',maxUp?null:h('span',{cls:SAVE.gold<c.gold?'no':''},`金幣 ${c.gold}`),maxUp?null:' · ',maxUp?null:h('span',{cls:SAVE.shards<c.sh?'no':''},`骨片 ${c.sh}`))),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',disabled:!can,on:{click:()=>{SAVE.gold-=c.gold;SAVE.shards-=c.sh;it.up++;track('up');save();renderHub();itemModal(it);toast('強化成功')}}},'強化'),
-      h('button',{type:'button',cls:'btn pri',disabled:eq,on:{click:()=>{SAVE.eq[it.slot]=it.id;save();closeModal();rebuildHero();renderHub();toast('已裝備「'+it.n+'」')}}},eq?'裝備中':'裝備')),
-    h('div',{cls:'row'},h('button',{type:'button',cls:'btn',disabled:!canMerge,on:{click:()=>{const b=mergeOne(same.includes(it)?[it,...same.filter(x=>x!==it)]:same);save();rebuildHero();renderHub();itemModal(b);toast('合成成功：'+D.RARITY[b.r].n+' '+b.n)}}},canMerge?`合成（${same.length} / 3 件）`:`合成需要 3 件同名同階（${same.length} / 3）`)),
+      h('button',{type:'button',cls:'btn pri',disabled:eq,on:{click:()=>{const m=equipIt(it);save();closeModal();rebuildHero();renderHub();toast(m||'已裝備「'+it.n+'」')}}},eq?'裝備中':'裝備')),
+    h('div',{cls:'row'},h('button',{type:'button',cls:'btn',disabled:!canMerge,on:{click:()=>{const b=mergeOne(same.includes(it)?[it,...same.filter(x=>x!==it)]:same);save();rebuildHero();renderHub();itemModal(b);toast(`合成成功：${D.RARITY[b.r].n} ${b.n}，裝等 ${b.lv}`)}}},(it.r>=5?'淬鍊':'合成')+`：3 件${mergeNeed(it.r)}（${same.length} / 3）`)),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',disabled:eq,on:{click:()=>{const gain=dismantleGain(it);for(const s of it.sock)if(s)SAVE.runes.push(s);SAVE.inv=SAVE.inv.filter(x=>x!==it);SAVE.shards+=gain;save();closeModal();renderHub();toast(`分解獲得骨片 ×${gain}`)}}},eq?'裝備中無法分解':`分解（骨片 +${dismantleGain(it)}）`),h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉')))}
 function runePicker(it,idx){if(!SAVE.runes.length){toast('沒有可用的符文：打符文祭壇或開符文箱');return}
   const list=SAVE.runes.slice().sort((a,b)=>b.t-a.t||a.sys.localeCompare(b.sys));

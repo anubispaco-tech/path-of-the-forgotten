@@ -43,32 +43,34 @@ svg=function(name,cls){const m=/^g_(\w+?)\d+$/.exec(name);if(!m)return _glSvg(na
 /* 戰力：每秒傷害 × 生存力開根號；元素、召喚、經驗折算成一部分傷害。爆擊超過 100% 不再加分 */
 function gearScore(s){return s.atk*s.aspd*(1+Math.min(1,s.crit)*(s.critM-1))*Math.sqrt(s.hp/(1-s.def))*(1+.35*(s.elemM-1)+.25*(s.sumM-1)+.3*(s.xpM-1))}
 function withEq(slot,it,fn){const old=SAVE.eq[slot],had=SAVE.inv.includes(it);SAVE.eq[slot]=it.id;if(!had)SAVE.inv.unshift(it);try{return fn()}finally{if(!had)SAVE.inv.shift();if(old==null)delete SAVE.eq[slot];else SAVE.eq[slot]=old}}
-/* now：直接換上；pot：強化到和身上那件一樣、符文也搬過去之後 */
+/* now：換上並繼承強化與符文之後的戰力變化（pot 同值，保留給舊呼叫） */
 function gearDelta(it,base){const cur=SAVE.inv.find(i=>i.id===SAVE.eq[it.slot]),b=base||gearScore(baseStats());if(cur===it)return{eq:true,now:0,pot:0};
-  const now=withEq(it.slot,it,()=>gearScore(baseStats()))/b-1;if(!cur)return{now,pot:now};
-  const t=Object.assign({},it,{id:-1,up:Math.max(it.up,Math.min(cur.up,D.RARITY[it.r].cap)),sock:it.sock.map((s,i)=>s||(cur.sock||[])[i]||null)});
-  return{now,pot:Math.max(now,withEq(it.slot,t,()=>gearScore(baseStats()))/b-1)}}
+  if(!cur){const v=withEq(it.slot,it,()=>gearScore(baseStats()))/b-1;return{now:v,pot:v}}
+  const v=withEq(it.slot,heirClone(it,cur),()=>gearScore(baseStats()))/b-1;return{now:v,pot:v}}
+function heirClone(it,cur){const H=heirOf(it,cur);return Object.assign({},it,{id:-1,up:H.up,sock:H.sock})}
 const pct=v=>{const a=Math.abs(v*100);return(v<0?'-':'+')+(a>=1000?'999':a>=10?Math.round(a):a.toFixed(1))+'%'};
 /* 標籤：▲ 直接換就變強；↗ 強化到同等級後會變強；▼ 比較弱 */
-function deltaTag(d){if(d.eq)return null;if(d.now>.002)return h('u',{cls:'dl up'},'▲'+pct(d.now).slice(1));if(d.pot>.01)return h('u',{cls:'dl pot'},'↗'+pct(d.pot).slice(1));if(d.now<-.002)return h('u',{cls:'dl dn'},'▼'+pct(d.now).slice(1));return h('u',{cls:'dl'},'＝')}
+function deltaTag(d){if(d.eq)return null;if(d.now>.002)return h('u',{cls:'dl up'},'▲'+pct(d.now).slice(1));if(d.now<-.002)return h('u',{cls:'dl dn'},'▼'+pct(d.now).slice(1));return h('u',{cls:'dl'},'＝')}
 function hasBetter(){const b=gearScore(baseStats());return SAVE.inv.some(it=>slotOpen(it.slot)&&gearDelta(it,b).now>.002)}
-function bestPlan(){const out=[],keep=Object.assign({},SAVE.eq);const s0=gearScore(baseStats());
-  for(let pass=0;pass<2;pass++)for(const sl in D.SLOTS){if(!slotOpen(sl))continue;let b=gearScore(baseStats()),top=null;for(const it of SAVE.inv)if(it.slot===sl&&it.id!==SAVE.eq[sl]){const v=withEq(sl,it,()=>gearScore(baseStats()));if(v>b*1.002){b=v;top=it}}if(top)SAVE.eq[sl]=top.id}
-  const s1=gearScore(baseStats());for(const sl in SAVE.eq)if(SAVE.eq[sl]!==keep[sl])out.push({sl,to:SAVE.inv.find(i=>i.id===SAVE.eq[sl]),from:SAVE.inv.find(i=>i.id===keep[sl])});SAVE.eq=keep;return{list:out,gain:s1/s0-1}}
+/* 整套一起試算：逐格換成在目前組合下最好的，重複到不再進步（分身試算，不動存檔） */
+function bestPlan(){const s0=gearScore(baseStats()),cur={},pl={},L=Object.keys(D.SLOTS).filter(slotOpen);for(const sl of L)cur[sl]=SAVE.inv.find(i=>i.id===SAVE.eq[sl]);
+  const score=()=>{const K=Object.keys(pl).filter(k=>pl[k]),go=i=>i<K.length?withEq(K[i],Object.assign(cur[K[i]]?heirClone(pl[K[i]],cur[K[i]]):Object.assign({},pl[K[i]]),{id:-1-i}),()=>go(i+1)):gearScore(baseStats());return go(0)};
+  let best=s0;for(let pass=0,up=true;pass<4&&up;pass++){up=false;for(const sl of L)for(const it of SAVE.inv.filter(i=>i.slot===sl)){const t=it===cur[sl]?null:it;if((pl[sl]||null)===t)continue;const old=pl[sl];pl[sl]=t;const v=score();if(v>best*1.002){best=v;up=true}else pl[sl]=old}}
+  return{list:L.filter(sl=>pl[sl]).map(sl=>({sl,to:pl[sl],from:cur[sl]})),gain:best/s0-1}}
 const gName=it=>it?it.n+(it.up?' +'+it.up:''):'空';
 function bestModal(){const p=bestPlan();if(!p.list.length){toast('身上已經是目前最強的組合');return}
   const fx=p.list.filter(x=>x.from&&x.from.fx&&x.from.fx!==x.to.fx).map(x=>'✦ '+D.GEAR_FX.find(f=>f.id===x.from.fx).d);
   showModal(h('div',{cls:'resHead'},h('small',null,'一鍵換上最強'),h('h2',{style:'color:var(--fel)'},'戰力 '+pct(p.gain))),
     h('div',{cls:'resLoot'},...p.list.map(x=>h('div',{cls:'loot'},svg(gearIc(x.to)),h('span',null,h('small',{cls:'swF'},gName(x.from)+' → '),h('em',{style:'font-style:normal;color:'+D.RARITY[x.to.r].col},gName(x.to))),h('b',null,'Lv'+x.to.lv)))),
     ...(fx.length?[h('div',{cls:'lkNote'},h('p',null,'換下後會失去：'),...fx.map(t=>h('p',{style:'color:#ffcf7a'},t)))]:[]),
-    h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{for(const x of p.list)SAVE.eq[x.sl]=x.to.id;save();closeModal();rebuildHero();renderHub();toast('戰力 '+pct(p.gain))}}},'全部換上')))}
+    h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{for(const x of p.list)equipIt(x.to);save();closeModal();rebuildHero();renderHub();toast('戰力 '+pct(p.gain))}}},'全部換上')))}
 /* 詳情頁的對照表：只列有變化的數值 */
-function cmpTable(it){const cur=SAVE.inv.find(i=>i.id===SAVE.eq[it.slot]);if(cur===it)return null;const a=baseStats(),b=withEq(it.slot,it,baseStats),d=gearDelta(it),P=v=>Math.round(v*100)+'%',Q=v=>'+'+Math.round((v-1)*100)+'%';
+function cmpTable(it){const cur=SAVE.inv.find(i=>i.id===SAVE.eq[it.slot]);if(cur===it)return null;const a=baseStats(),T1=cur?heirClone(it,cur):it,b=withEq(it.slot,T1,baseStats),d=gearDelta(it),P=v=>Math.round(v*100)+'%',Q=v=>'+'+Math.round((v-1)*100)+'%';
   const rows=[['攻擊','atk',fmt],['生命','hp',fmt],['攻速','aspd',v=>v.toFixed(2)],['爆擊','crit',P],['爆擊傷害','critM',P],['減傷','def',P],['元素傷害','elemM',Q],['召喚傷害','sumM',Q],['局內經驗','xpM',Q]].filter(r=>Math.abs(a[r[1]]-b[r[1]])>1e-3);
   const cls=v=>v>.002?'up':v<-.002?'dn':'';
   return h('div',{cls:'cmpT'},h('div',{cls:'cmpH'},h('span',null,cur?'身上：'+gName(cur):'這格目前是空的'),h('b',{cls:cls(d.now)},'戰力 '+pct(d.now))),
     ...rows.map(([n,k,f])=>h('div',null,h('span',null,n),h('i',null,f(a[k])),h('em',null,'→'),h('b',{cls:cls(b[k]-a[k])},f(b[k])))),
-    d.pot-d.now>.01&&d.pot>.002?h('p',{cls:'potL'},`↗ 強化到和身上那件一樣、符文搬過來後，戰力 ${pct(d.pot)}`):null,
+    cur&&(T1.up>it.up||(cur.sock||[]).some(Boolean))?h('p',{cls:'potL'},'已算入繼承：'+[T1.up>it.up?'強化 +'+T1.up:'',(cur.sock||[]).some(Boolean)?'符文一起搬過來':''].filter(Boolean).join('，')):null,
     a.crit>=1&&['ring'].includes(it.slot)?h('p',null,'你的爆擊率已滿 100%，多的爆擊不再加分，這格主要看攻速。'):null)}
 const _glDots=setDots;
 setDots=function(){_glDots();if(SAVE&&$('gearDot')&&$('gearDot').hidden&&hasBetter())$('gearDot').hidden=false};

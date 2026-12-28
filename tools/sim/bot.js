@@ -18,6 +18,7 @@ window.BOT=(()=>{
   if(safe!=null&&safe>-.4)c+=6+safe*2;if(typeof sands!=='undefined')for(const p of sands)if(!p.foe&&Math.hypot(x-p.x,z-p.z)<p.r)c+=.8;
   for(const b of ebolts){if(Math.hypot(b.x-P.x,b.z-P.z)>2+3*SK)continue;const bx=b.x+b.vx*t,bz=b.z+b.vz*t,d=Math.hypot(x-bx,z-bz);if(d<.95)c+=(.95-d)*5}
   for(const e of enemies){if(e.dead||e.phInv)continue;const d=Math.hypot(x-e.x,z-e.z)-e.r;if(d<1.4)c+=(1.4-d)*2.2;if(e.state==='charge'){const g=e.ai.ang,ex=e.x+Math.sin(g)*12*t,ez=e.z+Math.cos(g)*12*t;if(Math.hypot(x-ex,z-ez)<e.r+.9)c+=5}}
+  if(typeof beams!=='undefined')for(const b of beams){const g=b.a+b.w*.95*t,dx=x-b.x,dz=z-b.z,al=dx*Math.sin(g)+dz*Math.cos(g),pe=Math.abs(dx*Math.cos(g)-dz*Math.sin(g));if(b.t+t>.7&&al>-.2&&al<BEAM_L+.3&&pe<1)c+=5*(1.2-pe)}
   for(const p of puddles)if(p.kind==='toxic'){const d=Math.hypot(x-p.x,z-p.z)-p.r-.3;if(d<0)c+=1.5}
   return c}
  function think(){const F=fighting();if(F&&greed>0){greed--;ax=az=0;return}if(F&&Math.random()<.1*(1-SK)){greed=2+Math.floor(Math.random()*4);ax=az=0;return}

@@ -494,3 +494,19 @@ body.paint .wldSeg,.wldSeg{margin-top:14px}.wldSeg button{flex:1;padding:8px}
 .cmpT .cmpH span{color:var(--mute);font-size:12px}.cmpT .cmpH b{font-size:16px;white-space:nowrap}
 .cmpT .up{color:#8dff6a}.cmpT .dn{color:#ff7a6a}.cmpT p{margin:6px 0 0;font-size:12px;color:var(--mute)}.cmpT .potL{color:#ffcf5a}
 .swF{color:var(--mute)}
+
+/* 符文整頁 */
+@media (max-aspect-ratio:1/1){#tabGear.full{max-height:calc(var(--vh,100vh) - var(--st) - 158px);height:calc(var(--vh,100vh) - var(--st) - 158px)}}
+#tabGear.full .runeList{max-height:none}
+.rkGear{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.rkRow{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:var(--panel2);box-shadow:0 0 0 1px #000,0 0 0 2px var(--line)}
+.rkRow .gi{width:42px;height:42px;border-radius:8px;color:var(--rc);box-shadow:0 0 0 1px #000,0 0 0 2px var(--rc,#333)}.rkRow b{font-size:13px;color:var(--rc);font-family:var(--fd)}.rkRow.off{opacity:.45}
+.rkS{display:flex;gap:7px}.rkS button{width:46px;height:46px;border-radius:50%;border:2px dashed #6a5a4a;background:#0009;color:var(--mute);font:900 17px var(--fd);display:grid;place-content:center;justify-items:center;line-height:1;padding:0}
+.rkS button.on{border:2px solid var(--sc);color:var(--sc);background:radial-gradient(circle,color-mix(in srgb,var(--sc) 34%,#000),#000c)}.rkS i{font-style:normal}.rkS small{font:700 10px var(--fb);color:var(--ink);margin-top:3px}
+.rkSet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.rkSet>div{padding:9px 11px;border-radius:10px;background:#0009;box-shadow:0 0 0 1px color-mix(in srgb,var(--sc) 40%,#000)}
+.rkSet b{color:var(--sc);font-size:14px;font-family:var(--fd)}.rkSet b small{margin-left:6px;font:400 11px var(--fb);color:var(--mute)}.rkSet span{display:block;font-size:11px;line-height:1.5;color:var(--mute);opacity:.75}.rkSet span.on{color:#8dff6a;opacity:1}
+.rkSet .pips{display:flex;gap:4px;margin:5px 0}.rkSet .pips i{width:18px;height:5px;border-radius:3px;background:#ffffff1c}.rkSet .pips i.on{background:var(--sc)}
+/* 詞條圖鑑、未解鎖主動技 */
+.afBook{display:grid;grid-template-columns:1fr 1fr;gap:8px}.afBook>div{display:grid;grid-template-columns:34px 1fr;gap:0 9px;padding:8px 10px;border-radius:9px;background:#0009;opacity:.45}.afBook>div.on{opacity:1;box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 45%,#000)}
+.afBook svg{grid-row:1/span 2;width:34px;height:34px;border-radius:7px;color:var(--ac)}.afBook>div:not(.on) svg{filter:grayscale(1) brightness(.4)}.afBook b{font-size:13px;color:var(--ac)}.afBook span{font-size:11px;line-height:1.4;color:var(--mute)}
+.actc.lk{opacity:.5}.actc.lk svg{filter:grayscale(.8)}

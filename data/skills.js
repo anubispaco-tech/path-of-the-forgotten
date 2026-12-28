@@ -91,7 +91,12 @@ D.ACTIVES = [
   { id:'blizzard', n:'寒冬風暴', cd:28, icon:'frost',    col:'#9fe6ff', d:'凍結所有敵人 2.5 秒，並造成攻擊力 150% 傷害。' },
   { id:'step',     n:'幽影步',   cd:10, icon:'move',     col:'#9fb4ff', d:'朝移動方向瞬移 5 公尺，原地留下爆炸，並短暫無敵。' },
   { id:'miasma',   n:'瘴毒沼地', cd:24, icon:'plague',   col:'#b0ff3a', d:'腳下展開毒沼 6 秒，範圍內的敵人緩速並持續受傷。' },
-  { id:'vortex',   n:'流沙漩渦', cd:26, icon:'nova',     col:'#ffd070', d:'在敵群中央捲起流沙 4 秒，把敵人拉向中心並持續受傷（首領不會被拉動）。' }
+  { id:'vortex',   n:'流沙漩渦', cd:26, icon:'nova',     col:'#ffd070', d:'在敵群中央捲起流沙 4 秒，把敵人拉向中心並持續受傷（首領不會被拉動）。' },
+  // need：'x' 任一章地獄通關；數字＝通關夢魘幾階（js/skills2.js）
+  { id:'meteor',   n:'隕火天降', cd:24, icon:'meteor',   col:'#ff8a3a', need:'x', d:'連續砸下 10 顆隕石，爆炸並點燃敵人。' },
+  { id:'thunder',  n:'天雷審判', cd:22, icon:'thunder',  col:'#a8c8ff', need:2,   d:'落下 12 道雷，優先劈生命最高的敵人，並使其短暫麻痺。' },
+  { id:'bonestorm',n:'骸骨風暴', cd:26, icon:'bonestorm',col:'#e8e0c8', need:5,   d:'骨環繞身 6 秒，持續傷害近身敵人，並擋下飛來的彈幕。' },
+  { id:'gate',     n:'幽冥之門', cd:28, icon:'gate',     col:'#6affb0', need:8,   d:'開啟鬼門 6 秒，不斷射出鬼火，受召喚傷害加成。' }
 ];
 
 })(window.POF_DATA);

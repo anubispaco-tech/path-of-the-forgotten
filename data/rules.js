@@ -42,6 +42,8 @@ D.RULES = {
   // 夢魘 N 階：生命 hp × gHp^(N-1)、傷害 dmg × gDmg^(N-1)，以第七章 Lv lv 為基準（v1.3.0 用自動玩家＋實際遊玩紀錄校準）
   // ramp：第 1 間到最後一間的倍率（開局手上沒技能，前面放輕、後面加重）
   // skip：整局受傷總量（以最大生命為 1）低於這兩個數字，一次解鎖 3 階、2 階
+  // 勇者小怪：p 每波出現機率（依難度），n 最多幾隻，hp／dmg 倍率
+  champ: { p:{ n:.2, h:.4, x:.55, m:.6, tower:.4 }, n:3, hp:2.4, dmg:1.1 },
   nightmare: { lv:22, hp:3, gHp:1.5, dmg:2.2, gDmg:1.22, loot:.12, lootMax:6, gear:24, gearPer:5, rampHp:[.6,1.9], rampDmg:[.75,1.2], skip:[.6,1.5] },
   roomHp: .05,                           // 每往後一間，怪物生命 +5%
   roomDmg: .012,
