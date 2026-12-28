@@ -139,7 +139,7 @@ function renderWorld(box){const W=D.WORLD,Q=qState();
     if(mark){g.append(sv('g',{transform:`translate(${-r*.8} ${-r*.9})`,class:'wmMark'},sv('circle',{r:2.2,fill:mark==='?'?'#ffd04a':'#e2b84d',stroke:'#0b0a0e',['stroke-width']:.5}),sv('text',{y:1.05,['text-anchor']:'middle',['font-size']:3,['font-weight']:900,fill:'#1a1206'},mark)))}
     const label=sv('text',{y:r+4.2,['text-anchor']:'middle',['font-size']:main?3.1:2.5,fill:open?'#efe6d0':'#6a6252',class:'wmLabel'},st.name);g.append(label);
     if(tw&&open&&twState().best)g.append(sv('text',{y:r+6.6,['text-anchor']:'middle',['font-size']:2.1,fill:'#e2b84d'},'最高 '+twState().best+' 層'));
-    if(main&&open){const best=SAVE.clear[n.id+':x']?'地獄':SAVE.clear[n.id+':h']?'困難':cl?'普通':'';if(best)g.append(sv('text',{y:r+7,['text-anchor']:'middle',['font-size']:2.1,fill:best==='地獄'?'#ff6a6a':best==='困難'?'#ffa53a':'#9a927e'},'已通關 '+best))}
+    if(main&&open){const best=SAVE.clear[n.id+':m']?'夢魘':SAVE.clear[n.id+':x']?'地獄':SAVE.clear[n.id+':h']?'困難':cl?'普通':'';if(best)g.append(sv('text',{y:r+7,['text-anchor']:'middle',['font-size']:2.3,class:'wmLabel',fill:best==='夢魘'?'#e08aff':best==='地獄'?'#ff6a6a':best==='困難'?'#ffa53a':'#d8ceb4'},'已通關 '+best))}
     g.addEventListener('click',()=>regionModal(n.id));g.addEventListener('keydown',e=>{if(e.key==='Enter')regionModal(n.id)});s.append(g)}
   wrap.append(s);
   // 地圖下方：進行中的區域任務

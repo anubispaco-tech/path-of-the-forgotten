@@ -98,6 +98,6 @@ D.CURSES = [
 ];
 
 /* 骸骨商人的價格（局內金幣） */
-D.SHOP = { perk:[40,70,110], potion:30, reroll:25 };
+D.SHOP = { perk:[40,70,110,180], potion:30, reroll:25 };
 
 })(window.POF_DATA);

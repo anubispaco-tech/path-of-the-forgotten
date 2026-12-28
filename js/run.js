@@ -179,7 +179,7 @@ function endRun(win){if(!RUN||RUN.ended)return;RUN.ended=true;G.paused=true;$('p
   if(firstN&&st.first)row('xp','#8fe36a',st.first.text,null,'lvup');
   $('resRetry').textContent=st.type==='mat'?`再挑戰（剩 ${matLeft(st)} 次）`:twr?`從第 ${twMaxSeg()*D.RULES.tower.floors+1} 層出發`:'再挑戰';$('resRetry').disabled=st.type==='mat'&&matLeft(st)<=0;
   $('resRetry').onclick=()=>{$('result').hidden=true;clearRun();startRun(twr?'tw'+twMaxSeg():st.id,{diff:df.id})};$('resHub').onclick=()=>{$('result').hidden=true;toHub()};
-  setTimeout(()=>{$('result').hidden=false;joyReset()},win?200:400)}
+  if(!RUN.quick)setTimeout(()=>{$('result').hidden=false;joyReset()},win?200:400)}
 function clearRun(){if(RUN){clearCombat();RUN=null}clearAllies();if(P.shieldFx)P.shieldFx.visible=false}
 function toHub(){fadeTo(true).then(()=>{clearRun();if(P.c){P.c.root.visible=false;P.sh.visible=false}$('hud').hidden=true;$('perk').hidden=true;$('pause').hidden=true;
   G.mode='hub';G.paused=false;showHubScene(true);$('hub').hidden=false;renderHub();camSnap();fadeTo(false)})}

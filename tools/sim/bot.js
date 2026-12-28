@@ -45,6 +45,6 @@ window.BOT=(()=>{
    if(RUN.state==='trans'){await wait(1);if(++wt>9000)break;continue}wt=0;
    if(RUN.roomN!==rm){rm=RUN.roomN;rt=RUN.time;if(o.stopSeg&&RUN.tw&&RUN.tw.segs>=o.stopSeg)break}
    if(n%(SK>.6?3:5)===0)think();G.time+=dt;hitStopT=0;if(!G.paused)step(dt);else G.paused=RUN.choosing;const B=enemies.find(e=>e.boss&&!e.dead);if(B&&fighting())log.boss+=dt;n++;if(n%600===0)await wait(0);if(RUN.state==='won'&&RUN.stage.type!=='tower')break}
-  const r={id,win:!!(RUN.state==='won'||(RUN.tw&&RUN.tw.segs>0)),room:RUN.roomN,segs:RUN.tw?RUN.tw.segs:0,t:Math.round(RUN.time),rlv:RUN.rlv,kills:RUN.kills,dmg:+log.dmg.toFixed(2),boss:+log.boss.toFixed(1),ph:log.phases,phHits:log.phHits,by:RUN.state==='dead'?RUN.lastBy:'',src:log.src,hurt:+(RUN.hurt||0).toFixed(2),nmax:SAVE.nm&&SAVE.nm.max,steps:n};
+  const r={id,win:!!(RUN.state==='won'||(RUN.tw&&RUN.tw.segs>0)),room:RUN.roomN,segs:RUN.tw?RUN.tw.segs:0,t:Math.round(RUN.time),rlv:RUN.rlv,kills:RUN.kills,dmg:+log.dmg.toFixed(2),boss:+log.boss.toFixed(1),ph:log.phases,phHits:log.phHits,by:RUN.state==='dead'?RUN.lastBy:'',src:log.src,hurt:+(RUN.hurt||0).toFixed(2),nmax:SAVE.nm&&SAVE.nm.max,loot:[RUN.gold,RUN.shards,RUN.dust,RUN.crystals,RUN.chest.length,RUN.elites],steps:n};
   RUN.ended=true;$('perk').hidden=true;G.paused=false;clearRun();P.dead=false;await wait(1);return r}
  return{install,run}})();

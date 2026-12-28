@@ -6,7 +6,7 @@ let SAVE=null;
 function newSave(){return{v:2,lvl:1,xp:0,gold:0,shards:0,crystals:0,dust:0,tal:{},inv:[],eq:{weapon:null,head:null,armor:null,ring:null,neck:null},runes:[],clear:{},uid:1,q:isTouch?'mid':'high',runs:0,
   style:'paint',pix8:1,pt1:1,look:null,lookSet:false,showGear:true,unl:[],actEq:[],pity:{soul:0,soulL:0,rune:0},daily:null,ach:{},mat:null,idle:{t:Date.now()},kills:0,run:null}}
 // v0.8：像素成為正式風格，舊存檔切換一次（之後玩家自己選的就不再動）
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2){if(!s.pt1){s.pt1=1;s.pix8=1;s.style='paint'}return Object.assign(newSave(),s)}}catch(e){}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2){if(!s.pt1){s.pt1=1;s.pix8=1;s.style='paint'}const S=Object.assign(newSave(),s);for(const k of['gold','shards','crystals','dust','xp'])if(!Number.isFinite(S[k]))S[k]=0;return S}}catch(e){}
   try{const o=JSON.parse(localStorage.getItem(KEY_OLD)||'null');if(o&&o.v===1)return migrate(o)}catch(e){}return null}
 // 舊存檔（v0.4）轉成新格式：稀有度對應、裝備改名、補上解鎖
 function migrate(o){const s=Object.assign(newSave(),{lvl:o.lvl,xp:o.xp,gold:o.gold,shards:o.shards,tal:o.tal||{},clear:o.clear||{},uid:o.uid||1,q:o.q||'mid',runs:o.runs||0,style:'paint',look:o.look||null,lookSet:!!o.lookSet});
@@ -167,7 +167,7 @@ let gearView='gear',gearFilter='all',gearSort='pow';
 function renderGear(){const box=$('tabGear');box.replaceChildren();const runesOn=unlocked('sys:runes');
   if(runesOn)box.append(h('div',{cls:'seg subSeg'},h('button',{type:'button',cls:gearView==='gear'?'on':'',on:{click:()=>{gearView='gear';renderGear()}}},'裝備'),h('button',{type:'button',cls:gearView==='rune'?'on':'',on:{click:()=>{gearView='rune';renderGear()}}},'符文')));
   if(gearView==='rune'&&runesOn){renderRunes(box);return}
-  box.append(h('div',{cls:'tabTitle'},h('h3',null,'已裝備'),h('small',null,'戰力 '+fmt(Math.round(gearScore(baseStats())))),h('button',{type:'button',cls:'btn pri sm',on:{click:bestModal}},'換上最強'),h('button',{type:'button',cls:'btn gold sm',on:{click:autoUpModal}},'一鍵強化')));
+  box.append(h('div',{cls:'tabTitle'},h('h3',null,'已裝備'),h('small',null,'戰力 '+pw(gearScore(baseStats()))),h('button',{type:'button',cls:'btn pri sm',on:{click:bestModal}},'換上最強'),h('button',{type:'button',cls:'btn gold sm',on:{click:autoUpModal}},'一鍵強化')));
   const row=h('div',{cls:'eqRow five'});for(const sl in D.SLOTS){const open=slotOpen(sl),it=open&&SAVE.inv.find(i=>i.id===SAVE.eq[sl]),r=it?D.RARITY[it.r]:null;
     row.append(h('button',{type:'button',cls:'slot'+(open?'':' lock'),style:it?'--rc:'+r.col:'',on:{click:()=>{if(!open){toast('首次通關第二章解鎖項鍊欄');return}it?itemModal(it):(gearFilter=sl,renderGear())}}},h('small',null,D.SLOTS[sl].n),svg(it?gearIc(it):open?D.SLOTS[sl].icon:'lock','gi'),h('b',null,it?it.n+(it.up?' +'+it.up:''):open?'空':'未解鎖'),it?h('span',null,statLine(gearStats(it))[0]):null))}
   box.append(row);const s=baseStats();

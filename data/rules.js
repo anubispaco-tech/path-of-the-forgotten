@@ -45,6 +45,8 @@ D.RULES = {
   // 勇者小怪：p 每波出現機率（依難度），n 最多幾隻，hp／dmg 倍率
   champ: { p:{ n:.2, h:.4, x:.55, m:.6, tower:.4 }, n:3, hp:2.4, dmg:1.1 },
   nightmare: { lv:22, hp:3, gHp:1.5, dmg:2.2, gDmg:1.22, loot:.12, lootMax:6, gear:24, gearPer:5, rampHp:[.6,1.9], rampDmg:[.75,1.2], skip:[.6,1.5] },
+  // 快速通關（js/quick.js）：c 難度係數、daily 每日重複次數、loot 局內撿取折算
+  quick: { c:.2, daily:10, loot:.8 },
   roomHp: .05,                           // 每往後一間，怪物生命 +5%
   roomDmg: .012,
   // 無盡骨塔：每段 10 層（第 5 層事件、第 8 層菁英、第 10 層首領），主題依序輪替五章
