@@ -146,6 +146,9 @@
 - 程式 `js/chapter2.js`：首領階段機制（`phases` 鎖血、`PH_ACT` 演出）、毒息、毒池、第二張地圖
 - 章節加 `cont:2`（骨塔不輪替）；地圖資料 `D.WORLD2`
 
+## v1.5.0
+- `js/gearlook.js` 換裝紙娃娃（對位在 `tools/doll.py`）、裝備圖示 `g_<欄位><編號>`、戰力比較 `gearScore`／`gearDelta`
+
 ## v1.4.0
 - `js/chapter8.js` 第八章「沉沙神殿」：流沙 `sandPit`、木乃伊復生 `revive`、首領安卡圖 `PH_ACT.storm`、主動技「流沙漩渦」
 

@@ -9,7 +9,7 @@ D.PAINT={
   dir:'assets/paint/',
   heroes:[ {id:'lich',n:'亡靈法師'}, {id:'dk',n:'死亡騎士'} ],
   chars:{
-    hero_lich:{h:2.75,run:'a'}, hero_dk:{h:2.75,run:'a'},
+    hero_lich:{h:2.75,run:'a'}, hero_dk:{h:2.75,run:'a'}, hero_doll:{h:2.2,run:'a'},
     minion:{h:1.6},
     ghoul:{h:2.1}, guard:{h:2.45,run:'b'}, necro:{h:2.4,run:'a'},
     zealot:{h:2.45}, priest:{h:2.6}, fanatic:{h:2.7}, barb:{h:2.65}, ranger:{h:2.4}, assassin:{h:2.15},

@@ -66,7 +66,7 @@ function autoUpPlan(){let gold=SAVE.gold,sh=SAVE.shards;const items=equipped().m
   return{n,gold:SAVE.gold-gold,sh:SAVE.shards-sh,items:items.filter(x=>x.up>x.from)}}
 function autoUpModal(){const p=autoUpPlan();if(!p.n){toast('金幣或骨片不足，或裝備都已達強化上限');return}
   showModal(h('div',{cls:'resHead'},h('small',null,'一鍵強化'),h('h2',null,`強化 ${p.n} 次`)),
-    h('div',{cls:'resLoot'},...p.items.map(x=>h('div',{cls:'loot'},svg(D.SLOTS[x.it.slot].icon),h('span',null,x.it.n),h('b',null,`+${x.from} → +${x.up}`)))),
+    h('div',{cls:'resLoot'},...p.items.map(x=>h('div',{cls:'loot'},svg(gearIc(x.it)),h('span',null,x.it.n),h('b',null,`+${x.from} → +${x.up}`)))),
     h('div',{cls:'lkNote'},h('p',null,`花費：金幣 ${fmt(p.gold)}、骨片 ${fmt(p.sh)}（剩 ${fmt(SAVE.gold-p.gold)} / ${fmt(SAVE.shards-p.sh)}）`),h('p',null,'優先強化等級最低的裝備，讓 5 件平均成長。')),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{
       for(const x of p.items){track('up',x.up-x.it.up);x.it.up=x.up}SAVE.gold-=p.gold;SAVE.shards-=p.sh;save();tel('autoup',{n:p.n,gold:p.gold,sh:p.sh});closeModal();renderHub();toast(`強化完成：共 ${p.n} 次`)}}},'確認強化')))}
@@ -162,30 +162,32 @@ function stageCardMat(st,re){re=re||renderStages;const lock=st.req&&!SAVE.clear[
 function dropThen(fn){if(!SAVE.run){fn();return}showModal(h('div',{cls:'resHead'},h('h2',null,'放棄進行中的副本？')),h('p',{cls:'lkNote'},'開始新的一局會放棄目前這一局，裡面的收穫不會保留。'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn pri',on:{click:()=>{SAVE.run=null;save();closeModal();fn()}}},'放棄並出征')))}
 
 /* ---------- 裝備、符文 ---------- */
-let gearView='gear',gearFilter='all';
+let gearView='gear',gearFilter='all',gearSort='pow';
 function renderGear(){const box=$('tabGear');box.replaceChildren();const runesOn=unlocked('sys:runes');
   if(runesOn)box.append(h('div',{cls:'seg subSeg'},h('button',{type:'button',cls:gearView==='gear'?'on':'',on:{click:()=>{gearView='gear';renderGear()}}},'裝備'),h('button',{type:'button',cls:gearView==='rune'?'on':'',on:{click:()=>{gearView='rune';renderGear()}}},'符文')));
   if(gearView==='rune'&&runesOn){renderRunes(box);return}
-  box.append(h('div',{cls:'tabTitle'},h('h3',null,'已裝備'),h('small',null,'點選查看、強化、鑲嵌符文'),h('button',{type:'button',cls:'btn gold sm',on:{click:autoUpModal}},'一鍵強化')));
+  box.append(h('div',{cls:'tabTitle'},h('h3',null,'已裝備'),h('small',null,'戰力 '+fmt(Math.round(gearScore(baseStats())))),h('button',{type:'button',cls:'btn pri sm',on:{click:bestModal}},'換上最強'),h('button',{type:'button',cls:'btn gold sm',on:{click:autoUpModal}},'一鍵強化')));
   const row=h('div',{cls:'eqRow five'});for(const sl in D.SLOTS){const open=slotOpen(sl),it=open&&SAVE.inv.find(i=>i.id===SAVE.eq[sl]),r=it?D.RARITY[it.r]:null;
-    row.append(h('button',{type:'button',cls:'slot'+(open?'':' lock'),style:it?'--rc:'+r.col:'',on:{click:()=>{if(!open){toast('首次通關第二章解鎖項鍊欄');return}it?itemModal(it):(gearFilter=sl,renderGear())}}},h('small',null,D.SLOTS[sl].n),svg(open?D.SLOTS[sl].icon:'lock','gi'),h('b',null,it?it.n+(it.up?' +'+it.up:''):open?'空':'未解鎖'),it?h('span',null,statLine(gearStats(it))[0]):null))}
+    row.append(h('button',{type:'button',cls:'slot'+(open?'':' lock'),style:it?'--rc:'+r.col:'',on:{click:()=>{if(!open){toast('首次通關第二章解鎖項鍊欄');return}it?itemModal(it):(gearFilter=sl,renderGear())}}},h('small',null,D.SLOTS[sl].n),svg(it?gearIc(it):open?D.SLOTS[sl].icon:'lock','gi'),h('b',null,it?it.n+(it.up?' +'+it.up:''):open?'空':'未解鎖'),it?h('span',null,statLine(gearStats(it))[0]):null))}
   box.append(row);const s=baseStats();
   box.append(h('div',{cls:'statGrid'},...[['攻擊',s.atk],['生命',s.hp],['攻速',s.aspd.toFixed(2)+'/秒'],['爆擊',Math.round(s.crit*100)+'%'],['爆擊傷害',Math.round(s.critM*100)+'%'],['減傷',Math.round(s.def*100)+'%'],['元素傷害','+'+Math.round((s.elemM-1)*100)+'%'],['召喚傷害','+'+Math.round((s.sumM-1)*100)+'%'],['局內經驗','+'+Math.round((s.xpM-1)*100)+'%']].map(([a,b])=>h('div',null,h('span',null,a),String(b)))));
   const fxs=[...s.fx].map(id=>D.GEAR_FX.find(f=>f.id===id).d);if(fxs.length)box.append(h('div',{cls:'fxList'},...fxs.map(t=>h('div',null,'✦ '+t))));
   const rs=s.runeSet,sets=[];for(const k in rs){const R=D.RUNES[k];if(rs[k]>=2)sets.push(R.n+'×2：'+R.set2);if(rs[k]>=4)sets.push(R.n+'×4：'+R.set4)}if(sets.length)box.append(h('div',{cls:'fxList'},...sets.map(t=>h('div',null,'◆ '+t))));
-  box.append(h('label',{cls:'tgl'},h('input',{type:'checkbox',checked:SAVE.showGear,on:{change:e=>{SAVE.showGear=e.target.checked;save();rebuildHero();toast(SAVE.showGear?'顯示裝備外觀':'保留自訂外觀')}}}),h('span',null,'顯示裝備外觀（主手、頭飾、護甲顏色）')));
+  box.append(h('label',{cls:'tgl'},h('input',{type:'checkbox',checked:SAVE.showGear,on:{change:e=>{SAVE.showGear=e.target.checked;save();rebuildHero();toast(SAVE.showGear?'顯示裝備外觀':'保留自訂外觀')}}}),h('span',null,'顯示裝備外觀（主手、頭飾、護甲）')));
   const mg=mergeGroups();
   box.append(h('div',{cls:'tabTitle'},h('h3',null,'背包'),h('small',null,SAVE.inv.length+' 件'),h('button',{type:'button',cls:'btn gold sm',disabled:!mg.length,on:{click:()=>{const n=mergeAll();toast(n?`合成了 ${n} 次`:'沒有可以合成的裝備');rebuildHero();renderHub()}}},svg('merge'),mg.length?`一鍵合成（${mg.length}）`:'一鍵合成')));
   box.append(h('div',{cls:'chips'},...[['all','全部']].concat(Object.keys(D.SLOTS).filter(slotOpen).map(k=>[k,D.SLOTS[k].n])).map(([k,n])=>h('button',{type:'button',cls:gearFilter===k?'on':'',on:{click:()=>{gearFilter=k;renderGear()}}},n))));
-  const inv=SAVE.inv.filter(i=>gearFilter==='all'||i.slot===gearFilter).sort((a,b)=>b.r-a.r||b.lv-a.lv||b.up-a.up);
+  const base=gearScore(baseStats()),dl=new Map(SAVE.inv.map(i=>[i,gearDelta(i,base)])),rk=i=>{const d=dl.get(i);return d.eq?1e9:d.now>.002?1e3+d.now:d.pot};
+  box.append(h('div',{cls:'gsort'},h('span',null,h('u',{cls:'dl up'},'▲'),'換上就變強　',h('u',{cls:'dl pot'},'↗'),'強化後變強　',h('u',{cls:'dl dn'},'▼'),'較弱'),h('button',{type:'button',on:{click:()=>{gearSort=gearSort==='pow'?'rar':'pow';renderGear()}}},gearSort==='pow'?'排序：強弱':'排序：稀有度')));
+  const inv=SAVE.inv.filter(i=>gearFilter==='all'||i.slot===gearFilter).sort((a,b)=>(gearSort==='pow'?rk(b)-rk(a):0)||b.r-a.r||b.lv-a.lv||b.up-a.up);
   if(!inv.length)box.append(h('div',{cls:'empty'},'通關主線、開寶箱或抽卡可以獲得裝備'));
-  else box.append(h('div',{cls:'inv'},...inv.map(it=>{const eq=SAVE.eq[it.slot]===it.id;return h('button',{type:'button',cls:'it'+(eq?' eq':''),style:'--rc:'+D.RARITY[it.r].col,on:{click:()=>itemModal(it)},title:it.n},svg(D.SLOTS[it.slot].icon,'gi'),h('em',null,it.up?'+'+it.up:'Lv'+it.lv),it.sock.some(Boolean)?h('i',{cls:'rdot'}):null)})))}
+  else box.append(h('div',{cls:'inv'},...inv.map(it=>{const eq=SAVE.eq[it.slot]===it.id;return h('button',{type:'button',cls:'it'+(eq?' eq':''),style:'--rc:'+D.RARITY[it.r].col,on:{click:()=>itemModal(it)},title:it.n},svg(gearIc(it),'gi'),h('em',null,it.up?'+'+it.up:'Lv'+it.lv),deltaTag(dl.get(it)),it.sock.some(Boolean)?h('i',{cls:'rdot'}):null)})))}
 function itemModal(it){const r=D.RARITY[it.r],g=gearStats(it),eq=SAVE.eq[it.slot]===it.id,c=upCost(it),maxUp=it.up>=r.cap,can=!maxUp&&SAVE.gold>=c.gold&&SAVE.shards>=c.sh;
   const g2=gearStats(Object.assign({},it,{up:it.up+1})),same=SAVE.inv.filter(x=>x.slot===it.slot&&x.base===it.base&&x.r===it.r),canMerge=it.r<5&&same.length>=3,fx=it.fx&&D.GEAR_FX.find(f=>f.id===it.fx);
   const socks=unlocked('sys:runes')?h('div',{cls:'socks'},...it.sock.map((s,i)=>s?h('button',{type:'button',cls:'sock on',style:'--sc:'+D.RUNES[s.sys].col,title:runeName(s),on:{click:()=>{it.sock[i]=null;SAVE.runes.push(s);save();itemModal(it);renderHub()}}},svg('rune'),h('span',null,runeName(s)),h('small',null,runeLine(s)+' · 點擊取下'))
     :h('button',{type:'button',cls:'sock',on:{click:()=>runePicker(it,i)}},svg('rune'),h('span',null,'空的符文孔'),h('small',null,SAVE.runes.length?'點擊鑲嵌':'沒有可用的符文')))):h('div',{cls:'dnote'},`符文孔 ${it.sock.length} 個（首次通關第三章解鎖符文系統）`);
-  showModal(h('div',{cls:'itemCard',style:'--rc:'+r.col},svg(D.SLOTS[it.slot].icon,'gi'),h('h2',null,it.n+(it.up?' +'+it.up:'')),h('div',{cls:'r'},`${r.n} · ${D.SLOTS[it.slot].n} · 物品等級 ${it.lv} · 強化上限 +${r.cap}`),
-    h('div',{cls:'st'},...statLine(g).map((s,i)=>h('div',null,s,!maxUp?h('b',null,'  →  '+(statLine(g2)[i]||'').split('+')[1]):null))),fx?h('div',{cls:'fx'},'✦ '+fx.d):null,socks,
+  showModal(h('div',{cls:'itemCard',style:'--rc:'+r.col},svg(gearIc(it),'gi'),h('h2',null,it.n+(it.up?' +'+it.up:'')),h('div',{cls:'r'},`${r.n} · ${D.SLOTS[it.slot].n} · 物品等級 ${it.lv} · 強化上限 +${r.cap}`),
+    h('div',{cls:'st'},...statLine(g).map((s,i)=>h('div',null,s,!maxUp?h('b',null,'  →  '+(statLine(g2)[i]||'').split('+')[1]):null))),fx?h('div',{cls:'fx'},'✦ '+fx.d):null,cmpTable(it),socks,
     h('div',{cls:'cost'},maxUp?'已強化至上限':'強化需要：',maxUp?null:h('span',{cls:SAVE.gold<c.gold?'no':''},`金幣 ${c.gold}`),maxUp?null:' · ',maxUp?null:h('span',{cls:SAVE.shards<c.sh?'no':''},`骨片 ${c.sh}`))),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',disabled:!can,on:{click:()=>{SAVE.gold-=c.gold;SAVE.shards-=c.sh;it.up++;track('up');save();renderHub();itemModal(it);toast('強化成功')}}},'強化'),
       h('button',{type:'button',cls:'btn pri',disabled:eq,on:{click:()=>{SAVE.eq[it.slot]=it.id;save();closeModal();rebuildHero();renderHub();toast('已裝備「'+it.n+'」')}}},eq?'裝備中':'裝備')),
@@ -215,7 +217,7 @@ function renderGacha(){const box=$('tabGacha');box.replaceChildren();box.append(
 function rates(bx){const tot=bx.rates.reduce((s,r)=>s+r[1],0);showModal(h('div',{cls:'resHead'},h('small',null,'機率'),h('h2',null,bx.n)),h('div',{cls:'rates'},...bx.rates.map(([t,w])=>h('div',null,h('span',{style:'color:'+(bx.kind==='gear'?D.RARITY[t].col:'#8fa8ff')},bx.kind==='gear'?D.RARITY[t].n:D.RUNE_TIERS[t-1]+'（'+t+' 階）'),h('b',null,(w/tot*100).toFixed(1)+'%')))),
   bx.pity?h('p',{cls:'lkNote'},'保底：'+bx.pity.map(([n,m])=>`累積 ${n} 抽未出現${bx.kind==='gear'?D.RARITY[m].n:m+' 階'}以上，下一抽必出`).join('；')):null,h('div',{cls:'row'},h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'關閉')))}
 function pull(bx,n){const out=openBox(bx.id,n);if(!out)return;renderHub();
-  showModal(h('div',{cls:'resHead'},h('small',null,bx.n),h('h2',null,'召喚結果')),h('div',{cls:'pulls'},...out.map((o,i)=>{if(o.gear){const r=D.RARITY[o.gear.r];return h('div',{cls:'pl r'+o.gear.r,style:`--rc:${r.col};animation-delay:${i*.06}s`},svg(D.SLOTS[o.gear.slot].icon),h('b',null,o.gear.n),h('span',null,r.n))}
+  showModal(h('div',{cls:'resHead'},h('small',null,bx.n),h('h2',null,'召喚結果')),h('div',{cls:'pulls'},...out.map((o,i)=>{if(o.gear){const r=D.RARITY[o.gear.r];return h('div',{cls:'pl r'+o.gear.r,style:`--rc:${r.col};animation-delay:${i*.06}s`},svg(gearIc(o.gear)),h('b',null,o.gear.n),h('span',null,r.n),deltaTag(gearDelta(o.gear)))}
     const R=D.RUNES[o.rune.sys];return h('div',{cls:'pl r'+(o.rune.t+1),style:`--rc:${R.col};animation-delay:${i*.06}s`},svg('rune'),h('b',null,runeName(o.rune)),h('span',null,runeLine(o.rune)))})),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn',disabled:SAVE[bx.cur]<(n>=10?bx.cost10:bx.cost),on:{click:()=>pull(bx,n)}},'再抽 '+n+' 次'),h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'收下')))}
 
