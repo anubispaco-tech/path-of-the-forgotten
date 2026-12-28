@@ -76,7 +76,7 @@ castActive=function(i){const a=RUN&&RUN.acts[i],ready=a&&a.t<=0;_phCast(i);if(!r
 /* ================= 手繪風格：毒池改成貼地 ================= */
 const _phPud=puddle,phFlat=new Set();
 puddle=function(x,z,r,col,dur,o){const p=_phPud(x,z,r,col,dur,o);if(PT.on()){const m=new T.Mesh(shadowGeo,new T.MeshBasicMaterial({map:GLOW,color:col,transparent:true,opacity:.6,depthWrite:false,fog:false}));m.position.set(x,.05+Math.random()*.01,z);m.scale.set(r*2.5,1,r*2.5);scene.add(m);p.g.visible=false;p.fl=m;phFlat.add(p)}return p};
-function phFlatUpd(){for(const p of phFlat){const k=1-p.t/p.dur;if(k<=0||!puddles.includes(p)){scene.remove(p.fl);p.fl.material.dispose();phFlat.delete(p);continue}p.fl.material.opacity=(.52+Math.sin(G.time*5+p.x)*.08)*Math.min(1,k*5)}}
+function phFlatUpd(){for(const p of phFlat){const k=1-p.t/p.dur;if(k<=0||!puddles.includes(p)){scene.remove(p.fl);p.fl.material.dispose();phFlat.delete(p);continue}p.fl.material.opacity=(p.kind==='toxic'?1:.34)*(.52+Math.sin(G.time*5+p.x)*.08)*Math.min(1,k*5)}}
 const _phUpdPud=updPuddles;updPuddles=function(dt){_phUpdPud(dt);phFlatUpd()};
 const _phClrPud=clearPuddles;clearPuddles=function(){_phClrPud();phFlatUpd()};
 

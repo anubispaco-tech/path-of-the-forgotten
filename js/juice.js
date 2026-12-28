@@ -62,11 +62,11 @@ function clearDebris(){for(const b of DEB.list)scene.remove(b.m);DEB.list.length
 const STK={n:0,t:0,best:0,el:null,tier:0};
 function stkEl(){if(STK.el)return STK.el;const e=h('div',{id:'streak',hidden:true},h('b',null,''),h('small',null,'連殺'));$('hud').append(e);STK.el=e;return e}
 function stkKill(e){const J=JU().streak||{},win=J.window||2.6;const now=RUN.time;
-  if(now-STK.t>win){stkEnd();STK.n=0;STK.tier=0}STK.n++;STK.t=now;STK.best=Math.max(STK.best,STK.n);RUN.bestStreak=Math.max(RUN.bestStreak||0,STK.n);
-  const el=stkEl();if(STK.n>=(J.show||5)){el.hidden=false;el.firstChild.textContent='×'+STK.n;el.style.setProperty('--sc',STK.n>=50?'#ff4a6a':STK.n>=25?'#ffa53a':STK.n>=10?'#ffd04a':'#e8e0d0');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+  if(now-STK.t>win){stkEnd();STK.n=0;STK.tier=0;STK.lab=''}STK.n++;STK.t=now;STK.best=Math.max(STK.best,STK.n);RUN.bestStreak=Math.max(RUN.bestStreak||0,STK.n);
+  const el=stkEl();if(STK.n>=(J.show||5)){el.hidden=false;el.firstChild.textContent='×'+STK.n;el.lastChild.textContent=STK.lab&&STK.n<=STK.labN?STK.lab:'連殺';el.style.setProperty('--sc',STK.n>=50?'#ff4a6a':STK.n>=25?'#ffa53a':STK.n>=10?'#ffd04a':'#e8e0d0');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
   const ms=(J.miles||[10,25,50,100]);const idx=ms.indexOf(STK.n);
   if(idx>=0){STK.tier=idx+1;const names=J.names||['屠戮','血洗','亡者狂潮','天災降臨'],gold=(J.gold||[6,15,30,60])[idx];
-    banner(names[idx]+' ×'+STK.n,'獎勵金幣 +'+gold,STK.n>=50?'#ff4a6a':'#ffd04a');sfx('streak',idx*2);
+    STK.lab=names[idx]+'　金幣 +'+gold;STK.labN=STK.n+8;el.lastChild.textContent=STK.lab;sfx('streak',idx*2);
     for(let i=0;i<Math.min(24,gold);i++)later(i*.02,()=>{if(RUN&&!RUN.ended)dropLoot('gold',P.x+rnd(-.5,.5),P.z+rnd(-.5,.5),Math.ceil(gold/Math.min(24,gold)))});
     ringFx(P.x,P.z,3+idx,STK.n>=50?'#ff4a6a':'#ffd04a',.5);shake=Math.max(shake,.15+idx*.05);tel('streak',{n:STK.n})}}
 function stkEnd(){if(STK.el)STK.el.hidden=true}

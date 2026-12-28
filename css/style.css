@@ -520,3 +520,8 @@ body.paint .wldSeg,.wldSeg{margin-top:14px}.wldSeg button{flex:1;padding:8px}
 .qkNote{font-size:12px;color:#c9c0ac}
 .stg .qkRow{grid-column:1/-1;margin:8px 0 0}.qkRow .btn{flex:1}.qkRow .qkN{flex:0 0 auto;padding-left:18px;padding-right:18px}
 .qkLoot{max-height:46vh;overflow:auto}
+/* v1.7.1 畫面清晰度 */
+.perkRow{flex-wrap:nowrap}.perkRow .pkMore{border:0;padding:0 7px;width:auto!important;min-width:34px;font-size:12px;font-weight:900;color:#f2ead8;background:#000c!important;pointer-events:auto;cursor:pointer}
+#streak b{font-size:26px}#streak small{letter-spacing:.12em}
+.ft{font-size:14px}.ft.crit{font-size:18px}
+#pausePerks{max-height:26vh}#pause .qrow{margin-top:8px}
