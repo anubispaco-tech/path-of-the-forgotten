@@ -56,3 +56,60 @@ tele=function(kind,x,z,o,dur,fn){const col=o.col||'#ff3a2a',g=new T.Group();g.po
 updTels=function(dt){TF.clock+=dt;for(let i=tels.length-1;i>=0;i--){const t=tels[i];t.t+=dt;const U=t.G.m.material.uniforms,k=Math.min(1,t.t/t.dur);U.uK.value=k;U.uT.value=TF.clock;U.uA.value=Math.min(1,.35+t.t*6);
   if(t.t>=t.dur){tfOff(t);tels.splice(i,1);t.fn&&t.fn()}}};
 clearTels=function(){for(const t of tels)tfOff(t);tels.length=0;TF.grp=null};
+
+/* ================= 星座爆發（v1.9.4） =================
+ * 整條連線同時亮起 → 豎起極光般的光幕 → 星點綻放 → 化成星塵往上飄。
+ * 傷害在第一瞬間就判定完，亮的部分約半秒退掉，剩下的星塵不會被誤認成還有危險。 */
+const SB={list:[],D:1.35};
+const SB_TEX=canvasTex(128,128,x=>{x.translate(64,64);let g=x.createRadialGradient(0,0,0,0,0,30);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(190,220,255,.55)');g.addColorStop(1,'rgba(110,150,255,0)');x.fillStyle=g;x.fillRect(-64,-64,128,128);
+  for(const[a,L,w]of[[0,62,5],[Math.PI/2,62,5],[Math.PI/4,30,3],[-Math.PI/4,30,3]]){x.save();x.rotate(a);g=x.createLinearGradient(-L,0,L,0);g.addColorStop(0,'rgba(150,185,255,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(150,185,255,0)');x.fillStyle=g;x.beginPath();x.moveTo(-L,0);x.quadraticCurveTo(0,-w*.5,0,-w);x.quadraticCurveTo(0,-w*.5,L,0);x.quadraticCurveTo(0,w*.5,0,w);x.quadraticCurveTo(0,w*.5,-L,0);x.fill();x.restore()}});
+const SB_NOISE=TF_HEAD.slice(TF_HEAD.indexOf('float hs('),TF_HEAD.indexOf('// d 到'));
+/* 簾幕：aS=(沿線距離, 高度 0–1, 種子, 起始延遲)，aL=線段長度 */
+const SB_CV='attribute vec4 aS;attribute float aL;varying vec4 vS;varying float vL;void main(){vS=aS;vL=aL;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const SB_CF=`precision highp float;varying vec4 vS;varying float vL;uniform float uT,uA;
+${SB_NOISE}
+void main(){float s=vS.x,h=vS.y,sd=vS.z,t=uT-vS.w;if(t<0.)discard;float end=smoothstep(0.,.5,s)*smoothstep(0.,.5,vL-s);
+  float top=(1.-exp(-t*11.))*(.62+.38*ns(vec2(s*.55+sd,t*1.1))),fade=exp(-max(t-.2,0.)*5.4);
+  // 極光：寬而柔的光柱加上細光絲
+  float a1=ns(vec2(s*1.5+sd+t*.9,h*.35)),a2=ns(vec2(s*4.6+sd-t*.7,h*.5-t*.8)),ray=.34+.62*a1*a1*1.6+.42*a2*a2;
+  float body=pow(clamp(1.-h/max(top,.01),0.,1.),1.05)*ray*fade*end*1.45,hot=exp(-h*16.)*fade*.4;
+  // 往上飄的星塵：留得比光幕久
+  vec2 g=vec2(s*1.7+sd,h*4.4-t*1.7+sd),c=floor(g),f=fract(g)-.5;float r=hs(c);vec2 o=(f-vec2(r-.5,hs(c+9.)-.5)*.5)*vec2(1.,1.05);
+  float q=length(o),sp=max(smoothstep(.17,.0,q),smoothstep(.3,0.,abs(o.x)+abs(o.y)*9.)+smoothstep(.3,0.,abs(o.y)+abs(o.x)*9.));
+  float dust=sp*step(.5,r)*(.55+.45*sin(t*14.+r*40.))*smoothstep(1.,.5,h)*smoothstep(1.2,.45,t)*smoothstep(.03,.2,t);
+  vec3 col=mix(vec3(.88,.96,1.),mix(vec3(.16,.60,1.),vec3(.62,.24,1.),smoothstep(.16,.6,h)),smoothstep(.0,.12,h));
+  gl_FragColor=vec4((col*(body+hot)+vec3(.86,.93,1.)*dust)*uA,1.);
+  #include <encodings_fragment>
+}`;
+/* 地面：白熱核心往外散開，邊緣碎成光點 */
+const SB_GF=`precision highp float;varying vec2 vP;uniform vec4 uS[${TF.N}];uniform float uN,uT,uA;
+${SB_NOISE}
+void main(){vec3 o=vec3(0.);for(int i=0;i<${TF.N};i++){if(float(i)>=uN)break;vec4 s=uS[i];vec2 e=s.zw-s.xy;float L=length(e);vec2 u=e/L,p=vP-s.xy;float al=clamp(dot(p,u),0.,L),d=length(p-u*al),t=uT-float(i)*.008;if(t<0.||d>2.4)continue;
+    float w=.6+1.7*(1.-exp(-t*5.)),n=ns(vP*2.6+float(i)*3.)*.65+ns(vP*6.+t)*.35,hold=exp(-max(t-.1,0.)*4.2);
+    float core=exp(-d*d*42.)*exp(-max(t-.1,0.)*6.5),glow=exp(-d*d*1.7)*hold,wave=smoothstep(.42,0.,abs(d-w))*exp(-t*4.5)*(.25+.9*n),fil=smoothstep(.05,.0,abs(d+(n-.5)*.5))*exp(-t*5.);
+    o=max(o,vec3(.92,.97,1.)*core+vec3(.14,.40,1.)*glow*(.6+.6*n)+vec3(.50,.42,1.)*wave*.75+vec3(.55,.8,1.)*fil*.6);}
+  gl_FragColor=vec4(o*uA,1.);
+  #include <encodings_fragment>
+}`;
+function sbMat(v,f,u){const m=new T.ShaderMaterial({vertexShader:v,fragmentShader:f,transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:Object.assign({uT:{value:0},uA:{value:1}},u)});
+  // 濾色混色：淺色地板上也看得到，疊再多層都不會過曝
+  return sbScreen(m)}
+function sbScreen(m){m.blending=T.CustomBlending;m.blendEquation=T.AddEquation;m.blendSrc=T.OneFactor;m.blendDst=T.OneMinusSrcColorFactor;return m}
+/* L=[[起點,終點],…]、S=[星點,…] */
+function starBurst(L,S){const lo=SAVE&&SAVE.fxl==='lo',H=lo?2.4:4,pos=[],aS=[],aL=[],ix=[],seg=Array.from({length:TF.N},()=>new T.Vector4(0,0,1,0));L=L.slice(0,TF.N);
+  L.forEach(([p,q],i)=>{const len=Math.hypot(q[0]-p[0],q[1]-p[1]),b=i*4,dl=i*.008,sd=i*7.3+1;seg[i].set(p[0],p[1],q[0],q[1]);
+    pos.push(p[0],.04,p[1],q[0],.04,q[1],p[0],H,p[1],q[0],H,q[1]);aS.push(0,0,sd,dl,len,0,sd,dl,0,1,sd,dl,len,1,sd,dl);aL.push(len,len,len,len);ix.push(b,b+1,b+2,b+1,b+3,b+2)});
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('aS',new T.Float32BufferAttribute(aS,4));geo.setAttribute('aL',new T.Float32BufferAttribute(aL,1));geo.setIndex(ix);
+  const cm=new T.Mesh(geo,sbMat(SB_CV,SB_CF)),gm=new T.Mesh(TF_GEO,sbMat(TF_V,SB_GF,{uS:{value:seg},uN:{value:L.length}}));
+  gm.position.set(0,.07,0);gm.scale.set(HX*2+5,1,HZ*2+5);gm.renderOrder=1.1;cm.renderOrder=1.2;cm.frustumCulled=gm.frustumCulled=false;scene.add(gm,cm);
+  const st=S.map((s,i)=>{const m=sbScreen(new T.SpriteMaterial({map:SB_TEX,transparent:true,depthWrite:false}));m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb*=gl_FragColor.a;')};const sp=new T.Sprite(m);sp.position.set(s[0],.55,s[1]);sp.scale.setScalar(.01);sp.renderOrder=1.3;scene.add(sp);return{sp,d:i*.012}});
+  SB.list.push({t:0,cm,gm,st,A:lo?.6:1});
+  if(!lo)for(const s of S)emit(s[0],.5,s[1],'#bcd8ff',7,2.8,.9,{up:3,gr:2.5})}
+function sbOff(b){scene.remove(b.cm,b.gm);b.cm.geometry.dispose();b.cm.material.dispose();b.gm.material.dispose();for(const s of b.st){scene.remove(s.sp);s.sp.material.dispose()}}
+const _sbUpd=updTels;updTels=function(dt){for(let i=SB.list.length-1;i>=0;i--){const b=SB.list[i];b.t+=dt;if(b.t>SB.D){sbOff(b);SB.list.splice(i,1);continue}
+    for(const m of[b.cm,b.gm]){m.material.uniforms.uT.value=b.t;m.material.uniforms.uA.value=b.A}
+    for(const s of b.st){const t=b.t-s.d;if(t<0)continue;const g=1-Math.exp(-t*20),f=Math.exp(-Math.max(0,t-.16)*3.8);s.sp.scale.setScalar(Math.max(.01,(1.6+4.2*g)*(.3+.7*f)));s.sp.material.opacity=Math.min(1,f*1.15)*b.A;s.sp.material.rotation=t*.55;s.sp.position.y=.55+t*.7}}
+  _sbUpd(dt)};
+const _sbClr=clearTels;clearTels=function(){_sbClr();for(const b of SB.list)sbOff(b);SB.list.length=0};
+/* 預先編譯 */
+{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,-40,0,.01,-40,0,0,-40,.01],3));g.setAttribute('aS',new T.Float32BufferAttribute(new Array(12).fill(0),4));g.setAttribute('aL',new T.Float32BufferAttribute([1,1,1],1));const a=new T.Mesh(g,sbMat(SB_CV,SB_CF)),b=new T.Mesh(TF_GEO,sbMat(TF_V,SB_GF,{uS:{value:tfSegs().uS.value},uN:{value:0}}));b.position.y=-40;b.scale.setScalar(.01);a.frustumCulled=b.frustumCulled=false;scene.add(a,b);TF.warm.push(a,b)}

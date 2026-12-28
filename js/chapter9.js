@@ -51,7 +51,7 @@ PH_ACT.constel=function(e,dt){if(e.t<.6)return;if(!phCenter(e,-HZ+5,dt)){e.t=.6;
     const L=S.slice(1).map((q,k)=>[S[k],q]);L.push([S[0],S[2+(i%2)]]);L.push([S[n-1],S[n-3]]);let lead=true;
     for(const s of S){const l=glow('#cfe8ff',1.6,null,.9);l.position.set(s[0],.6,s[1]);holdGlow(l,warn)}
     for(const[p,q]of L){const dx=q[0]-p[0],dz=q[1]-p[1],len=Math.hypot(dx,dz),g=Math.atan2(dx,dz),f=lead;lead=false;
-      tele('line',p[0],p[1],{a:g,w:1.25,len,col:SKY,hi:1,cap:1},warn,()=>{if(e.dead||!RUN)return;const s=Math.sin(g),c=Math.cos(g);for(let d=.6;d<len;d+=1.9)phBoom(p[0]+s*d,p[1]+c*d,'#9fc8ff',.9);const px=P.x-p[0],pz=P.z-p[1],al=px*s+pz*c;if(al>-.2&&al<len+.2&&Math.abs(px*c-pz*s)<.82)hurtP(e.dmg*1.2,e);if(f){shake=Math.max(shake,.28);if(typeof sfx==='function')sfx('boom',1.1)}})}})};
+      tele('line',p[0],p[1],{a:g,w:1.25,len,col:SKY,hi:1,cap:1},warn,()=>{if(e.dead||!RUN)return;const s=Math.sin(g),c=Math.cos(g);if(f)starBurst(L,S);const px=P.x-p[0],pz=P.z-p[1],al=px*s+pz*c;if(al>-.2&&al<len+.2&&Math.abs(px*c-pz*s)<.82)hurtP(e.dmg*1.2,e);if(f){shake=Math.max(shake,.28);if(typeof sfx==='function')sfx('boom',1.1)}})}})};
 
 /* ================= 主動技：星光祝福 ================= */
 const _c9Cast=castActive;

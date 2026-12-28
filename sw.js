@@ -1,5 +1,5 @@
 /* 離線快取：模型與函式庫優先用快取（秒開），網頁與程式優先抓最新版（改版立即生效） */
-const CACHE='pof-v1.9.3';
+const CACHE='pof-v1.9.4';
 // 圖檔、模型、函式庫另外放：改版時不必重新下載。圖檔內容有換才把 ART 的數字 +1
 const ART='pof-art-4';
 const CORE=['./','index.html','css/style.css','css/paint.css','data/paint.js','data/paint_meta.js','js/paint.js','js/chapter2.js','js/talent.js','js/bosses.js','js/nightmare.js','js/chapter8.js','js/gearlook.js','js/forge.js','js/skills2.js','js/quick.js','js/chapter9.js','js/chapter10.js','js/arena.js','js/clarity.js','js/telefx.js','js/welcome.js','js/affix.js','data/rules.js','data/enemies.js','data/stages.js','data/skills.js','data/gear.js','data/meta.js','js/engine.js','js/world.js','js/combat.js','js/run.js','js/tower.js','js/meta.js','js/main.js','js/telemetry.js','js/juice.js','js/pixfx.js','js/quest.js','data/quests.js','lib/three.min.js','lib/GLTFLoader.js','lib/SkeletonUtils.js','manifest.webmanifest','icons/icon.svg','icons/icon-180.png'];
