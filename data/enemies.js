@@ -56,9 +56,29 @@ D.ENEMIES = {
   blackscarab:{ n:'黑曜聖甲蟲', model:'monsters/cactoro', scale:.5, r:.6, hp:310, dmg:31, spd:2.4, ai:'charger', gold:[4,7], xp:4, cost:3.5, recolor:{h:.6,s:.4,l:.5}, debris:'#3a4a5a' },
   sandgolem:{ n:'砂岩守衛', model:'monsters/cactoro', scale:.6, r:.62, hp:430, dmg:36, spd:1.6, ai:'slammer', gold:[4,8], xp:5, cost:4, sand:1, recolor:{h:.1,s:.5,l:1}, debris:'#c8a870' },
 
+  // 第九章：墜星浮島（star：施法改成落星；shed：倒下裂成兩隻）
+  stargoyle:{ n:'碎星石像鬼', model:'monsters/ghost', scale:.42, r:.38, hp:112, dmg:26, spd:3.9, ai:'chase', gold:[2,4], xp:1, cost:1, fly:.7, recolor:{h:.58,s:.4,l:1.3}, debris:'#b8c8e0' },
+  comet:    { n:'彗星怨靈', model:'monsters/hywirl', scale:.42, r:.38, hp:120, dmg:27, spd:3.3, ai:'charger', gold:[2,4], xp:2, cost:1.6, fly:.5, recolor:{h:.56,s:.8,l:1.3}, debris:'#9fd0ff' },
+  skyknight:{ n:'虛空騎士', model:'sk_warrior', scale:.7, r:.48, hp:215, dmg:30, spd:2.5, ai:'charger', gold:[3,6], xp:3, cost:2.5, tint:'#cfe0ff', wr:'w_blade', debris:'#c8d8f0' },
+  astromancer:{ n:'星象師', model:'sk_mage', scale:.64, r:.42, hp:150, dmg:25, spd:2.1, ai:'caster', gold:[3,6], xp:2, cost:2, star:1, wr:'w_staff', bolt:'#9fe6ff', tint:'#8fa0e0', debris:'#5a6aa8' },
+  marblegolem:{ n:'大理石魔像', model:'monsters/cactoro', scale:.6, r:.62, hp:470, dmg:38, spd:1.7, ai:'slammer', gold:[5,9], xp:5, cost:4, shed:'comet', recolor:{h:.58,s:.2,l:1.3}, debris:'#d0d8e8' },
+
+  // 第十章：亡者王座（block 舉盾、scream 尖嘯、raise 復燃、enrage 半血激怒）
+  bonehound:{ n:'王室骨犬', model:'monsters/mushnub', scale:.42, r:.4, hp:125, dmg:29, spd:4.3, ai:'chase', gold:[2,5], xp:1, cost:1, tint:'#c8d8b8', debris:'#c8c0a8' },
+  royalguard:{ n:'王座衛士', model:'sk_warrior', scale:.72, r:.5, hp:260, dmg:34, spd:2.3, ai:'chase', gold:[4,7], xp:3, cost:2.5, block:1, tint:'#a89868', wr:'w_blade', debris:'#6a5a3a' },
+  banshee:  { n:'哭號女妖', model:'monsters/ghost', scale:.6, r:.42, hp:175, dmg:28, spd:2.6, ai:'caster', gold:[3,6], xp:3, cost:2.3, fly:.4, scream:1, bolt:'#9dff6a', shots:3, boltSpd:6.6, recolor:{h:.4,s:.5,l:1.1}, debris:'#8fd0a8' },
+  courtnec: { n:'宮廷死靈師', model:'sk_mage', scale:.66, r:.44, hp:190, dmg:28, spd:2, ai:'caster', gold:[4,7], xp:3, cost:2.8, raise:'bonehound', wr:'w_staff', bolt:'#9dff6a', shots:4, boltSpd:6.4, tint:'#6a9a7a', debris:'#4a6a5a' },
+  headsman: { n:'王家劊子手', model:'monsters/cactoro', scale:.64, r:.64, hp:540, dmg:44, spd:1.7, ai:'slammer', gold:[6,10], xp:6, cost:4.5, enrage:1, recolor:{h:.1,s:.2,l:.5}, debris:'#4a4a50' },
+  obgargoyle:{ n:'黑曜石像鬼', model:'monsters/hywirl', scale:.55, r:.52, hp:330, dmg:36, spd:2.8, ai:'charger', gold:[4,8], xp:4, cost:3.5, fly:.4, recolor:{h:.4,s:.4,l:.5}, debris:'#2a3a34' },
+  gladiator:{ n:'不死角鬥士', model:'sk_warrior', scale:.68, r:.46, hp:220, dmg:32, spd:2.7, ai:'charger', gold:[4,7], xp:3, cost:2.4, tint:'#d8a070', wr:'w_blade', debris:'#b08860' },
+
   // 首領（phases：血量門檻，到了就鎖血轉階段；phase：演出，js/chapter2.js 的 PH_ACT）
   goblinking:{ n:'廢鐵之王 · 咕嚕達', model:'monsters/dino', scale:1.3, r:1.2, hp:5400, dmg:39, spd:1.9, ai:'boss', boss:1, gold:[100,130], recolor:{h:.08,s:.6,l:.8}, bolt:'#ff6a2a', minion:'goblin', debris:'#8a7a6a', moves:['bombs','charge','slam','bombs','nova','summon'],
              phases:[.66,.33], phase:'rails', phaseHint:'礦車失控，站到沒有鐵軌的地方', quotes:['「放車！全部放車！」','「剎車？什麼剎車？」'] },
+  stardragon:{ n:'星骸古龍 · 賽勒斯', model:'monsters/dino', scale:1.4, r:1.25, hp:7200, dmg:45, spd:2, ai:'boss', boss:1, gold:[140,170], recolor:{h:.62,s:.6,l:1.1}, bolt:'#9fe6ff', minion:'comet', debris:'#9fb0e0', moves:['starfall','nova','gravity','charge','starfall','summon'],
+             phases:[.66,.33], phase:'constel', phaseHint:'星座亮起，站到連線之外', quotes:['「你也是墜落的東西。」','「看，那是你死去的那顆星。」'] },
+  boneking:{ n:'遺忘之王 · 奧德里安', model:'sk_warrior', scale:1.5, r:1.15, hp:8600, dmg:49, spd:2.1, ai:'boss', boss:1, gold:[200,240], tint:'#c8b070', bolt:'#9dff6a', minion:'royalguard', debris:'#6a5a3a', moves:['cleave','swords','charge','nova','cleave','swords','summon'],
+             phases:[.7,.4,.15], phase:'decree', phaseHint:'聽從王令：停步就別動，奔走就別停', quotes:['「跪下。這是命令。」','「我忘了你的名字。你自己還記得嗎？」','「……我記得。我一直都記得。」'] },
   pharaoh: { n:'沉沙之王 · 安卡圖', model:'sk_warrior', scale:1.4, r:1.1, hp:6300, dmg:42, spd:1.9, ai:'boss', boss:1, gold:[120,150], tint:'#ffd070', bolt:'#ffe08a', minion:'scarab', debris:'#d8c89a', moves:['sunray','nova','slam','pits','sunray','summon'],
              phases:[.66,.33], phase:'storm', phaseHint:'沙暴來襲，躲到石柱背風面', quotes:['「讓風記住你。」','「我只是在午睡。」'] },
   hydra:   { n:'沼淵之母 · 墨薩拉', model:'monsters/dino', scale:1.35, r:1.2, hp:4600, dmg:36, spd:1.7, ai:'boss', boss:1, gold:[80,110], recolor:{h:.27,s:.8,l:.8}, bolt:'#b0ff3a', minion:'bogling', moves:['breath','nova','slam','breath','summon'],

@@ -31,8 +31,8 @@ D.WORLD = {
 // 第二塊大陸；soon：還沒開放的地點
 D.WORLD2 = {
   name:'瘴霧大陸', map:'map2',
-  nodes:[ { id:'c6', x:64, y:110, icon:'grove' }, { id:'c7', x:30, y:88, icon:'mine' }, { id:'c8', x:77, y:68, icon:'tower' } ], road:['c6','c7','c8'], side:[],
-  soon:[ { x:22, y:56, n:'墜星浮島' }, { x:62, y:22, n:'亡者王座' } ]
+  nodes:[ { id:'c6', x:64, y:110, icon:'grove' }, { id:'c7', x:30, y:88, icon:'mine' }, { id:'c8', x:77, y:68, icon:'tower' }, { id:'c9', x:22, y:56, icon:'runes' }, { id:'c10', x:62, y:22, icon:'tower' } ], road:['c6','c7','c8','c9','c10'], side:[],
+  soon:[]
 };
 
 D.NPCS = {
@@ -43,7 +43,9 @@ D.NPCS = {
   morv:  { n:'老巫師 莫維',   face:[128,132], col:'#c38cff', where:'c5' },
   mela:  { n:'擺渡婆 梅萊',   face:[128,4],   col:'#a8ff5a', where:'c6' },
   pika:  { n:'機械師 琵卡',   face:[128,196], col:'#ffa04a', where:'c7' },
-  nefra: { n:'盜墓學者 奈芙拉', face:[128,36], col:'#ffd070', where:'c8' }
+  nefra: { n:'盜墓學者 奈芙拉', face:[128,36], col:'#ffd070', where:'c8' },
+  elian: { n:'觀星隱士 埃利安', face:[128,132], col:'#9fd0ff', where:'c9' },
+  barnaby:{ n:'老管家 巴納比', face:[128,260], col:'#7dffa8', where:'c10' }
 };
 
 D.QUESTS = [
@@ -181,7 +183,41 @@ D.QUESTS = [
     done:'他又躺回去了。我把棺蓋推上，這次推緊一點。', reward:{ xp:4400, crystals:260 } },
   { id:'q8e', npc:'nefra', t:'同儕審查', type:'clear', st:'c8', diff:'h', n:1,
     say:'只成功一次的實驗不算數。用困難的方式再做一次，我才能發表。',
-    done:'發表了！天空裡有座島一直在看我們，下次去那裡。', reward:{ xp:4800, crystals:280 } }
+    done:'發表了！天空裡有座島一直在看我們，下次去那裡。', reward:{ xp:4800, crystals:280 } },
+
+  /* ---------- 第九章 墜星浮島：觀星隱士 埃利安 ---------- */
+  { id:'q9a', npc:'elian', t:'掉下來的雕像', type:'kill', k:['stargoyle','comet'], st:'c9', n:140,
+    say:'別抬頭看我，抬頭看天。我瞎了三十年，還是知道今晚少了幾顆星——它們掉下來以後長出了翅膀，請把它們送走。',
+    done:'天空安靜一點了。你的腳步聲也是。', reward:{ xp:3800, gold:2600 } },
+  { id:'q9b', npc:'elian', t:'錯的星圖', type:'kill', k:['astromancer'], st:'c9', n:50,
+    say:'那些戴面具的人以為自己在讀星象，其實是星星在讀他們。撕掉他們的星圖。',
+    done:'圖上標了一個沒有星星的位置。那裡寫著你的——算了，下次再說。', reward:{ xp:3800, dust:160 } },
+  { id:'q9c', npc:'elian', t:'空盔甲', type:'elite', st:'c9', n:4,
+    say:'騎士的盔甲裡什麼都沒有。他們守著島太久，久到忘了自己已經離開。',
+    done:'謝謝你讓他們下班。', reward:{ xp:4200, shards:115 } },
+  { id:'q9d', npc:'elian', t:'星骸古龍', type:'boss', st:'c9', n:1,
+    say:'賽勒斯死的時候，整片天空幫牠陪葬。牠畫出星座的時候，別站在線上——星星之間的路不是給人走的。',
+    done:'牠終於落地了。島也是，慢慢地。', reward:{ xp:5400, crystals:300 } },
+  { id:'q9e', npc:'elian', t:'第二次日出', type:'clear', st:'c9', diff:'h', n:1,
+    say:'我想再聽一次星星墜落的聲音，這次讓它們掉得更重一點。',
+    done:'我聽見了。北邊的王座上有人在叫你，用的是名字。', reward:{ xp:5800, crystals:320 } },
+
+  /* ---------- 第十章 亡者王座：老管家 巴納比 ---------- */
+  { id:'q10a', npc:'barnaby', t:'遛狗', type:'kill', k:['bonehound'], st:'c10', n:150,
+    say:'歡迎回來，您比預定晚了一百二十年。獵犬們太久沒有人帶出去，情緒不太穩定，還請您陪牠們玩一會兒。',
+    done:'牠們睡得很好。您以前也是這樣陪牠們玩的。', reward:{ xp:4600, gold:3200 } },
+  { id:'q10b', npc:'barnaby', t:'清理門廳', type:'kill', k:['royalguard','banshee'], st:'c10', n:90,
+    say:'衛士舉盾的時候請稍候片刻，這是禮節。至於那位哭泣的女士，請不要離她太近，這是保命。',
+    done:'門廳許久沒有這麼整齊了。', reward:{ xp:4600, dust:200 } },
+  { id:'q10c', npc:'barnaby', t:'過期的合約', type:'elite', st:'c10', n:5,
+    say:'劊子手的合約早就到期了，但沒有人敢通知他。您看起來很會通知別人。',
+    done:'我會把他的退休金寄出去。', reward:{ xp:5200, shards:140 } },
+  { id:'q10d', npc:'barnaby', t:'面見陛下', type:'boss', st:'c10', n:1,
+    say:'陛下說「停步」，您就停；陛下說「奔走」，您就跑。他是國王，也是把您忘掉的那個人。茶我先泡著。',
+    done:'陛下休息了。茶還是熱的，請用。', reward:{ xp:7000, crystals:400 } },
+  { id:'q10e', npc:'barnaby', t:'新的主人', type:'clear', st:'c10', diff:'h', n:1,
+    say:'王座不能一直空著，但也不必急著坐。請您用困難的方式再走一次，讓整座城堡記住您的腳步。',
+    done:'記住了。這次不會再忘了，我保證。', reward:{ xp:7600, crystals:440 } }
 ];
 
 })(window.POF_DATA);

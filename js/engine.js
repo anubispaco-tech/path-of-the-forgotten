@@ -276,7 +276,7 @@ function floatTxt(x,y,z,txt,col,cls){let f=floats.find(f=>!f.on);if(!f){if(float
 function updFloats(dt){for(const f of floats){if(!f.on)continue;f.t+=dt;if(f.t>.9){f.on=false;f.el.style.display='none';continue}const p=proj(f.x,f.y+f.t*1.2,f.z);if(!p){f.el.style.display='none';continue}
   const s=f.t<.1?1.35-f.t*3.5:1;f.el.style.opacity=f.t>.6?String((.9-f.t)/.3):'1';f.el.style.transform=`translate(${p[0]|0}px,${p[1]|0}px) translate(-50%,-50%) scale(${s})`}}
 function clearFloats(){for(const f of floats){f.on=false;f.el.style.display='none'}}
-let banT=0;function banner(t,s,col){$('bnT').textContent=t;$('bnS').textContent=s||'';$('banner').style.setProperty('--bc',col||'#8fe36a');$('banner').classList.add('on');banT=2.2}
+let banT=0;function banner(t,s,col){$('bnT').textContent=t;$('bnT').className=t.length>8?'lng':'';$('bnS').textContent=s||'';$('banner').style.setProperty('--bc',col||'#8fe36a');$('banner').classList.add('on');banT=2.2}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');toastT=2.2}
 function fadeTo(on){$('fade').classList.toggle('on',on);return new Promise(r=>setTimeout(r,360))}
 

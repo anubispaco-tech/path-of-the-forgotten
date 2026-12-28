@@ -45,6 +45,10 @@ D.RULES = {
   // 勇者小怪：p 每波出現機率（依難度），n 最多幾隻，hp／dmg 倍率
   champ: { p:{ n:.2, h:.4, x:.55, m:.6, tower:.4 }, n:3, hp:2.4, dmg:1.1 },
   nightmare: { lv:22, hp:3, gHp:1.5, dmg:2.2, gDmg:1.22, loot:.12, lootMax:6, gear:24, gearPer:5, rampHp:[.6,1.9], rampDmg:[.75,1.2], skip:[.6,1.5] },
+  // 第九章場地流星（js/chapter9.js）：every 平均間隔秒、dmg 砸到玩家（最大生命比例）、foe 砸到敵人（攻擊力倍率）、碎片 life 秒、buff 傷害倍率 buffT 秒
+  sky: { every:5.5, r:1.5, dmg:.14, foe:4, life:7, buff:1.35, buffT:6 },
+  // 第十章王令（js/chapter10.js）：from 第幾間開始、every 平均間隔秒、warn 預警秒、dmg 抗命傷害（最大生命比例）
+  throne: { from:8, every:12, warn:1.9, dmg:.15 },
   // 美術風格切換（手繪／3D／像素）：false 隱藏選項並固定手繪，要恢復改成 true
   styleSwitch: false,
   // 快速通關（js/quick.js）：c 難度係數、daily 每日重複次數、loot 局內撿取折算
@@ -78,6 +82,12 @@ D.THEMES = {
            kit:{ tint:'#d8b898', banner:'banner_thin_yellow', obstacles:['crates_stacked','barrel_large','pillar','trunk_large_A'], decor:['barrel_small','box_small','box_stacked','candle_lit','sword_shield_broken','stool'] } },
   desert: { name:'沉沙神殿', kind:'dungeon', fog:'#120d08', torch:'#6ad8ff', torchCore:'#e0f8ff', hemiSky:'#d8b888', hemiGround:'#2a2014', sun:'#ffe8b8', amb:.74, card:['#3a2c18','#17120b','#ffd070'],
            kit:{ tint:'#ffe0a8', banner:'banner_thin_yellow', obstacles:['pillar_decorated','halloween/coffin','pillar','crates_stacked'], decor:['candle_triple','halloween/coffin','box_small','halloween/bone_A','barrel_small'] } },
+  sky: { name:'墜星浮島', kind:'dungeon', fog:'#0a0e1a', torch:'#8fc8ff', torchCore:'#eaf6ff', hemiSky:'#a8b8e8', hemiGround:'#1a2036', sun:'#dce8ff', amb:.76, card:['#1a2444','#0c1020','#9fd0ff'],
+           kit:{ tint:'#d0e0ff', banner:'banner_thin_yellow', obstacles:['pillar_decorated','halloween/coffin','pillar','crates_stacked'], decor:['candle_triple','halloween/coffin','box_small','halloween/bone_A','barrel_small'] } },
+  throne: { name:'亡者王座', kind:'dungeon', fog:'#070a09', torch:'#6aff9a', torchCore:'#e0ffe8', hemiSky:'#88a898', hemiGround:'#121a16', sun:'#d0e8d8', amb:.7, card:['#12241c','#080d0b','#7dffa8'],
+           kit:{ tint:'#a8c0b0', banner:'banner_thin_yellow', obstacles:['pillar_decorated','halloween/coffin','pillar','crates_stacked'], decor:['candle_triple','halloween/coffin','box_small','halloween/bone_A','barrel_small'] } },
+  arena: { name:'亡者競技場', kind:'dungeon', fog:'#100a08', torch:'#ff9a4a', torchCore:'#fff0d0', hemiSky:'#b89a88', hemiGround:'#241814', sun:'#ffd8b0', amb:.72, card:['#3a1e18','#170e0c','#ff8a5a'],
+           kit:{ tint:'#e0c0a8', banner:'banner_thin_yellow', obstacles:['pillar_decorated','halloween/coffin','pillar','crates_stacked'], decor:['candle_triple','halloween/coffin','box_small','halloween/bone_A','barrel_small'] } },
   frost: { name:'銀霜之巔', kind:'outdoor', fog:'#0c1220', torch:'#9fe6ff', torchCore:'#eafaff', hemiSky:'#b8d0ff', hemiGround:'#1a2232', sun:'#e0ecff', amb:.82, card:['#1a2638','#0e121c','#9fe6ff'],
            ground:['#7f8ea8','#97a6bf','#66748e'], kit:{ tint:'#dbe8ff', rocks:['nature/rock_medium_1','nature/rock_medium_2','nature/rock_medium_3'], big:['nature/rock_big_1','nature/rock_big_2'], trees:['halloween/tree_pine_yellow_large','halloween/tree_pine_yellow_medium','halloween/tree_dead_large'], treeTint:{h:.58,s:.35,l:1.15,add:.08},
            obstacles:['nature/rock_medium_2','halloween/tree_pine_yellow_medium','nature/rock_medium_1','halloween/gravestone'], decor:['nature/rock_medium_2','halloween/bone_A','halloween/ribcage','nature/grass_common_short'], light:'halloween/lantern_standing', snow:true } },

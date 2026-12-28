@@ -525,3 +525,9 @@ body.paint .wldSeg,.wldSeg{margin-top:14px}.wldSeg button{flex:1;padding:8px}
 #streak b{font-size:26px}#streak small{letter-spacing:.12em}
 .ft{font-size:14px}.ft.crit{font-size:18px}
 #pausePerks{max-height:26vh}#pause .qrow{margin-top:8px}
+/* v1.8.0 王令、結局 */
+#decree{position:absolute;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none;--dc:#ff5a4a}
+#decree b{display:block;font-family:var(--fd);font-weight:900;font-size:26px;letter-spacing:.12em;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 16px var(--dc),0 0 4px var(--dc)}
+#decree>i{display:block;width:170px;height:6px;margin:7px auto 0;border-radius:6px;background:#000a;overflow:hidden}#decree>i>i{display:block;height:100%;background:var(--dc)}
+.ending{text-align:center}.ending h2{margin:6px 0 14px;font-family:var(--fd);letter-spacing:.1em;color:#ffe9b0}.ending p{font-family:var(--fd);font-size:15px;line-height:1.95;color:#e2d8c2;text-align:left}.ending .enNote{font-size:12px;color:#9dff6a;text-align:center}
+#decree{top:44%}#banner b.lng{font-size:clamp(19px,5.6vw,28px);letter-spacing:.06em;line-height:1.5;padding:0 18px;text-wrap:balance}

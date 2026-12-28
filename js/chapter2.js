@@ -28,6 +28,9 @@ aiBoss=function(e,dt,slow,dist,dx,dz,face){
 function phEnd(e){e.phInv=false;e.sh.visible=true;e.c.root.visible=true;e.c.root.position.y=0;e.state='act';e.t=0;e.cd=.9;e.ai.ph=null}
 
 /* ================= 轉階段演出 ================= */
+/* 暫時的光點：時間到或戰鬥中斷都會移除 */
+const HOLD=[];function holdGlow(l,sec){HOLD.push(l);later(sec,()=>{scene.remove(l);const i=HOLD.indexOf(l);if(i>=0)HOLD.splice(i,1)})}
+const _hdClear=clearCombat;clearCombat=function(){_hdClear();for(const l of HOLD)scene.remove(l);HOLD.length=0};
 let tideM=null;
 function tideOff(){if(tideM){scene.remove(tideM);tideM.material.dispose();tideM=null}}
 const PH_ACT={
@@ -40,7 +43,7 @@ const PH_ACT={
       for(let t=0;t<200&&spots.length<want;t++){const g=rnd(0,TAU),d=rnd(2.2,sp),x=clamp(P.x+Math.sin(g)*d,-HX+1.7,HX-1.7),z=clamp(P.z+Math.cos(g)*d,-HZ+2,HZ-2);if(blocked(x,z,.7)||spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<4))continue;spots.push([x,z])}
       if(!spots.length)spots.push([P.x,P.z]);
       const r=R.safe||2,dmg=e.dmg*(R.dmg||1.5);
-      spots.forEach(([x,z],i)=>{tele('circle',x,z,{r,col:'#7dfff0'},warn,i?null:()=>tideHit(spots,r,dmg,e));const l=glow('#7dfff0',3.4,null,.5);l.position.set(x,1.2,z);later(warn,()=>scene.remove(l));a.gl=(a.gl||[]).concat(l)});
+      spots.forEach(([x,z],i)=>{tele('circle',x,z,{r,col:'#7dfff0'},warn,i?null:()=>tideHit(spots,r,dmg,e));const l=glow('#7dfff0',3.4,null,.5);l.position.set(x,1.2,z);holdGlow(l,warn);a.gl=(a.gl||[]).concat(l)});
       tideOff();tideM=new T.Mesh(GEO.plane,new T.MeshBasicMaterial({color:'#a030d8',transparent:true,opacity:0,depthWrite:false}));tideM.rotation.x=-Math.PI/2;tideM.position.y=.05;tideM.scale.set(RW,RD,1);tideM.userData.w=warn;tideM.userData.t0=e.t;scene.add(tideM);
       if(enemies.filter(o=>!o.dead&&!o.boss).length<6)for(let i=0;i<(R.adds||2);i++){const s=freeSpot(4,.5);spawnEnemy(e.d.minion,s[0],s[1],{summoned:true})}
       a.i++;a.next=e.t+warn+.75}

@@ -46,14 +46,14 @@ if has('doll0') and has('gparts'):   # 換裝用紙娃娃（js/gearlook.js 在�
     P=doll.parts(rd('gparts'));W=sum(s.shape[1]+4 for s in P.values());at=np.zeros((max(s.shape[0] for s in P.values()),W,4),np.uint8);F={};x=0
     for k,s in P.items():at[:s.shape[0],x:x+s.shape[1]]=s;F[k]=[x,0,s.shape[1],s.shape[0]];x+=s.shape[1]+4
     save('doll_parts',at);META['c_hero_doll']=dict(w=doll.DW,h=doll.DH,n=8,body=doll.BODY,pad=doll.FOOT,back=1);META['doll']=dict(a=DA,f=F,head=doll.HEAD,headb=doll.HEADB,weap=doll.WEAP)
-ROWS=dict(m1=['ghoul','guard','necro','minion'],m2=['zealot','priest','fanatic','barb'],m3=['ranger','assassin','mushnub','ghost'],m4=['hywirl','icemin','iceguard','frostghost'],m5=['golem','imp','merchant','mimic'],m6=['bogling','toad','hexer','wasp'],m7=['brute','goblin','bomber','gshaman'],m8=['rider','scrapbot','scarab','mummy'])
+ROWS=dict(m1=['ghoul','guard','necro','minion'],m2=['zealot','priest','fanatic','barb'],m3=['ranger','assassin','mushnub','ghost'],m4=['hywirl','icemin','iceguard','frostghost'],m5=['golem','imp','merchant','mimic'],m6=['bogling','toad','hexer','wasp'],m7=['brute','goblin','bomber','gshaman'],m8=['rider','scrapbot','scarab','mummy'],m9=['stargoyle','skyknight','astromancer','marblegolem'],m10=['comet','royalguard','banshee','headsman'],m11=['bonehound','courtnec','gladiator','obgargoyle'])
 for s,ids in ROWS.items():
     if has(s):
         g=grid(rd(s),4,4)
         for i,r in zip(ids,g):strip(i,r,210)
-for b in ['warden','inquis','mushking','wyrm','demonR','demonB','hydra','goblin']:
+for b in ['warden','inquis','mushking','wyrm','demonR','demonB','hydra','goblin','star','king']:
     if has('boss_'+b):
-        g=grid(rd('boss_'+b),3,2);strip('goblinking' if b=='goblin' else b,g[0]+g[1],360)
+        g=grid(rd('boss_'+b),3,2);strip(dict(goblin='goblinking',star='stardragon',king='boneking').get(b,b),g[0]+g[1],360)
 # 第 8 章改色版：沿用既有角色，用色調分開（日後有新圖就從這裡拿掉）
 def duo(im,dark,mid,light,k=.8):
     """依亮度重新上色：dark→mid→light（BGR），k 是新色比例"""
@@ -90,13 +90,13 @@ def cool(t):
     h=cv2.cvtColor(t,cv2.COLOR_BGR2HSV).astype(np.int16);h[...,0]=np.clip(h[...,0]+22,0,105);h[...,1]=h[...,1]*.62;return cv2.cvtColor(h.astype(np.uint8),cv2.COLOR_HSV2BGR)
 def quad(im,c,r):
     H,W=im.shape[:2];return [im[H*j//r:H*(j+1)//r,W*i//c:W*(i+1)//c] for j in range(r) for i in range(c)]
-for s,ids in dict(fl1=['crypt','abbey','grove','frost'],fl2=['abyss','grave','vault','runes'],fl3=['swamp','goblin','desert']).items():
+for s,ids in dict(fl1=['crypt','abbey','grove','frost'],fl2=['abyss','grave','vault','runes'],fl3=['swamp','goblin','desert','sky'],fl4=['throne','arena']).items():
     if has(s):
-        for i,q in zip(ids,quad(rd(s),2,2)):save('floor_'+i,(cool if i=='swamp' else np.asarray)(calm(level(seamless(q),dict(frost=104,abyss=66,runes=84,swamp=62,goblin=80,desert=96).get(i,100)),dict(frost=.62,abyss=.6,runes=.75,swamp=.7,goblin=.75,desert=.6).get(i,.9))),80)
+        for i,q in zip(ids,quad(rd(s),2,2)):save('floor_'+i,(cool if i=='swamp' else np.asarray)(calm(level(seamless(q),dict(frost=104,abyss=66,runes=84,swamp=62,goblin=80,desert=96,sky=96,throne=62,arena=88).get(i,100)),dict(frost=.62,abyss=.6,runes=.75,swamp=.7,goblin=.75,desert=.6,sky=.6,throne=.75,arena=.7).get(i,.9))),80)
 if has('fl2') and has('fl1'):
     t=cv2.imread(OUT+'floor_crypt.webp');h=cv2.cvtColor(t,cv2.COLOR_BGR2HSV);h[...,0]=90;h[...,1]=cv2.add(h[...,1]//2,35);save('floor_mine',cv2.convertScaleAbs(cv2.cvtColor(h,cv2.COLOR_HSV2BGR),alpha=.85),80)
 # 牆：三條橫幅
-for s,ids in dict(wl1=['crypt','abbey','abyss'],wl2=['grove','frost','mine'],wl3=['grave','vault','runes'],wl4=['swamp','goblin','desert']).items():
+for s,ids in dict(wl1=['crypt','abbey','abyss'],wl2=['grove','frost','mine'],wl3=['grave','vault','runes'],wl4=['swamp','goblin','desert'],wl5=['sky','throne','arena']).items():
     if not has(s):continue
     k=key(rd(s));p=(k[...,3]>60).mean(1);on=p>.5;seg=[];st=None
     for y,v in enumerate(list(on)+[False]):
@@ -112,7 +112,7 @@ for s,ids in dict(wl1=['crypt','abbey','abyss'],wl2=['grove','frost','mine'],wl3
         w=cv2.resize(w,(1536,round(w.shape[0]*1536/w.shape[1])),interpolation=cv2.INTER_AREA);save('wall_'+i,w,84);META['wall_'+i]=dict(w=w.shape[1],h=w.shape[0])
         d=w[:,40:40+512];d=cv2.resize(d,(512,512),interpolation=cv2.INTER_AREA);save('side_'+i,d,80);META['side_'+i]=dict(w=512,h=w.shape[0])
 # 物件圖集
-PR=dict(pr1='pillar sarco tomb bones column rack crates candelabra shroom deadtree boulder spore pine icecry snowrock icegrave',pr2='spike totem cage brazier ribcage coffin skulls cross goldpile chest bust bars runeped shelf teal cart',pr3='campfire stall altar well chestopen obelisk sign lantern coin shard crystal heart wisp tent cauldron dummy',pr4='mangrove log wtotem boat reeds pitcher bogrock bogcage scrap tnt tower2 pot glamp cannon ore idol')
+PR=dict(pr1='pillar sarco tomb bones column rack crates candelabra shroom deadtree boulder spore pine icecry snowrock icegrave',pr2='spike totem cage brazier ribcage coffin skulls cross goldpile chest bust bars runeped shelf teal cart',pr3='campfire stall altar well chestopen obelisk sign lantern coin shard crystal heart wisp tent cauldron dummy',pr4='mangrove log wtotem boat reeds pitcher bogrock bogcage scrap tnt tower2 pot glamp cannon ore idol',pr5='scol starcl shead frock armil sarch saltar smeteor tpil tthrone tcoffin tbanner tarmor tcrowns tbraz tking')
 items=[]
 for s,ids in PR.items():
     if has(s):
@@ -174,6 +174,8 @@ if has('ic3'):   # 第 1 列主動技，其餘是怪物詞條 af_*；af 圖集�
         save('i_'+i,sq(q,112),84);icons.append(i)
         if j>3:at[:,(j-4)*48:(j-3)*48]=sq(q,48)
     save('affix',at,88);META['affix']=[x[3:] for x in AF[4:]]
+if has('ic4'):
+    for i,q in zip(['starlight','crownact','gladi','laurel'],cells(rd('ic4'),2,2,.03)):save('i_'+i,sq(q,112),84);icons.append(i)
 META['icons']=icons
 if has('key'):
     for i,q in zip('ring reap spike vamp fate loop'.split(),cells(rd('key'),3,2,.04)):save('k_'+i,sq(q,160),86)
@@ -181,10 +183,14 @@ if has('npc2'):
     for i,q in zip(['mela','hydra','pika','goblinking'],cells(rd('npc2'),2,2,.02)):save('f_'+i,cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA),82)
 if has('m8') and not has('npc3'):   # 首領頭像佔位：木乃伊頭部特寫
     c=grid(rd('m8'),4,4)[3][0];b=bbox(c[...,3]);w=b[2]-b[0];s=int((b[3]-b[1])*.46);x=(b[0]+b[2])//2+int(w*.04);q=c[b[1]:b[1]+s,max(0,x-s//2):x-s//2+s];q=duo(q,(10,20,60),(40,150,220),(190,240,255),.45);a=q[...,3:]/255.;bg=np.full(q[...,:3].shape,(24,38,58),np.float32);save('f_pharaoh',cv2.resize((q[...,:3]*a+bg*(1-a)).astype(np.uint8),(320,320),interpolation=cv2.INTER_CUBIC),82)
-if has('npc3'):   # 下排是第 9 章的觀星隱士與星骸龍，做到再加名字
-    for i,q in zip(['pharaoh','nefra'],cells(rd('npc3'),2,2,.02)):save('f_'+i,cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA),82)
+if has('npc3'):
+    for i,q in zip(['pharaoh','nefra','elian','stardragon'],cells(rd('npc3'),2,2,.02)):save('f_'+i,cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA),82)
 if has('ban2'):
-    for i,q in zip(['swamp','goblin','desert'],cells(rd('ban2'),2,2,.02)):save('b_'+i,cv2.resize(q,(560,round(q.shape[0]*560/q.shape[1])),interpolation=cv2.INTER_AREA),78);save('n_'+i,sq(q,128),80)
+    for i,q in zip(['swamp','goblin','desert','sky'],cells(rd('ban2'),2,2,.02)):save('b_'+i,cv2.resize(q,(560,round(q.shape[0]*560/q.shape[1])),interpolation=cv2.INTER_AREA),78);save('n_'+i,sq(q,128),80)
+if has('por5'):
+    for i,q in zip(['throne','arena','boneking','barnaby'],cells(rd('por5'),2,2,.02)):
+        if i in('throne','arena'):save('b_'+i,cv2.resize(q,(560,round(q.shape[0]*560/q.shape[1])),interpolation=cv2.INTER_AREA),78);save('n_'+i,sq(q,128),80)
+        else:save('f_'+i,cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA),82)
 if has('npc'):
     for i,q in zip('dorn aldric sylva khass morv merchant warden inquis mushking wyrm demonR demonB'.split(),cells(rd('npc'),4,3,.02)):
         q=cv2.resize(q,(320,round(q.shape[0]*320/q.shape[1])),interpolation=cv2.INTER_AREA);save('f_'+i,q,82)

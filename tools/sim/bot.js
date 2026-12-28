@@ -1,7 +1,7 @@
 // 自動玩家：10Hz 決策、0.25 秒反應、看預警與彈道走位；技能照遙測的選擇率加權
 window.BOT=(()=>{
  const W={big:9,barrage:9,thunder:9,fortress:9,multi:8.6,chain:7.5,bounce:7.2,diag:7.1,side:6.7,back:6.7,steam:6.7,front:6.5,minion:5.8,wall:5.8,atk:5.4,orbit:5.4,spd:5,phantom:5,xpup:4.3,move:3.4,fire:3.3,armor:2.9,leech:2.7,frost:2.7,mcast:2.5,bshield:2.5,dodge:2.4,hp:2.2,elem:2.2,pierce:2,raise:2,nova:2,crit:1.9,trail:1.9,thorns:1.7,ambush:1.4,regen:1.2,command:1.2,plague:.9,corpse:.9,heal:4,L_lich:9,L_rain:8,L_storm:8,L_eclipse:7,L_phoenix:7,L_army:6,legion:7};
- const none=()=>{};let SK=.5,prof=null,ax=0,az=0,log=null,greed=0;
+ const none=()=>{};let decGo=0,SK=.5,prof=null,ax=0,az=0,log=null,greed=0;
  function install(){fadeTo=()=>Promise.resolve();emit=none;floatTxt=none;pop=none;lightFlash=none;updHud=none;updBoss=none;if(typeof sfx==='function')sfx=none;tel=none;save=none;toast=none;banner=none;ptFx=()=>null;hitStop=none;ringFx=none;zap=none;
   requestAnimationFrame=()=>0;inputDir=()=>[ax,az];
   const b0=baseStats;baseStats=function(){const s=b0();if(prof&&prof.st)Object.assign(s,prof.st);return s};
@@ -21,12 +21,12 @@ window.BOT=(()=>{
   if(typeof beams!=='undefined')for(const b of beams){const g=b.a+b.w*.95*t,dx=x-b.x,dz=z-b.z,al=dx*Math.sin(g)+dz*Math.cos(g),pe=Math.abs(dx*Math.cos(g)-dz*Math.sin(g));if(b.t+t>.7&&al>-.2&&al<BEAM_L+.3&&pe<1)c+=5*(1.2-pe)}
   for(const p of puddles)if(p.kind==='toxic'){const d=Math.hypot(x-p.x,z-p.z)-p.r-.3;if(d<0)c+=1.5}
   return c}
- function think(){const F=fighting();if(F&&greed>0){greed--;ax=az=0;return}if(F&&Math.random()<.1*(1-SK)){greed=2+Math.floor(Math.random()*4);ax=az=0;return}
+ function think(){const F=fighting();if(F&&typeof decree!=='undefined'&&decree&&decree.warn-decree.t<.45&&Math.random()<.93){if(decree.kind==='stop'){ax=az=0;return}decGo=1}else decGo=0;if(F&&greed>0){greed--;ax=az=0;return}if(F&&Math.random()<.1*(1-SK)){greed=2+Math.floor(Math.random()*4);ax=az=0;return}
   if(!F){ax=az=0;let tx,tz;if(RUN.state==='door'){tx=0;tz=-HZ+.3}else if(RUN.state==='event'){tx=SHRINE.x;tz=SHRINE.z}else return;
    let dx=tx-P.x,dz=tz-P.z,l=Math.hypot(dx,dz)||1;if(RUN.state==='door'&&Math.abs(P.x)>1&&P.z<-HZ+3){dx=-P.x;dz=.2;l=Math.hypot(dx,dz)}if((RUN._stk=(RUN._stk||0)+1)>40){const g=Math.random()*6.3;dx=Math.sin(g);dz=Math.cos(g);l=1;if(RUN._stk>48)RUN._stk=0}
    ax=dx/l;az=dz/l;return}
   RUN._stk=0;const sp=RUN.st.spd;let best=1e9,bx=0,bz=0;const T=[.2,.45,.8];
-  for(let i=-1;i<16;i++){const a=i/16*TAU,dx=i<0?0:Math.sin(a),dz=i<0?0:Math.cos(a);let c=i<0?0:.35;let x=P.x,z=P.z,bl=false;
+  for(let i=decGo?0:-1;i<16;i++){const a=i/16*TAU,dx=i<0?0:Math.sin(a),dz=i<0?0:Math.cos(a);let c=i<0?0:.35;let x=P.x,z=P.z,bl=false;
    for(const t of T){const nx=P.x+dx*sp*t,nz=P.z+dz*sp*t;if(!bl&&i>=0&&blocked(nx,nz,.38))bl=true;if(!bl){x=nx;z=nz}c+=cost(x,z,t)*(t<.3?1:t<.6?.9:.7)}
    c+=Math.hypot(x,z-HZ*.25)*.02+(i>=0&&dx*ax+dz*az<0?.1:0);if(c<best){best=c;bx=dx;bz=dz}}
   ax=bx;az=bz;
