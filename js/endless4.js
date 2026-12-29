@@ -55,7 +55,7 @@ const EVT={altar:{n:'喚醒祭壇',t:24,g:7,d:'站進光圈，撐到祭壇亮滿
 const evWaves=[4,7,12,17];
 function evPlan(){EN.evt=null;evHud();const w=EN.wave;if(evWaves.includes(w)||w>20&&w%5===3)enLater(4,()=>EN&&EN.state==='fight'&&EN.wave===w&&evStart())}
 function evStart(k){const L=Object.keys(EVT).filter(x=>x!==EN.evL);k=k||pick(L);EN.evL=k;const q=EVT[k],v=EN.evt={k,t:q.t,p:0};if(k==='altar'){const p=enFar(6,8);enPush(p,1.6);v.x=p.x;v.z=p.z}
-  if(k==='hunt'){const p=enFar(7,9),e=enAdd(pick(['iceguard','golem','stargoyle']),p.x,p.z,{elite:1});e.max=e.hp=e.hp*1.8;e.hunt=1;e.sc*=1.2;v.e=e;v.x=p.x;v.z=p.z}
+  if(k==='hunt'){const p=enFar(7,9),e=enAdd(pick(rgNow().hunt),p.x,p.z,{elite:1});e.max=e.hp=e.hp*1.8;e.hunt=1;e.sc*=1.2;v.e=e;v.x=p.x;v.z=p.z}
   if(k==='soul'){for(let i=0;i<20;i++){const a=i/20*TAU*2.4,d=3+i*.32;EN.drops.push({k:'soul',x:P.x+Math.sin(a)*d*.75,z:P.z+Math.cos(a)*d,t:0})}}
   sfx('lvl');evHud();tel('en_evt',{ch:'en',room:EN.wave,p:k})}
 function evTick(dt){const v=EN.evt;if(!v)return;const q=EVT[v.k];v.t-=dt;if(v.k==='altar'&&Math.hypot(P.x-v.x,P.z-v.z)<2.7){v.p+=dt;v.on=1;if(Math.random()<dt*20)emit(v.x+rnd(-2,2),.2,v.z+rnd(-1.6,1.6),'#ffe08a',1,.6,.8,{up:3})}else v.on=0;
@@ -66,7 +66,7 @@ function evTick(dt){const v=EN.evt;if(!v)return;const q=EVT[v.k];v.t-=dt;if(v.k=
   if((v.h=(v.h||0)-dt)<=0){v.h=.1;evHud()}}
 const evClear=()=>{for(let i=EN.drops.length-1;i>=0;i--)if(EN.drops[i].k==='soul')EN.drops.splice(i,1)};
 const _4Nx2=enNext;enNext=function(){if(EN.queue[0]!=='gift2')return _4Nx2();EN.queue.shift();EN.queue.unshift('lv');const sh=enShow;enShow=(a,b,c,f)=>sh('事件獎勵',b,c,f);try{return _4Nx2()}finally{enShow=sh}};
-function evHud(){const box=$('enTop');if(!box)return;let b=$('enEv');const v=EN.evt;if(!v){if(b)b.remove();return}const q=EVT[v.k];if(!b){b=h('div',{id:'enEv'},h('b'),h('span'),h('i'),h('small',null,q.d));box.append(b)}b.children[0].textContent=q.n;b.children[1].textContent=(v.k==='soul'?v.p+' / '+q.g+' · ':'')+Math.ceil(v.t)+' 秒';b.children[2].style.width=Math.min(100,(v.k==='hunt'?Math.max(0,1-v.e.hp/v.e.max):v.p/q.g)*100)+'%'}
+function evHud(){const box=$('enTop');if(!box)return;let b=$('enEv');const v=EN.evt;if(!v){if(b)b.remove();return}const q=EVT[v.k];if(!b){b=h('div',{id:'enEv'},h('b'),h('span'),h('i'),h('small',null,q.d));box.append(b)}b.classList.toggle('bs',!!EN.boss);b.children[0].textContent=q.n;b.children[1].textContent=(v.k==='soul'?v.p+' / '+q.g+' · ':'')+Math.ceil(v.t)+' 秒';b.children[2].style.width=Math.min(100,(v.k==='hunt'?Math.max(0,1-v.e.hp/v.e.max):v.p/q.g)*100)+'%'}
 const _4Draw=ENX.draw;ENX.draw=(sh,lit,uv0)=>{const v=EN.evt,G1=[1,.8,.35];if(v&&v.k==='altar'){const p=.5+.5*Math.sin(EN.t*4),s=5.8;ebFlat(EB.glowF,v.x,.045,v.z,s*1.1,s*1.1,1,0,uv0,G1,v.on?.75:.4);ebFlat(EB.fx2u,v.x,.055,v.z,s,s,Math.cos(EN.t*.6),Math.sin(EN.t*.6),EFX.cv[1],[1.6,2.3,.2],v.on?1:.6+.2*p);ebUp(EB.glow,v.x,-.2,v.z-.1,1.4+v.p*.25,11,uv0,G1,.35+.5*v.p/7);ebUp(EB.glow,v.x,0,v.z-.1,3.4,3.4,uv0,G1,.5)}
   if(v&&v.k==='hunt'&&v.e.st!=='dead'){const e=v.e;ebFlat(EB.fx2u,e.x,.05,e.z,4,4,Math.cos(EN.t*2),Math.sin(EN.t*2),EFX.cv[1],[1.6,2.3,.2],.9);ebUp(EB.glow,e.x,0,e.z-.1,.9,9,uv0,G1,.5)}
   for(const d of EN.drops)if(d.k==='soul'){ebUp(EB.glow,d.x,.1+Math.sin(d.t*4+d.x)*.12,d.z,1.5,1.7,uv0,[1,.78,.25],.95);ebUp(EB.glow,d.x,.4+Math.sin(d.t*4+d.x)*.12,d.z+.02,.55,.7,uv0,[1,1,.85],1)}
@@ -74,5 +74,5 @@ const _4Draw=ENX.draw;ENX.draw=(sh,lit,uv0)=>{const v=EN.evt,G1=[1,.8,.35];if(v&
 
 /* ================= 4. 親友排行榜（後台有開 board 才會出現） ================= */
 let BD=null;
-function bdLoad(at){const show=()=>{if(!BD||!BD.length||!at.isConnected)return;const ms=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),me=telPid().slice(-6);at.after(h('div',{cls:'enBd'},h('b',null,'排行榜'),...BD.slice(0,10).map((r,i)=>h('div',{cls:r.id===me?'me':''},h('i',null,i+1),h('span',null,r.name),h('small',null,(ED.schools[r.sch]?ED.schools[r.sch].n+' · ':'')+(r.win?(r.tr?'試煉 '+r.tr:'普通')+' · '+ms(r.t):'第 '+r.w+' 波'))))))};
+function bdLoad(at){const show=()=>{if(!BD||!BD.length||!at.isConnected)return;const ms=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),me=telPid().slice(-6);at.after(h('div',{cls:'enBd'},h('b',null,'排行榜'),...BD.filter(r=>/^lava_/.test(r.sch||'')===(RG.sel==='lava')).slice(0,10).map((r,i)=>h('div',{cls:r.id===me?'me':''},h('i',null,i+1),h('span',null,r.name),h('small',null,(ED.schools[(r.sch||'').replace('lava_','')]?ED.schools[r.sch.replace('lava_','')].n+' · ':'')+(r.win?(r.tr?'試煉 '+r.tr:'普通')+' · '+ms(r.t):'第 '+r.w+' 波'))))))};
   if(BD)return show();if(!TEL_URL)return;fetch(TEL_URL+'?action=board').then(r=>r.json()).then(d=>{if(d&&d.ok&&Array.isArray(d.rows)){BD=d.rows;setTimeout(()=>{BD=null},60000);show()}}).catch(()=>{})}

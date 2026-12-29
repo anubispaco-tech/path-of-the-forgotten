@@ -111,7 +111,23 @@ def boss():
     s.mel(6,'C5:2 Eb5:2 | D5:2 F5:2 | Eb5:2 G5:2 | C6:4 | Ab5:2 G5:2 | F5:2 D5:2 | G5:4 | B5:4',98,at=24);s.mel(5,'Eb4:2 Ab4:2 | F4:2 Bb4:2 | G4:2 C5:2 | Eb4:4 | C4:2 Eb4:2 | D4:2 F4:2 | G4:4 | G4:4',98,at=24)
     for b in(0,4,8,12,16,20,24,28):s.note(9,49 if b%8==0 else 57,b*4,3,84)
     return render('boss',s,{0:48,1:48,2:52,3:43,4:61,5:60,6:48,7:116,8:47,9:0,10:19},{0:(70,60,70),1:(92,42,35),2:(96,76,90),3:(96,64,35),4:(84,54,60),5:(98,46,65),6:(94,84,65),7:(104,64,50),8:(96,64,60),9:(78,64,40),10:(50,64,90)},.4,rate=112)
+def lava():
+    s=S(116,32);C=('Fm Fm Gb Fm Fm Db C C '+'Fm Ab Eb Bbm Db Ab C C '+'Bbm Fm Gb Db Bbm Fm C C '+'Db Eb Fm Fm Db Eb C C').split()
+    for b,q in enumerate(C):
+        ost(s,1,q,b,[0,None,0,1,0,None,2,1],41,66);drums(s,b,2 if b<8 else 3,b%8==7)
+        for t in(0,1.5,2,3.5):s.note(3,bass(q,24),b*4+t,.9,90)
+        if b%2==0:s.note(8,bass(q,36),b*4,2,96)
+        if b>=8:
+            for t in(0,2.5):
+                for x in tones(q,41,3):s.note(4,x,b*4+t,1.2,80)
+    s.pad(0,C,50,53);s.pad(2,C[8:],64,56,at=8,n=3)
+    s.mel(5,'F3:3 G3 | Ab3:4 | Bb3:2 Gb3:2 | F3:4 | C4:3 Bb3 | Ab3:4 | G3:2 Bb3:2 | C4:4',92,oct=0)
+    s.mel(6,'C5:3 F5 | Eb5:4 | G5:2 Eb5:2 | Db5:4 | F5:3 Db5 | C5:4 | E5:2 G5:2 | C5:4',80,at=8);s.mel(5,'F4:4 | Eb4:4 | Bb3:4 | Db4:4 | F4:4 | Eb4:4 | E4:4 | C4:4',80,at=8)
+    s.mel(6,'Db5:2 F5:2 | C5:3 Ab4 | Bb4:2 Db5:2 | F5:4 | Db5:2 Bb4:2 | C5:4 | E5:4 | G5:4',84,at=16);s.mel(5,'Bb3:2 Db4:2 | F4:4 | Gb4:4 | F4:4 | F4:4 | Ab4:4 | G4:4 | E4:4',88,at=16)
+    s.mel(6,'F5:2 Ab5:2 | G5:2 Bb5:2 | Ab5:3 G5 | F5:4 | F5:2 Ab5:2 | Bb5:2 G5:2 | G5:4 | E5:4',90,at=24);s.mel(5,'Ab4:2 F4:2 | Bb4:2 G4:2 | C5:3 Bb4 | Ab4:4 | Ab4:2 Db5:2 | G4:2 Eb5:2 | E4:4 | C5:4',94,at=24)
+    for b in(0,8,16,24):s.note(9,49,b*4,3,78)
+    return render('lava',s,{0:44,1:48,2:52,3:43,4:57,5:60,6:48,7:116,8:47,9:0},{0:(66,60,75),1:(94,42,42),2:(88,76,90),3:(98,64,38),4:(78,54,60),5:(100,46,68),6:(86,84,68),7:(108,64,55),8:(96,64,60),9:(64,64,40)},.42)
 if __name__=='__main__':
     random.seed(7);F=O+'data/bgm_meta.js';old=open(F).read() if os.path.exists(F) else '';J=json.loads(re.search(r'\{.*\}',old)[0]) if old else {}
-    for n in sys.argv[1:] or ['camp','stage','snow','boss']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
+    for n in sys.argv[1:] or ['camp','stage','snow','boss','lava']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
     open(F,'w').write('/* tools/compose.py 自動產生：每首循環長度（秒） */\nconst BGM_L='+json.dumps(J)+';\n')

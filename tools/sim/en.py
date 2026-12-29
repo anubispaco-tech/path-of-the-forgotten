@@ -19,7 +19,7 @@ try:
         LS=sys.argv[4].split(',') if len(sys.argv)>4 else list(SC)
         for i in range(N*len(LS)):
             k=LS[i%len(LS)];cls,sch=SC[k]
-            ev("c=>{enTr=%d;if(__en.EN)"%int(__import__("os").environ.get("TR","0"))+"__en.clean();SAVE.enRun=null;__en.start(c)}",cls);pg.wait_for_function("window.__en.EN&&__en.EN.wave===1",timeout=60000)
+            ev("c=>{RG.sel=\"%s\";enTr=%d;if(__en.EN)"%(__import__("os").environ.get("RG","snow"),int(__import__("os").environ.get("TR","0")))+"__en.clean();SAVE.enRun=null;__en.start(c)}",cls);pg.wait_for_function("window.__en.EN&&__en.EN.wave===1",timeout=60000)
             r=ev("o=>enSim(1500,o)",{'sch':sch,'lag':.14,'dash':.45,'melee':k in('guard','shade')});R.append(r);print(json.dumps({q:v for q,v in r.items() if q not in('L',)},ensure_ascii=False),flush=True);print('   ',' '.join(f"w{x['w']}:{x['hp']}/L{x['lv']}/n{x['n']}/-{x['hurt']}/t{x['t']}" for x in r['L']),flush=True)
         print('win',sum(r['win'] for r in R),'/',N)
     else:

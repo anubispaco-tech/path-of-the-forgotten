@@ -11,7 +11,7 @@ const itUV=i=>[i%4/4+.004,1-((i>>2)+1)/2+.008,(i%4+1)/4-.004,1-(i>>2)/2-.008];
 function snPut(b,q,w,uv,c,a){const k=SN_M.b[q.p]*q.h,t=q.h-k,z=q.z+k*1.09,l=ptLean(q.x,q.z)*q.h,u=w/2;ebPut(b,q.x-u-l,t,q.z,q.x+u-l,t,q.z,q.x-u,.03,z,q.x+u,.03,z,uv[0],uv[1],uv[2],uv[3],c[0],c[1],c[2],a,0)}
 /* ---------- 場景 ---------- */
 ENX.start=()=>Object.assign(EN,{min:[],pil:[],bxs:[],hawk:[],trap:[],arr:[],spinT:0,bw:0,bwT:2,aeT:0,veT:3,veil:0,sla:[]});
-ENX.scene=()=>{ebNew('snow',PT.tex.snowprops,'cut',420,0);const f=ebNew('snowF',PT.tex.snowprops,'cut',30,3);f.m.transparent=true;f.m.depthWrite=false;ebNew('items',PT.tex.enitems,'mix',160,3.5);
+ENX.scene=()=>{ebNew('snow',PT.tex[rgNow().tex],'cut',420,0);const f=ebNew('snowF',PT.tex[rgNow().tex],'cut',30,3);f.m.transparent=true;f.m.depthWrite=false;ebNew('items',PT.tex.enitems,'mix',160,3.5);
   for(const[k,ro]of[['i',-.6],['h',3.2],['m',4.5]])if(PT.tex['bx_'+k]){const b=ebNew('bx_'+k,PT.tex['bx_'+k],'mix',8,ro);b.m.depthTest=false}};
 /* Blender 逐格特效：正對鏡頭（鏡頭俯角 .74） */
 const enBx=(k,x,z,dur,s)=>{if(SAVE.fxl==='lo'||!EB['bx_'+k]||EN.bxs.length>6)return false;EN.bxs.push({k,x,z,t:0,dur,s});return true};
@@ -153,4 +153,4 @@ Object.assign(LOOK_AR,{en_mage:['wfrost'],en_paladin:['whammer'],en_necro:['wscy
 /* 握點 g（由上往下的比例）、放大 s、握把左右位置 x、角度 a（站、走、攻擊） */
 const DOLL_ENP={whammer:{g:.42,s:1.18,a:[16,24,58]},wfrost:{g:.46,s:1.08,a:[13,19,36]},wscythe:{g:.4,s:1.08,x:.7,a:[4,10,44]},wbow:{g:.5,s:.95,x:.5,a:[12,16,26]}};
 if(PT.meta.doll){const M=PT.meta.doll;for(const k in DOLL_EN){M.f['w_'+k]=DOLL_EN[k];M.weap[k]=Object.assign({h:1},DOLL_ENP[k])}}
-const _enE=enEnd;enEnd=function(win){const c=EN&&EN.cls,go=EN&&EN.state!=='end'&&win&&!EN.cont;_enE(win);if(go){const n=lookGrant('en_'+c);if(n.length)EN.gift=n.join('、')}};
+const _enE=enEnd;enEnd=function(win){const c=EN&&EN.cls,go=EN&&EN.state!=='end'&&win&&!EN.cont,lv=EN&&EN.rg==='lava';_enE(win);if(go){const n=lookGrant((lv?'lv_':'en_')+c);if(n.length)EN.gift=n.join('、')}};
