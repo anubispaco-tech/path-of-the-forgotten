@@ -13,16 +13,17 @@ document.querySelectorAll('#qSeg button').forEach(b=>b.addEventListener('click',
 /* ================= 輸入 ================= */
 const joyEl=$('joy'),joyK=$('joyK');
 function joyReset(){joy.id=null;joy.x=joy.y=0;joyEl.classList.remove('on');keys.clear()}
-cvs.addEventListener('pointerdown',e=>{if(G.mode!=='run'||G.paused||joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;
+cvs.addEventListener('pointerdown',e=>{if((G.mode!=='run'&&G.mode!=='endless')||G.paused||joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;
   joyEl.style.left=e.clientX+'px';joyEl.style.top=e.clientY+'px';joyK.style.transform='';joyEl.classList.add('on')});
 addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),m=48;if(l>m){dx=dx/l*m;dy=dy/l*m}joy.x=dx/m;joy.y=dy/m;joyK.style.transform=`translate(${dx}px,${dy}px)`});
 const joyUp=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyEl.classList.remove('on')}};
 addEventListener('pointerup',joyUp);addEventListener('pointercancel',joyUp);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault()}
   if(G.mode==='run'&&!e.repeat){if(k===' '||k==='e'){castActive(0);e.preventDefault()}if(k==='q')castActive(1)}
+  if(G.mode==='endless'){if(k===' '&&!e.repeat){enDash();e.preventDefault()}if(k==='escape'||k==='p')enPause();return}
   if(k==='escape'||k==='p'){if(!$('pause').hidden){$('pause').hidden=true;G.paused=false}else openPause()}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-addEventListener('blur',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden){joyReset();if(G.mode==='run'&&RUN&&fighting())openPause()}});
+addEventListener('blur',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden){joyReset();if(G.mode==='run'&&RUN&&fighting())openPause();if(G.mode==='endless')enPause()}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ================= 主迴圈 ================= */
@@ -32,6 +33,7 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(.05,clock.getDelta
   if(banT>0){banT-=dt;if(banT<=0)$('banner').classList.remove('on')}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');else placeToast()}
   if(G.mode==='run'&&RUN&&!G.paused){if(hitStopT>0){hitStopT-=dt;step(dt*.05)}else step(dt)}
   else if(G.mode==='run'&&RUN&&RUN.state==='dead'){P.c.mixer.update(dt)}
+  else if(G.mode==='endless')enFrame(dt)
   updWorld(dt);
   if(fxLightT>0){fxLightT-=dt;fxLight.intensity=Math.max(0,fxLight.intensity-dt*10)}
   shake=Math.max(0,shake-dt*1.6);updParts(dt);updRings(dt);updZaps(dt);updPops(dt);updMotes(dt,G.time);updFloats(dt);updCam(G.mode==='run'?Math.min(1,dt*6):1);
