@@ -590,3 +590,16 @@ body.paint .wldSeg,.wldSeg{margin-top:14px}.wldSeg button{flex:1;padding:8px}
 #enCh .pc.gc{display:grid;grid-template-columns:64px 1fr;column-gap:14px;row-gap:3px;align-content:start;min-height:0;padding:13px 14px}#enCh .gc>.ic{grid-row:1/9;align-self:start;position:static}#enCh .gc>:not(.ic){grid-column:2;margin:0}
 .gcT{display:flex;align-items:center;justify-content:space-between}.gcT strong{padding:3px 11px;border-radius:9px;font:900 14px var(--fb)}.gcT .up{background:#2f8a3a;color:#eaffea}.gcT .new{background:#2a6aa8;color:#e6f4ff}.gcT .eq{background:#5a5264;color:#efe8f6}.gcT small{font-size:12px;color:var(--mute)}.gcT i{font-style:normal;font-weight:700}
 .gcV{font-size:15px;font-weight:700;color:#e9e0cc}.gcV s{color:#9a927f;text-decoration:none}.gcV em{position:static!important;font-style:normal;font-size:18px!important;color:#ffe9b0}.gcV em.up{color:#8dff7a}.gcF{font-size:13px;line-height:1.45;color:#cfc6b4}.gcF.up{color:#a9e8ff}.gcF.no{color:#ff9a8a}
+
+/* 無盡雪原：首領登場 */
+#enInt{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#enInt>i{position:absolute;left:0;right:0;height:13%;background:#05060c;transition:transform .35s;animation:enBar .35s both}
+#enInt>i:first-child{top:0}#enInt>i:nth-child(2){bottom:0;animation-name:enBar2}
+@keyframes enBar{from{transform:translateY(-100%)}}@keyframes enBar2{from{transform:translateY(100%)}}
+#enInt>div{position:absolute;left:0;right:0;bottom:16%;display:grid;justify-items:center;gap:2px;opacity:0;transform:scale(1.5);text-align:center;padding:14px 0 16px;background:linear-gradient(90deg,transparent,rgba(5,6,12,.82) 25%,rgba(5,6,12,.82) 75%,transparent)}
+#enInt.on>div{opacity:1;transform:none;transition:opacity .12s,transform .28s cubic-bezier(.2,1.4,.4,1)}
+#enInt span{width:84px;height:84px;border-radius:50%;background-size:cover;background-position:center;border:2px solid var(--c);box-shadow:0 0 26px var(--c);margin-bottom:6px}
+#enInt small{color:var(--c);letter-spacing:.3em;font-size:14px}
+#enInt b{font-size:40px;line-height:1.15;color:#fff;letter-spacing:.14em;text-indent:.14em;text-shadow:0 0 22px var(--c),0 2px 4px #000}
+#enInt.off>div{opacity:0;transition:opacity .25s}#enInt.off>i:first-child{transform:translateY(-100%)}#enInt.off>i:nth-child(2){transform:translateY(100%)}
+@media (orientation:landscape){#enInt>i{height:7%}#enInt>div{bottom:9%;padding:8px 0 10px}#enInt span{width:64px;height:64px}#enInt b{font-size:34px}}
