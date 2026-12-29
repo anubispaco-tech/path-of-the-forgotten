@@ -15,10 +15,12 @@ try:
     if mode=='sim':
         N=int(sys.argv[3]);R=[]
         ev("()=>{window.__noRender=1;sfx=()=>{};window.setTimeout=(f=>(fn,t,...a)=>f(fn,t,...a))(window.setTimeout)}")
-        for i in range(N):
-            sch='火焰派' if i%2==0 else '寒冰派'
-            ev("()=>{if(__en.EN)__en.clean();SAVE.enRun=null;__en.start('mage')}");pg.wait_for_function("window.__en.EN&&__en.EN.wave===1",timeout=30000)
-            r=ev("o=>enSim(1500,o)",{'sch':sch,'lag':.14,'dash':.45});R.append(r);print(json.dumps({k:v for k,v in r.items() if k not in('L',)},ensure_ascii=False),flush=True);print('   ',' '.join(f"w{x['w']}:{x['hp']}/L{x['lv']}/n{x['n']}/-{x['hurt']}" for x in r['L']),flush=True)
+        SC={'fire':('mage','火焰派'),'frost':('mage','寒冰派'),'holy':('paladin','審判派'),'guard':('paladin','守護派'),'summon':('necro','召喚派'),'plague':('necro','瘟疫派'),'arrow':('ranger','箭雨派'),'shade':('ranger','影刃派')}
+        LS=sys.argv[4].split(',') if len(sys.argv)>4 else list(SC)
+        for i in range(N*len(LS)):
+            k=LS[i%len(LS)];cls,sch=SC[k]
+            ev("c=>{if(__en.EN)__en.clean();SAVE.enRun=null;__en.start(c)}",cls);pg.wait_for_function("window.__en.EN&&__en.EN.wave===1",timeout=60000)
+            r=ev("o=>enSim(1500,o)",{'sch':sch,'lag':.14,'dash':.45,'melee':k in('guard','shade')});R.append(r);print(json.dumps({q:v for q,v in r.items() if q not in('L',)},ensure_ascii=False),flush=True);print('   ',' '.join(f"w{x['w']}:{x['hp']}/L{x['lv']}/n{x['n']}/-{x['hurt']}" for x in r['L']),flush=True)
         print('win',sum(r['win'] for r in R),'/',N)
     else:
         exec(open(mode).read())

@@ -4,10 +4,10 @@ window.enBot=function(o){o=o||{};let tx=0;return function(){const E=__en.EN;if(!
   const near=E.drops.filter(d=>d.k!=='xp'||Math.hypot(d.x-P.x,d.z-P.z)<8),ch=near.find(d=>d.k==='chest')||(E.hp<E.max*.6&&near.find(d=>d.k==='heart'));
   const inT=(x,z,t,pad)=>{const g=t.g.position;if(t.kind==='circle')return Math.hypot(x-g.x,z-g.z)<t.o.r+pad;const s=Math.sin(t.o.a),c=Math.cos(t.o.a),dx=x-g.x,dz=z-g.z,al=dx*s+dz*c;return al>-.5&&al<t.o.len+.5&&Math.abs(dx*c-dz*s)<t.o.w/2+pad};
   for(const[dx,dz]of D){let s=0;for(const k of[.18,.42,.75]){const x=P.x+dx*E.spd*k,z=P.z+dz*E.spd*k;
-      for(const e of E.en){if(e.st==='dead')continue;const ex=e.x+(P.x-e.x)*.12*k,ez=e.z+(P.z-e.z)*.12*k,d=Math.hypot(ex-x,ez-z)-e.r;if(d<.55)s-=9;else if(d<3)s-=(3-d)*(e.boss?1.4:.85)}
+      for(const e of E.en){if(e.st==='dead')continue;const ex=e.x+(P.x-e.x)*.12*k,ez=e.z+(P.z-e.z)*.12*k,d=Math.hypot(ex-x,ez-z)-e.r;if(d<.55)s-=9;else if(d<3)s-=(3-d)*(e.boss?1.4:o.melee&&E.sch?.28:.85)}
       for(const t of tels){const left=t.dur-t.t;if(left<k+.45&&left>k-.4&&inT(x,z,t,.45))s-=left<.35?14:8}
       for(const b of E.eb){const bx2=b.x+b.dx*b.sp*k,bz2=b.z+b.dz*b.sp*k;if(Math.hypot(bx2-x,bz2-z)<1)s-=6}}
-    const x=P.x+dx*2.5,z=P.z+dz*2.5;if(ch)s-=Math.hypot(ch.x-x,ch.z-z)*.55;for(const d of near.slice(0,26))if(d.k==='xp')s+=.55/(1+Math.hypot(d.x-x,d.z-z));if(E.boss)s-=Math.abs(Math.hypot(E.boss.x-x,E.boss.z-z)-6)*.35;
+    const x=P.x+dx*2.5,z=P.z+dz*2.5;if(ch)s-=Math.hypot(ch.x-x,ch.z-z)*.55;for(const d of near.slice(0,26))if(d.k==='xp')s+=.55/(1+Math.hypot(d.x-x,d.z-z));if(o.melee&&E.sch){let q=99;for(const e of E.en)if(e.st!=='dead')q=Math.min(q,Math.hypot(e.x-x,e.z-z));s-=Math.max(0,q-1.7)*1.1}else if(E.boss)s-=Math.abs(Math.hypot(E.boss.x-x,E.boss.z-z)-6)*.35;
     if(s>best){best=s;bx=dx;bz=dz}}
   const lag=o.lag==null?.12:o.lag;if(tb>tx){tx=tb+lag*(.5+Math.random());E.bx=bx;E.bz=bz}joy.x=E.bx||0;joy.y=E.bz||0;
   if(E.dash<=0&&Math.random()<(o.dash==null?.5:o.dash)){const dan=tels.some(t=>t.dur-t.t<.22&&inT(P.x,P.z,t,.2))||E.en.filter(e=>e.st!=='dead'&&Math.hypot(e.x-P.x,e.z-P.z)<1.35+e.r).length>=2;if(dan&&(bx||bz)){E.dx=bx;E.dz=bz;__en.dash()}}}};
