@@ -39,7 +39,7 @@ aiBoss=function(e,dt,slow,dist,dx,dz,face){const a=e.ai,rage=e.phN>1;
   if(e.state==='starfall'){const n=rage?9:6;e.yaw=face;if(a.k<n&&e.t>=.25+a.k*.2){if(!a.k)once(e.c,'Spellcast_Raise',1);const lead=a.k%3===0;starFall(P.x+(lead?0:rnd(-3.2,3.2)),P.z+(lead?0:rnd(-3.6,3.6)),1.55,1.05,{src:e,dmg:e.dmg*1.1,shard:a.k===n-1});a.k++}
     if(e.t>.25+n*.2+.9){e.state='act';e.cd=rage?1:1.6}return}
   // 引力：把你往牠身上拉，結束時身邊大爆炸——往外跑
-  if(e.state==='gravity'){const T0=2.1,R=rage?4.9:4.3;e.yaw=face;if(!a.k){a.k=1;once(e.c,'Spellcast_Raise',.6);floatTxt(e.x,3.4,e.z,'引力','#c0a0ff','big');tele('circle',e.x,e.z,{r:R,col:'#b080ff',hi:1},T0,()=>{if(e.dead||!RUN)return;burst({circ:[[e.x,e.z,R*.5],[e.x,e.z,R,.07]],pal:'void',st:0,h:4.4,cr:.92});shake=Math.max(shake,.35);if(typeof sfx==='function')sfx('boom',.8);if(Math.hypot(P.x-e.x,P.z-e.z)<R+.1)hurtP(e.dmg*1.5,e)})}
+  if(e.state==='gravity'){const T0=2.1,R=rage?4.9:4.3;e.yaw=face;if(!a.k){a.k=1;once(e.c,'Spellcast_Raise',.6);floatTxt(e.x,3.4,e.z,'引力','#c0a0ff','big');bxAdd('v',e.x,e.z,T0*1.12,{s:R/4,src:e});tele('circle',e.x,e.z,{r:R,col:'#b080ff',hi:1},T0,()=>{if(e.dead||!RUN)return;burst({circ:[[e.x,e.z,R*.5],[e.x,e.z,R,.07]],pal:'void',st:0,h:4.4,cr:.92});shake=Math.max(shake,.35);if(typeof sfx==='function')sfx('boom',.8);if(Math.hypot(P.x-e.x,P.z-e.z)<R+.1)hurtP(e.dmg*1.5,e)})}
     if(e.t<T0){if(dist>1.6&&!P.dead)moveEnt(P,-dx/dist*2.1*dt,-dz/dist*2.1*dt,.38);const g=rnd(0,TAU),r=rnd(3,6);emit(e.x+Math.sin(g)*r,.6,e.z+Math.cos(g)*r,'#c0a0ff',1,.3,.5)}
     if(e.t>T0+.5){e.state='act';e.cd=rage?1.1:1.7}return}
   return _c9Boss(e,dt,slow,dist,dx,dz,face)};

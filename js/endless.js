@@ -322,7 +322,7 @@ function enHud(){const o=$('enHud');if(o)o.remove();const c=$('enCh');if(c)c.rem
     h('div',{id:'enBoss',hidden:true},h('i',{id:'enBF'}),h('b',{id:'enBN'}),h('div',{cls:'bb'},h('i',{id:'enBH'}))),
     h('div',{id:'enAr'}),
     h('button',{type:'button',id:'enDash','aria-label':'衝刺閃避',on:{pointerdown:e=>{e.preventDefault();e.stopPropagation();enDash()}}},svg('move'),h('i'),h('small',null,'衝刺')),
-    h('div',{cls:'joyHint',id:'enHint'},'拖曳移動，會自動攻擊；危險時按衝刺')));
+    h('div',{cls:'joyHint',id:'enHint'},document.body.classList.contains('desk')?'WASD 或按住滑鼠移動，會自動攻擊；空白鍵或右鍵衝刺':'拖曳移動，會自動攻擊；危險時按衝刺')));
   $('enPauseBtn').firstChild.remove();$('enPauseBtn').innerHTML='<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   document.body.append(h('section',{id:'enCh',cls:'ov',hidden:true}));enRow();enBossBar();setTimeout(()=>{const q=$('enHint');if(q)q.style.opacity=0},7000)}
 function enRow(){const r=$('enRow');if(!r)return;const col=EN.sch?ED.schools[EN.sch].c:'#b9a8ff',pk=(id,l)=>{const s=ED.skills[id];return h('div',{cls:'pk',style:'--pc:'+(s.s?col:'#d8cfc0')},enIc(s.ic),l>1?h('em',null,l):null)};

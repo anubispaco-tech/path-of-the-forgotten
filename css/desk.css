@@ -1,0 +1,58 @@
+/* 被遺忘者之路 · 電腦網頁版（v1.12.0）：只有滑鼠＋橫式寬螢幕（body.desk，由 js/desk.js 判斷）才生效
+ * --dz：依視窗大小放大文字與按鈕；用 zoom，所以裡面的 vh 要除回來 */
+body.desk{--pw:min(58vw,1180px)}
+body.desk .hubTop,body.desk .hubNav,body.desk .tab,body.desk .sheet,body.desk .perkBox,body.desk #toast,body.desk #hud .hudTop,body.desk #hud .hpWrap,body.desk #hud .perkRow,body.desk #enTop,body.desk #actBtns,body.desk #enDash,body.desk #title .logo,body.desk #title .lore,body.desk #title .btn,body.desk #title .hint,body.desk .joyHint,body.desk #bossBar,body.desk #enBoss{zoom:var(--dz,1)}
+/* ---------- 營地 ---------- */
+body.desk .hubTop{padding:12px 22px}
+body.desk .acctMain{min-width:240px}
+body.desk .hubBody{padding:0 18px 18px 0;align-items:flex-end}
+body.desk .tab{width:calc(var(--pw)/var(--dz,1));padding:6px 20px 20px;border-radius:14px;margin-top:0;background:linear-gradient(#17121ff2,#0c0b11f5);box-shadow:0 0 0 1px #000,0 0 0 2px #6a5030,0 18px 50px #000a;scrollbar-width:thin;scrollbar-color:#6a5030 #0000}
+body.desk .hubNav{position:absolute;right:calc((var(--pw) + 22px)/var(--dz,1));top:88px;flex-direction:column;gap:8px;padding:0;background:none;box-shadow:none;z-index:2}
+body.desk.paint .hubNav{background:none;box-shadow:none}
+body.desk .hubNav button{flex:none;width:86px;padding:10px 4px 8px;border-radius:12px 0 0 12px;background:linear-gradient(90deg,#1a1422d9,#120e18e6);box-shadow:0 0 0 1px #000,0 0 0 2px #4a3a2a;font-size:13px;counter-increment:nk}
+body.desk .hubNav{counter-reset:nk}
+body.desk .hubNav button:hover{color:#ffeec0;background:linear-gradient(90deg,#2c2236,#1c1524)}
+body.desk .hubNav button.on{background:linear-gradient(90deg,#3c2c1c,#241a14);box-shadow:0 0 0 1px #000,0 0 0 2px #b08a4a}
+body.desk .hubNav button.on::before{display:none}
+body.desk .hubNav button::after{content:counter(nk);position:absolute;left:7px;top:6px;font:700 11px var(--fb);color:#8d8172}
+body.desk .dk2{display:grid;grid-template-columns:minmax(0,var(--l,1fr)) minmax(0,1fr);gap:0 24px;align-items:start}
+body.desk .dkL{position:sticky;top:0}
+body.desk #tabStage .worldMap{width:100%;height:auto;max-height:calc((var(--vh,100vh) - 190px)/var(--dz,1));margin:6px auto 0}
+body.desk #tabStage .dk2{--l:1.02fr}
+body.desk #tabGear .dk2{--l:.86fr}
+body.desk #tabGear .inv{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+body.desk #tabGacha .box{margin:0}
+body.desk .dkCols{columns:2;column-gap:22px}body.desk .dkCols>*{break-inside:avoid}
+body.desk #tabTal>*{max-width:680px;margin-left:auto!important;margin-right:auto!important}
+body.desk #tabLook .dk2{--l:.7fr}
+body.desk button{cursor:pointer}body.desk button:disabled{cursor:default}
+body.desk .btn:hover:not(:disabled){filter:brightness(1.14)}
+body.desk .wmNode{cursor:pointer}body.desk .wmNode:hover{filter:brightness(1.25) drop-shadow(0 0 6px #ffe9b0)}
+/* ---------- 視窗 ---------- */
+body.desk .sheet{width:min(100%,520px);max-height:calc(88vh/var(--dz,1));padding:26px 28px 24px;scrollbar-width:thin;scrollbar-color:#6a5030 #0000}
+body.desk .enCls{grid-template-columns:repeat(4,1fr)}
+body.desk .sheet:has(.enCls){width:min(100%,680px)}
+/* ---------- 三選一：橫排，數字鍵直接選 ---------- */
+body.desk .perkBox{width:min(1040px,calc(94vw/var(--dz,1)));gap:24px;max-height:calc(94vh/var(--dz,1));overflow:auto;padding:14px 6px 20px;scrollbar-width:none}
+body.desk .perkHead h2{font-size:32px}
+body.desk .perkCards{flex-direction:row;justify-content:center;align-items:stretch;gap:18px;counter-reset:ck}
+body.desk .perkCards>.pc{flex:1 1 0;max-width:320px;min-height:270px;counter-increment:ck;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:9px;padding:42px 20px 22px}
+body.desk .perkCards>.pc>*{margin:0}
+body.desk .pc .ic{width:84px;height:84px;flex:none}body.desk.paint .pc .ic svg{width:80px;height:80px}
+body.desk .pc b{font-size:20px}body.desk .pc span{font-size:15px;line-height:1.6}
+body.desk .pc .tags{padding:0;justify-content:center;font-size:12px}
+body.desk .perkCards>.pc::after{content:counter(ck);position:absolute;left:12px;top:11px;min-width:24px;height:24px;border-radius:6px;background:#0009;box-shadow:0 0 0 1px #8a7a5a;color:#ffe9b0;font:700 14px/24px var(--fb)}
+body.desk .perkCards>.pc:hover{transform:translateY(-6px)}
+body.desk .perkCards>.pc.evo::before{border-radius:14px}
+body.desk #enCh .perkCards>.pc.gc{display:flex;padding:42px 18px 20px;min-height:290px}
+body.desk #enCh .gc>.ic{align-self:center}body.desk .gcT{width:100%;justify-content:center;gap:10px}
+body.desk .perkCards>.sheet{margin:auto;zoom:1}
+/* ---------- 戰鬥 ---------- */
+body.desk #hud .hpWrap,body.desk #enTop .hpWrap{max-width:460px}
+body.desk #actBtns{flex-direction:row;right:30px;bottom:44px;gap:22px;counter-reset:ak}
+body.desk .act{counter-increment:ak}
+body.desk .act::after,body.desk #enDash::after{content:counter(ak);position:absolute;left:-5px;top:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:6px;background:#0d0a12;box-shadow:0 0 0 1px #b08a4a;color:#ffe9b0;font:700 13px/22px var(--fb)}
+body.desk #enDash::after{content:"空白鍵"}
+body.desk #enDash{right:44px;bottom:56px}
+body.desk #joy{display:none}
+body.desk.aim #gl{cursor:crosshair}

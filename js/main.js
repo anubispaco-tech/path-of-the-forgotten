@@ -40,6 +40,7 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(.05,clock.getDelta
   if(!window.__noRender)renderer.render(scene,camera)}
 
 /* ================= 啟動 ================= */
+if(typeof dkCheck==='function')dkCheck();
 function boot(){SAVE=loadSave()||newSave();ensureDaily();if(!SAVE.inv.length){const st=genGear(1,'weapon',null,{r:0});st.base=0;st.n=D.GEAR.weapon[0].n;SAVE.inv.push(st);SAVE.eq.weapon=st.id}save();
   applyQuality();resize();frame();
   loadCore((d,n)=>{$('loadFill').style.width=(d/n*100)+'%'}).then(()=>{buildHub();showHubScene(true);G.mode='title';$('load').hidden=true;$('title').hidden=false;camSnap()})

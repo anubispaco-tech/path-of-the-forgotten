@@ -146,9 +146,9 @@ const _ptUpdPfx=updPfx;updPfx=function(dt){_ptUpdPfx(dt);for(let i=PT.fx.length-
 const _ptClearPfx=clearPfx;clearPfx=function(){_ptClearPfx();for(const f of PT.fx){scene.remove(f.m);f.m.material.dispose()}PT.fx.length=0};
 const _ptPfx=pfx;
 pfx=function(k,x,z,o){if(!PT.on())return _ptPfx(k,x,z,o);o=o||{};const s=o.sc||1;
-  if(k==='blizzard'){ptFx('frost',x,z,8,{y:1.4,dur:.7});return ptFx('ci',x,z,8.5,{flat:1,dur:3.2,hold:1})}
+  if(k==='blizzard'){const b=bxAdd('i',x,z,1.7);if(b)return b;ptFx('frost',x,z,8,{y:1.4,dur:.7});return ptFx('ci',x,z,8.5,{flat:1,dur:3.2,hold:1})}
   if(k==='burst'){ptFx('cv',x,z,8,{flat:1,dur:.9});return ptFx('shadow',x,z,8,{y:1.6,dur:.65})}
-  if(k==='march'){ptFx('pillar',x,z,7,{y:3.2,dur:.9});return ptFx('cg',x,z,7.5,{flat:1,dur:1.8,hold:1})}
+  if(k==='march'){const b=bxAdd('h',x,z-.1,2.2,{s:1.5});if(b)return b;ptFx('pillar',x,z,7,{y:3.2,dur:.9});return ptFx('cg',x,z,7.5,{flat:1,dur:1.8,hold:1})}
   if(k==='step_out')return ptFx('shadow',x,z,3.4,{y:1.2,dur:.4});
   if(k==='step_in')return ptFx('cv',x,z,3.6,{flat:1,dur:.6});
   return ptFx('hit',x,z,3.6*s,{y:1.3,rot:rnd(-.6,.6),dur:.34})};
@@ -190,7 +190,7 @@ showHubScene=function(on){_ptShowHub(on);if(!PT.on())return;if(!on){hubG.visible
   if(!PT.hubSh){PT.hubSh=new T.Mesh(shadowGeo,shadowMat);PT.hubSh.scale.set(2.4,1,1.3);hubG.add(PT.hubSh)}PT.hubSh.visible=true;scene.background=PT.tex.camp;scene.fog=null;PT.bgK=''};
 const _ptUpdCam=updCam;
 updCam=function(k){_ptUpdCam(k);if(!PT.on()||G.mode==='run')return;
-  const port=VW<VH,look=G.mode==='hub'&&!$('tabLook').hidden,cx=port?0:-VW*.22;camera.fov=30;camera.position.set(0,2.6,look?9.5:12);camera.lookAt(0,1.3,0);
+  const port=VW<VH,look=G.mode==='hub'&&!$('tabLook').hidden,cx=port?0:-VW*(document.body.classList.contains('desk')?.315:.22);camera.fov=30;camera.position.set(0,2.6,look?9.5:12);camera.lookAt(0,1.3,0);
   let y;if(G.mode==='hub')y=port?hubOffY():VH*.02;else y=VH*(port?.1:.05);camera.setViewOffset(VW,VH,G.mode==='hub'&&!port?-cx:0,y,VW,VH);camera.updateProjectionMatrix();camera.updateMatrixWorld();
   if(!PT.tex.camp||scene.background!==PT.tex.camp)return;V3.set(0,0,0).project(camera);const fx=(V3.x+1)/2*VW,fy=(1-V3.y)/2*VH,key=[VW,VH,fx|0,fy|0].join();if(key===PT.bgK)return;PT.bgK=key;
   const t=PT.tex.camp,ai=t.image.width/t.image.height,Hd=Math.max(VH*1.02,VW/ai*1.02),Wd=Hd*ai,F=PT.meta.camp&&PT.meta.camp.foot||.52;let top=Math.min(0,fy-F*Hd),left=clamp(fx-Wd/2,VW-Wd,0);
