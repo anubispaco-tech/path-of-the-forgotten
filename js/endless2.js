@@ -26,13 +26,13 @@ ENX.kill=e=>{const S=EN.S;if(e.ps>0){if(S.spread)for(const o of EN.en)if(o!==e&&
   if(e.brT>EN.t&&S.brand)enLater(.05,()=>{enPil(e.x,e.z,2.6);enArea(e.x,e.z,1.5*EN.area,.35+S.brand*.16,{s:'brand'})});
   if(S.corpse&&Math.random()<.22+S.corpse*.06)enLater(.07,()=>{enFx('soul',e.x,e.z,4);enArea(e.x,e.z,1.6*EN.area,.7+S.corpse*.25,{s:'corpse'})});
   if(S.sbolt&&Math.random()<.10+S.sbolt*.04&&EN.min.length<16)enMin('skel',e.x,e.z,8);
-  const hk={guard:.0022,shade:.004,summon:.0025}[EN.sch];if(hk)EN.hp=Math.min(EN.max,EN.hp+EN.max*hk)};
+  const hk={guard:.0022,shade:.004,summon:.0025,arrow:.003}[EN.sch];if(hk)EN.hp=Math.min(EN.max,EN.hp+EN.max*hk)};
 ENX.hurt=(v,by)=>{const S=EN.S;if(EN.cls==='ranger'&&Math.random()<.2){EN.inv=.5;floatTxt(P.x,2.4,P.z,'閃避','#a8ffe0','big');return true}if(S.bulwark&&EN.bw){EN.bw=0;EN.bwT=11-S.bulwark;EN.inv=.6;EN.hp=Math.min(EN.max,EN.hp+EN.max*.06);burst({circ:[[P.x,P.z,2.6]],pal:'holy',st:3,h:3});enArea(P.x,P.z,2.8*EN.area,1+S.bulwark*.25,{kb:9,s:'bulwark'});sfx('shard');return true}
   if(EN.ult==='aegis'&&v>=EN.hp&&EN.aeT<=0){EN.aeT=45;EN.hp=EN.max*.4;EN.inv=2;burst({circ:[[P.x,P.z,4],[P.x,P.z,2,.06]],pal:'holy',st:3,h:5});enArea(P.x,P.z,4.5,4,{kb:12,s:'aegis'});banner('不滅聖盾','擋下致命一擊','#ffe08a');sfx('lvl');return true}
   if(S.thornA&&!(EN.cds.rf>0)){EN.cds.rf=.6;const k=EN.ult==='aegis'?2:1;enArea(P.x,P.z,2.6*EN.area,(1+S.thornA*.4)*k,{kb:6,s:'thornA'})}return false};
 ENX.dashGo=()=>{const S=EN.S;EN.dhit=[];if(S.sstep){enFx('shadow',P.x,P.z,4.6);EN.sla.push({x:P.x,z:P.z,t:0,g:1});enArea(P.x,P.z,2.1*EN.area,1.4+S.sstep*.4,{s:'sstep'})}};
 ENX.dashEnd=()=>{const S=EN.S;if(S.sstep){enFx('shadow',P.x,P.z,4.6);enArea(P.x,P.z,2.1*EN.area,1.4+S.sstep*.4,{s:'sstep'})}};
-const _enSt=enStats;enStats=function(){_enSt();const S=EN.S;if(EN.sch==='guard'){const m=EN.max;EN.def*=.82;EN.max+=30;if(!EN.gdB){EN.gdB=1;EN.hp+=30}else if(EN.hp===m)EN.hp=EN.max}if(EN.ult==='aegis')EN.def*=.75;if(EN.cls==='necro'){EN.def*=EN.sch==='summon'?.76:.78;EN.max+=20;if(!EN.gdB){EN.gdB=1;EN.hp+=20}}if(EN.sch==='shade'){EN.crit+=.08;EN.def*=.82}if(EN.sch==='arrow')EN.def*=.78;if(S.bleed)EN.crit+=S.bleed*.04;if(S.charge)EN.dcd*=1-S.charge*.06;if(S.sstep)EN.dcd*=1-S.sstep*.07;if(EN.ult==='night')EN.crit+=.25};
+const _enSt=enStats;enStats=function(){_enSt();const S=EN.S;if(EN.sch==='guard'){const m=EN.max;EN.def*=.82;EN.max+=30;if(!EN.gdB){EN.gdB=1;EN.hp+=30}else if(EN.hp===m)EN.hp=EN.max}if(EN.ult==='aegis')EN.def*=.75;if(EN.cls==='necro'){EN.def*=EN.sch==='summon'?.76:.78;EN.max+=20;if(!EN.gdB){EN.gdB=1;EN.hp+=20}}if(EN.sch==='shade'){EN.crit+=.08;EN.def*=.82}if(EN.sch==='arrow')EN.def*=.7;if(S.bleed)EN.crit+=S.bleed*.04;if(S.charge)EN.dcd*=1-S.charge*.06;if(S.sstep)EN.dcd*=1-S.sstep*.07;if(EN.ult==='night')EN.crit+=.25};
 /* ---------- 基本攻擊 ---------- */
 const enCast=t=>once(EN.hero,'Spellcast_Shoot',t||.28);
 ENX.basic.holy=(near,dt,A)=>{const w=EN.ult==='wings';if(!near||!enTimer('basic',ER.cd*(w?.67:1)))return;const L=enL('hbolt'),n=1+EN.multi+(w?2:0),a=enAng(P,near);EN.aim=a;enCast();

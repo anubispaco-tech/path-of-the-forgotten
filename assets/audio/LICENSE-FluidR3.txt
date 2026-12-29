@@ -1,0 +1,2 @@
+Music in this folder was composed for this game (tools/compose.py) and rendered with the FluidR3 GM SoundFont.
+FluidR3 GM: Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>. Licensed under the MIT License.

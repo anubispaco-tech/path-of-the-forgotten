@@ -75,8 +75,31 @@ function doPost(e) {
 // 瀏覽器開 網址?action=ping 確認部署成功
 function doGet(e) {
   const a = (e && e.parameter && e.parameter.action) || 'ping';
+  if (a === 'board') return json_(board_());
   if (a === 'ping') return json_({ ok: true, game: 'path-of-the-forgotten', time: new Date().toISOString() });
   return json_({ ok: false });
 }
 
 const json_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
+
+/* 無盡雪原排行榜：直接從 Events 的 en_end 算，每人每派別取最好一筆；快取 5 分鐘 */
+function board_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('board1');
+  if (hit) return JSON.parse(hit);
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Events');
+  const v = sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, EVENT_HEADERS.length).getValues() : [];
+  const best = {};
+  v.forEach(r => {
+    if (r[4] !== 'en_end' || Number(r[3])) return;   // 開發者資料不列入
+    let d; try { d = JSON.parse(r[8]); } catch (e) { return; }
+    const q = { id: String(r[1]).slice(-6), name: r[2], sch: d.sch || '', win: d.win && !d.cont ? 1 : 0, tr: Number(d.tr) || 0, w: Number(r[6]) || 0, t: Number(d.t) || 0 };
+    const k = r[1] + q.sch, o = best[k];
+    if (!o || cmp_(q, o) < 0) best[k] = q;
+  });
+  const out = { ok: true, rows: Object.values(best).sort(cmp_).slice(0, 30) };
+  cache.put('board1', JSON.stringify(out), 300);
+  return out;
+}
+// 先比有沒有通關，再比試煉階、波數，最後比時間（通關越快越好）
+const cmp_ = (a, b) => b.win - a.win || b.tr - a.tr || b.w - a.w || (a.win ? a.t - b.t : b.t - a.t);

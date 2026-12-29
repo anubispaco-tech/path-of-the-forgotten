@@ -53,7 +53,7 @@ tele=function(kind,x,z,o,dur,fn){const col=o.col||'#ff3a2a',g=new T.Group();g.po
   if(kind==='circle'){G={m:tfMesh(TF_CIRC,col,{uO:{value:new T.Vector3(x,z,o.r)}}),n:1};G.m.position.set(x,.06,z);G.m.scale.set(o.r*2+1.4,1,o.r*2+1.4)}
   else{g.rotation.y=o.a+Math.PI;G=tfLine(x,z,o,dur,col)}
   const t={kind,g,G,o,dur,t:0,fn};tels.push(t);return t};
-updTels=function(dt){TF.clock+=dt;for(let i=tels.length-1;i>=0;i--){const t=tels[i];t.t+=dt;const U=t.G.m.material.uniforms,k=Math.min(1,t.t/t.dur);U.uK.value=k;U.uT.value=TF.clock;U.uA.value=Math.min(1,.35+t.t*6);
+updTels=function(dt){TF.clock+=dt;for(let i=tels.length-1;i>=0;i--){const t=tels[i];if(!t)continue;t.t+=dt;const U=t.G.m.material.uniforms,k=Math.min(1,t.t/t.dur);U.uK.value=k;U.uT.value=TF.clock;U.uA.value=Math.min(1,.35+t.t*6);
   if(t.t>=t.dur){tfOff(t);tels.splice(i,1);t.fn&&t.fn()}}};
 clearTels=function(){for(const t of tels)tfOff(t);tels.length=0;TF.grp=null};
 

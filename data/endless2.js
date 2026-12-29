@@ -31,7 +31,7 @@ Object.assign(E.schools,{
   guard:{n:'守護',c:'#ffb04a',pal:'holy',st:3,ic:'s_bulwark',d:'貼身橫掃，越打越硬。天生減傷 18%、生命 +30。',look:{robe:'2_2',head:'helmet1',weap:'axe1'},basic:'gslash',ult:['quake','aegis'],hit:'hit',wk:'holy',ec:'#ffd08a',tc:'#ffd89a',circ:'cv',ct:[1.5,1.95,.2]},
   summon:{n:'召喚',c:'#9dff6a',pal:'soul',st:4,ic:'s_skel',d:'骷髏、骨魔像替你打，自己專心走位。擊殺會回血。',look:{robe:'3_2',head:'hood1',weap:'staff1'},basic:'sbolt',ult:['army','bdrag'],hit:'soul',wk:'soul',ec:'#b8ff9a',tc:'#c4ffae',circ:'cg'},
   plague:{n:'瘟疫',c:'#c8e04a',pal:'soul',st:4,ic:'s_cloud',d:'中毒會疊加、會傳染。前期慢，怪越多越可怕。',look:{robe:'1_2',head:'hood2',weap:'staff1'},basic:'pbolt',ult:['pandemic','pking'],hit:'soul',wk:'plague',ec:'#d8f06a',tc:'#dcf08a',circ:'cg',ct:[1.5,1.1,.2]},
-  arrow:{n:'箭雨',c:'#6fe8c0',pal:'soul',st:5,ic:'s_volley',d:'射程最遠，離敵人越遠越痛。減傷 22%。',look:{robe:'1_2',head:'hood2',weap:'crossbow1'},basic:'abolt',ult:['rainall','pierceall'],hit:'frost',wk:'wind',ec:'#a8ffe0',tc:'#b4ffe4',circ:'cg',ct:[.5,1.2,1]},
+  arrow:{n:'箭雨',c:'#6fe8c0',pal:'soul',st:5,ic:'s_volley',d:'射程最遠，離敵人越遠越痛。減傷 30%、擊殺回血。',look:{robe:'1_2',head:'hood2',weap:'crossbow1'},basic:'abolt',ult:['rainall','pierceall'],hit:'frost',wk:'wind',ec:'#a8ffe0',tc:'#b4ffe4',circ:'cg',ct:[.5,1.2,1]},
   shade:{n:'影刃',c:'#c8a2ff',pal:'void',st:0,ic:'s_veil',d:'近身飛刀、高暴擊、減傷 18%、擊殺回血，靠衝刺殺進殺出。',look:{robe:'3_1',head:'hood1',weap:'blade1'},basic:'sblade',ult:['thousand','night'],hit:'shadow',wk:'shadow',ec:'#d8baff',tc:'#e0c8ff',circ:'cv'}});
 const S=(s,o)=>{for(const k in o)E.skills[k]=Object.assign({s,max:o[k].ult?1:5},o[k])};
 S('holy',{

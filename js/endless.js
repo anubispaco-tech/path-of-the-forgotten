@@ -80,10 +80,10 @@ function enHero(){const C=PT.meta.c_hero_doll;if(!EN.cv){EN.cv=document.createEl
   if(!EN.hero){const keep=PT.tex.c_hero_doll;PT.tex.c_hero_doll=EN.tex;const c=makePaint('hero_doll',{pixScale:1});if(keep)PT.tex.c_hero_doll=keep;else delete PT.tex.c_hero_doll;if(c.ringM)c.root.remove(c.ringM);EN.hero=c;scene.add(c.root);play(c,'Idle',0)}}
 function enClean(){if(!EN)return;ebDrop();clearTels();clearFloats();clearPfx();scene.remove(EN.ground);EN.ground.material.dispose();if(EN.hero){scene.remove(EN.hero.root);disposeChar(EN.hero)}EN.tex.dispose();for(const k of enChars())if(PT.tex['c_'+k])PT.tex['c_'+k].dispose();const e=$('enHud');if(e)e.remove();const c=$('enCh');if(c)c.remove();EN=null}
 /* 進度：每波開始存一次，離開後可以接著打 */
-function enSnap(){if(!EN)return;const o={};for(const k of['cls','sch','ult','wave','t','lvl','xp','need','kills','reroll','S','C','gear','hp','seed','cont','aw','ovr'])o[k]=EN[k];SAVE.enRun=JSON.parse(JSON.stringify(o));save()}
+function enSnap(){if(!EN)return;const o={};for(const k of['cls','sch','ult','wave','t','lvl','xp','need','kills','reroll','S','C','gear','hp','seed','cont','aw','ovr','tr','K'])o[k]=EN[k];SAVE.enRun=JSON.parse(JSON.stringify(o));save()}
 function enBest(){return SAVE.en||(SAVE.en={wave:0,t:0,kills:0,runs:0,win:0})}
 function enEnd(win){if(!EN||EN.state==='end')return;EN.state='end';const B=enBest(),w=EN.wave,old=B.wave,cry=Math.max(0,w-old)*3;B.runs++;B.wave=Math.max(B.wave,w);B.kills=Math.max(B.kills,EN.kills);if(win&&!EN.cont){B.win++;B.t=B.t?Math.min(B.t,Math.round(EN.t)):Math.round(EN.t)}SAVE.crystals+=cry;SAVE.enRun=null;save();
-  tel('en_end',{ch:'en',room:w,win:!!win,t:Math.round(EN.t),kills:EN.kills,rlv:EN.lvl,cls:EN.cls,sch:EN.sch||'',ult:EN.ult||'',s:Object.keys(EN.S).map(k=>k+EN.S[k]).join(' '),c:Object.keys(EN.C).map(k=>k+EN.C[k]).join(' '),by:EN.by||'',cont:EN.cont});
+  tel('en_end',{ch:'en',room:w,win:!!win,t:Math.round(EN.t),kills:EN.kills,rlv:EN.lvl,cls:EN.cls,sch:EN.sch||'',ult:EN.ult||'',tr:EN.tr||0,k:Object.keys(EN.K||{}).join(' '),s:Object.keys(EN.S).map(k=>k+EN.S[k]).join(' '),c:Object.keys(EN.C).map(k=>k+EN.C[k]).join(' '),by:EN.by||'',cont:EN.cont});
   if(!win){once(EN.hero,'Death_A',2);sfx('elite')}setTimeout(()=>{if(EN)enResult(win,cry,w>old)},win?900:1300)}
 function enLeave(){fadeTo(true).then(()=>{enClean();toHub()})}
 
@@ -257,8 +257,8 @@ const tel0={d:0};
 /* 掉落物、寶箱 */
 function enDrops(dt){for(let i=EN.drops.length-1;i>=0;i--){const d=EN.drops[i];d.t+=dt;const l=Math.hypot(d.x-P.x,d.z-P.z);
   if(d.k==='chest'){if(l<1.25&&d.t>.3&&!EN.queue.length){EN.drops.splice(i,1);enFx('hit',d.x,d.z,4);sfx('lvl');EN.queue.push({k:'gear',r:d.r||0});if(!d.r&&EN.wave>=4){for(let q=0;q<6;q++){const a=q/6*TAU;enSpawnAt(wpick(ED.waves[Math.min(8,EN.wave-1)]),d.x+Math.sin(a)*3.6,d.z+Math.cos(a)*3.6)}}}continue}
-  if(d.k==='heart'?l<1.6:l<EN.pick||d.go){d.go=1;const v=9+d.t*4;d.x+=(P.x-d.x)/l*Math.min(l,v*dt);d.z+=(P.z-d.z)/l*Math.min(l,v*dt)}
-  if(l<.55){if(d.k==='xp')enXp(d.v);else{const v=EN.max*.18;EN.hp=Math.min(EN.max,EN.hp+v);floatTxt(P.x,2.4,P.z,'+'+Math.round(v),'#8fe36a','big');sfx('pick')}EN.drops.splice(i,1)}
+  if(d.k!=='soul'&&(d.k==='heart'?l<1.6:l<EN.pick||d.go)){d.go=1;const v=9+d.t*4;d.x+=(P.x-d.x)/l*Math.min(l,v*dt);d.z+=(P.z-d.z)/l*Math.min(l,v*dt)}
+  if(d.k==='soul')continue;if(l<.55){if(d.k==='xp')enXp(d.v);else{const v=EN.max*.18;EN.hp=Math.min(EN.max,EN.hp+v);floatTxt(P.x,2.4,P.z,'+'+Math.round(v),'#8fe36a','big');sfx('pick')}EN.drops.splice(i,1)}
   else if(l>34&&!d.go)EN.drops.splice(i,1)}}
 function enXp(v){EN.xp+=v*EN.xpK;sfx('xp');while(EN.xp>=EN.need){EN.xp-=EN.need;EN.lvl++;EN.need=ER.xp(EN.lvl);EN.queue.push('lv');sfx('lvl');enFx('hit',P.x,P.z,4,{y:1.2});if(PT.tex.fx2)ptFx('lvl',P.x,P.z,5,{y:1.6,dur:.7,follow:P})}}
 
@@ -297,7 +297,7 @@ function enDraw(dt){ebReset();const[t,b]=enTint(EN.wave+Math.min(1,EN.wt/ER.wave
   ENX.draw(sh,lit,uv0);
   for(const q of EN.bolts){const a=Math.min(1,q.life*8);if(q.it!=null){ENX.item(q,a,sh,uv0);continue}if(ENX.bolt(q,a,uv0))continue;ebFlat(EB.fx2,q.x-q.dx*q.sz*.22,.8,q.z-q.dz*q.sz*.22,q.sz,q.sz*.92,q.dx,q.dz,EFX[q.k][1],q.c||null,a)}
   for(const q of EN.eb){ebFlat(sh,q.x,.04,q.z,.9,.9,1,0,uv0,[.25,0,0],1);ebFlat(EB.fx2,q.x-q.dx*q.sz*.2,.75,q.z-q.dz*q.sz*.2,q.sz,q.sz,q.dx,q.dz,EFX.bb[1],null,1)}
-  for(const d of EN.drops){if(d.k==='xp'){const k=d.v>=9?1.5:d.v>=4?1.2:.9,s=.85*k,b=.12+Math.sin(d.t*4+d.x)*.08,f=W.f.wisp;ebUp(pr,d.x,b,d.z,s*f[2]/f[3],s,pUV('wisp'),d.v>=9?[1.25,1.1,.5]:null,1);continue}
+  for(const d of EN.drops){if(d.k==='soul')continue;if(d.k==='xp'){const k=d.v>=9?1.5:d.v>=4?1.2:.9,s=.85*k,b=.12+Math.sin(d.t*4+d.x)*.08,f=W.f.wisp;ebUp(pr,d.x,b,d.z,s*f[2]/f[3],s,pUV('wisp'),d.v>=9?[1.25,1.1,.5]:null,1);continue}
     const k=d.k==='chest'?'chest':'heart',f=W.f[k],hh=k==='chest'?1.7:.9,p=k==='chest'?1+Math.sin(d.t*5)*.03:1;ebFlat(sh,d.x,.03,d.z,hh*1.2,hh*.6,1,0,uv0,[0,0,0],1);if(k==='chest'){ebUp(EB.glow,d.x,-.2,d.z-.1,3.2,3.4,uv0,[1,.78,.3],.55);ebUp(EB.glow,d.x,0,d.z-.1,.9,8,uv0,[1,.8,.35],.45)}ebUp(pr,d.x,k==='heart'?.2+Math.sin(d.t*4)*.08:0,d.z,hh*f[2]/f[3]*p,hh*p,pUV(k),null,1)}
   for(const f of EN.fx){const A=ANIM[f.k];if(!A)continue;const k=f.t/f.dur,c=Math.min(3,Math.floor(k*4)),s=f.s*(.6+.5*(1-Math.pow(1-k,3)));ebUp(EB[A[0]],f.x,f.y-s/2,f.z+.2,s,s,enCell(c,A[1]),null,k<.6?1:(1-k)/.4,0)}
   ebFlush()}
@@ -335,11 +335,11 @@ function enRow(){const r=$('enRow');if(!r)return;const col=EN.sch?ED.schools[EN.
   r.replaceChildren(...(EN.ult?[pk(EN.ult,1)]:[]),...Object.keys(EN.S).map(k=>pk(k,EN.S[k])),...Object.keys(EN.C).map(k=>pk(k,EN.C[k])))}
 function enBossBar(){const b=$('enBoss');if(!b)return;const e=EN.boss;b.hidden=!e;if(e){$('enBN').textContent=D.ENEMIES[e.id].n;$('enBF').style.backgroundImage=`url(${ptUrl('f_'+(PT.cfg.bossFace[e.id]||e.id))})`}}
 let enHT=0;
-function enHudUpd(){enArrows();if(G.time<enHT)return;enHT=G.time+.08;const left=EN.bossW&&!EN.bossDone?'首領戰':Math.max(0,Math.ceil(ER.waveT-EN.wt))+' 秒';$('enSub').textContent=ED.classes[EN.cls].n+(EN.sch?' · '+ED.schools[EN.sch].n:'')+' · '+left;$('enWv').textContent='第 '+EN.wave+(EN.cont?'':' / '+ER.goal)+' 波';$('enKl').textContent=EN.kills;
+function enHudUpd(){enArrows();if(G.time<enHT)return;enHT=G.time+.08;const left=EN.bossW&&!EN.bossDone?'首領戰':Math.max(0,Math.ceil(ER.waveT-EN.wt))+' 秒';$('enSub').textContent=(EN.tr?'試煉 '+EN.tr+' · ':'')+ED.classes[EN.cls].n+(EN.sch?' · '+ED.schools[EN.sch].n:'')+' · '+left;$('enWv').textContent='第 '+EN.wave+(EN.cont?'':' / '+ER.goal)+' 波';$('enKl').textContent=EN.kills;
   $('enHp').style.width=EN.hp/EN.max*100+'%';$('enHpT').textContent=Math.ceil(EN.hp)+' / '+EN.max;$('enXp').style.width=Math.min(100,EN.xp/EN.need*100)+'%';$('enLv').textContent='Lv '+EN.lvl;if(EN.boss)$('enBH').style.width=Math.max(0,EN.boss.hp/EN.boss.max*100)+'%';
   const d=$('enDash'),k=EN.dash/EN.dcd;d.classList.toggle('ready',k<=0);d.children[1].style.setProperty('--k',k);d.children[1].textContent=k>0?Math.ceil(EN.dash):''}
 /* 畫面外的寶箱、哥布林、首領：邊緣箭頭 */
-function enArrows(){const box=$('enAr'),L=[];for(const d of EN.drops)if(d.k==='chest')L.push([d,'box','#ffd04a']);if(EN.gob)L.push([EN.gob,'crown','#ffe08a']);if(EN.boss)L.push([EN.boss,'skull','#ff6a4a']);
+function enArrows(){const box=$('enAr'),L=[];for(const d of EN.drops)if(d.k==='chest')L.push([d,'box','#ffd04a']);if(EN.gob)L.push([EN.gob,'crown','#ffe08a']);if(EN.boss)L.push([EN.boss,'skull','#ff6a4a']);if(EN.evt&&EN.evt.x!=null)L.push([EN.evt,'star','#ffe08a']);
   while(box.children.length<L.length)box.append(h('div',{cls:'ar'},h('i'),h('span'),h('em')));const top=($('enTop').offsetHeight||120)+(EN.boss?56:14),bot=VH-120,cx=VW/2,cy=(top+bot)/2;
   [...box.children].forEach((el,i)=>{const q=L[i];if(!q){el.style.display='none';return}const[o,ic,c]=q,p=proj(o.x,.8,o.z);let x,y;if(p&&p[0]>10&&p[0]<VW-10&&p[1]>top-10&&p[1]<VH-30){el.style.display='none';return}
     const s=proj(P.x,.8,P.z),a=p?Math.atan2(p[1]-s[1],p[0]-s[0]):Math.atan2(o.z-P.z,o.x-P.x),ca=Math.cos(a),sa=Math.sin(a),k=Math.min(ca?(cx-32)/Math.abs(ca):1e9,sa?((bot-top)/2)/Math.abs(sa):1e9);x=cx+ca*k;y=cy+sa*k;
