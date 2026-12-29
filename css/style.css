@@ -586,3 +586,7 @@ body.paint .wldSeg,.wldSeg{margin-top:14px}.wldSeg button{flex:1;padding:8px}
 .enStrip b i{margin-left:7px;padding:2px 7px;border-radius:8px;background:#2a5a86;font:700 11px var(--fb);font-style:normal;color:#d8f0ff;vertical-align:2px}
 #enRow{flex-wrap:nowrap;min-height:32px}#enBoss{top:calc(152px + var(--st))}
 @media (orientation:landscape){#enBoss{top:calc(14px + var(--st))}}
+/* 選裝卡 */
+#enCh .pc.gc{display:grid;grid-template-columns:64px 1fr;column-gap:14px;row-gap:3px;align-content:start;min-height:0;padding:13px 14px}#enCh .gc>.ic{grid-row:1/9;align-self:start;position:static}#enCh .gc>:not(.ic){grid-column:2;margin:0}
+.gcT{display:flex;align-items:center;justify-content:space-between}.gcT strong{padding:3px 11px;border-radius:9px;font:900 14px var(--fb)}.gcT .up{background:#2f8a3a;color:#eaffea}.gcT .new{background:#2a6aa8;color:#e6f4ff}.gcT .eq{background:#5a5264;color:#efe8f6}.gcT small{font-size:12px;color:var(--mute)}.gcT i{font-style:normal;font-weight:700}
+.gcV{font-size:15px;font-weight:700;color:#e9e0cc}.gcV s{color:#9a927f;text-decoration:none}.gcV em{position:static!important;font-style:normal;font-size:18px!important;color:#ffe9b0}.gcV em.up{color:#8dff7a}.gcF{font-size:13px;line-height:1.45;color:#cfc6b4}.gcF.up{color:#a9e8ff}.gcF.no{color:#ff9a8a}

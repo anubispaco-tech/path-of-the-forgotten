@@ -38,12 +38,15 @@ function makePaint(id,o){const M0=PT.meta['c_'+id],C=PT.cfg.chars[id]||{h:2.3},t
   c.mixer={update:dt=>ptUpd(c,dt),stopAllAction(){}};ptFrame(c,0,1);return c}
 function ptFrame(c,f,face){const k=f*2+(face>0?0:1);if(c.fr===k)return;c.fr=k;const n=c.M.n,e=.5/(c.M.w*n);let a=f/n+e,b=(f+1)/n-e;if(face<0)[a,b]=[b,a];const uv=c.geo.attributes.uv;
   uv.setX(0,a);uv.setX(1,b);uv.setX(2,a);uv.setX(3,b);uv.needsUpdate=true}
+/* 透視會讓畫面兩側的直立面片往外倒，算出要轉回來的角度 */
+function ptLean(x,z){if(G.mode!=='run'&&G.mode!=='endless')return 0;const e=camera.matrixWorld.elements,fy=-e[9],fz=-e[10],d=(0-e[13])*fy+(z-e[14])*fz;return d>4?(x-e[12])*-fy/d:0}
+const PT_AL=window.POF_ALIGN||{};
 function ptUpd(c,dt){const ry=c.root.rotation.y,s=Math.sin(ry),co=Math.cos(ry);if(Math.abs(s)>.18)c.face=s>0?1:-1;
   if(c.M.back)c.back=c.back?co<-.1:co<-.4;
   if(c.one){c.ot+=dt;c.oneT-=dt;if(c.oneT<=0&&c.one!=='Death_A'){c.one=null;c.cur=''}}
   const run=/Running|Walking/.test(c.cur),t=c.ot,B=c.C.h>4;let sx=1,sy=1,rot=0,ox=0,oy=0,f=0;c.ft+=dt*(run?(B?5.5:9)*(c.ts||1):1);
   const six=c.M.n===6;                       // 首領 6 格：待機、走 A、走 B、蓄力、揮擊、施法
-  if(run){const k=Math.floor(c.ft)%4;f=c.C.run==='a'?[1,0,1,0][k]:c.C.run==='b'?1:1+k%2;const b=Math.abs(Math.sin(c.ft*Math.PI/2));oy=b*(B?.1:.13);sy=1+b*.03;rot=Math.sin(c.ft*Math.PI/2)*(B?.02:.05)}
+  if(run){const k=Math.floor(c.ft)%4;f=c.C.run==='a'?[1,0,1,0][k]:c.C.run==='b'?1:1+k%2;const b=Math.abs(Math.sin(c.ft*Math.PI/2));oy=b*(B?.1:.13);sy=1+b*.03}
   else{const b=Math.sin(c.ft*(B?2.2:3.4));sy=1+b*.022;sx=1-b*.014}
   if(c.C.float){oy+=Math.sin(c.ft*2.6)*.12+.12;f=run?(Math.floor(c.ft/3)%2?1:2):0}
   if(c.one==='Death_A'){const k=Math.min(1,t*3.2);rot=-c.face*k*1.25;sy=1-k*.12;oy=Math.sin(k*Math.PI)*.25;c.u.uD.value=t>.35?Math.min(1.01,(t-.35)/.75):0}
@@ -54,7 +57,7 @@ function ptUpd(c,dt){const ry=c.root.rotation.y,s=Math.sin(ry),co=Math.cos(ry);i
   else if(c.one==='Cheer'){oy=Math.abs(Math.sin(t*8))*.35;f=3}
   if(c.one!=='Death_A'&&c.one!=='Skeletons_Awaken_Floor'&&c.u.uD.value)c.u.uD.value=0;
   if(c.hitT>0){c.hitT-=dt;const k=c.hitT/.14;sx*=1+k*.12;sy*=1-k*.1;ox-=c.face*k*.08}
-  ptFrame(c,f+(c.back?4:0),c.face);c.m.rotation.set(0,-ry,0);c.m.rotateZ(rot);c.m.position.set(ox*co,oy,ox*s);c.m.scale.set(sx,sy,1)}
+  const al=PT_AL['c_'+c.id];if(al)ox+=c.face*al[f+(c.back?4:0)]*c.M.w*c.H/c.M.body;if(c.root.parent===scene)rot+=ptLean(c.root.position.x,c.root.position.z);ptFrame(c,f+(c.back?4:0),c.face);c.m.rotation.set(0,-ry,0);c.m.rotateZ(rot);c.m.position.set(ox*co,oy,ox*s);c.m.scale.set(sx,sy,1)}
 const _ptActor=makeActor;
 makeActor=function(model,o,pid){const id=pid&&ptCharId(pid);if(PT.on()&&id&&PT.meta['c_'+id]&&PT.tex['c_'+id])return makePaint(id,o);return _ptActor(model,o,pid)};
 const _ptFlash=flash;
