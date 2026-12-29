@@ -24,7 +24,7 @@ function ebPut(b,x0,y0,z0,x1,y1,z1,x2,y2,z2,x3,y3,z3,u0,v0,u1,v1,r,g,bl,a,fl){if
   P0[p]=x0;P0[p+1]=y0;P0[p+2]=z0;P0[p+3]=x1;P0[p+4]=y1;P0[p+5]=z1;P0[p+6]=x2;P0[p+7]=y2;P0[p+8]=z2;P0[p+9]=x3;P0[p+10]=y3;P0[p+11]=z3;
   U[u]=u0;U[u+1]=v1;U[u+2]=u1;U[u+3]=v1;U[u+4]=u0;U[u+5]=v0;U[u+6]=u1;U[u+7]=v0;for(let k=0;k<4;k++){C[t+k*4]=r;C[t+k*4+1]=g;C[t+k*4+2]=bl;C[t+k*4+3]=a;b.f[f+k]=fl||0}}
 /* 直立（面向鏡頭）、貼地 */
-function ebUp(b,x,y,z,w,hh,uv,c,a,fl,rot){rot=(rot||0)+ptLean(x,z);const s=Math.sin(rot),k=Math.cos(rot),hw=w/2,X=(px,py)=>x+px*k-py*s,Y=(px,py)=>y+px*s+py*k;
+function ebUp(b,x,y,z,w,hh,uv,c,a,fl,rot){if(!rot){y*=upK;hh*=upK}rot=(rot||0)+ptLean(x,z);const s=Math.sin(rot),k=Math.cos(rot),hw=w/2,X=(px,py)=>x+px*k-py*s,Y=(px,py)=>y+px*s+py*k;
   ebPut(b,X(-hw,hh),Y(-hw,hh),z,X(hw,hh),Y(hw,hh),z,X(-hw,0),Y(-hw,0),z,X(hw,0),Y(hw,0),z,uv[0],uv[1],uv[2],uv[3],c?c[0]:1,c?c[1]:1,c?c[2]:1,a==null?1:a,fl)}
 function ebFlat(b,x,y,z,w,d,dx,dz,uv,c,a){const hx=dx*w/2,hz=dz*w/2,px=-dz*d/2,pz=dx*d/2;ebPut(b,x-hx-px,y,z-hz-pz,x+hx-px,y,z+hz-pz,x-hx+px,y,z-hz+pz,x+hx+px,y,z+hz+pz,uv[0],uv[1],uv[2],uv[3],c?c[0]:1,c?c[1]:1,c?c[2]:1,a==null?1:a,0)}
 const enCell=(c,r)=>[c/4+.004,1-(r+1)/4+.004,(c+1)/4-.004,1-r/4-.004];
@@ -59,7 +59,7 @@ function enPush(o,r){enNear(o.x,o.z,2,2,q=>{const dx=o.x-q.x,dz=o.z-q.z,m=q.r+r,
 
 /* ================= 開局、結束 ================= */
 const enChars=()=>['icemin','bonehound','frostghost','iceguard','courtnec','stargoyle','hexer','golem','goblin','minion',...ED.boss.pool];
-function enAssets(){return Promise.all([...enChars().map(k=>ptLoad('c_'+k)),ptLoad('floor_frost',{mip:1,rep:'r'}),ptLoad('doll_0'),ptLoad('doll_2'),ptLoad('snowprops'),ptLoad('enitems'),...['m','i','h'].map(k=>ptLoad('bx_'+k))])}
+function enAssets(){return Promise.all([...enChars().map(k=>ptLoad('c_'+k)),ptLoad('floor_frost',{mip:1,rep:'r'}),ptLoad('doll_0'),ptLoad('doll_2'),ptLoad('snowprops'),ptLoad('enitems'),ptLoad('fxholy'),...['m','i','h'].map(k=>ptLoad('bx_'+k))])}
 function enNew(cls,sv){return Object.assign({cls,sch:null,ult:null,wave:0,wt:0,t:0,lvl:1,xp:0,need:ER.xp(1),kills:0,reroll:3,S:{},C:{},gear:{},seed:(Math.random()*1e9)|0,
     en:[],bolts:[],eb:[],drops:[],fx:[],zones:[],mark:[],later:[],map:new Map(),cds:{},queue:[],spawnT:1,hazT:9,boss:null,state:'fight',dash:0,dashT:0,inv:0,dx:0,dz:1,aim:0,ward:0,wardT:0,spinA:0,cont:false,rec:{dmg:{}}},sv||{})}
 function enStart(cls,sv){fadeTo(true).then(()=>enAssets()).then(()=>{
@@ -89,7 +89,7 @@ function enLeave(){fadeTo(true).then(()=>{enClean();toHub()})}
 
 /* ================= 屬性 ================= */
 function enStats(){const C=EN.C,g=EN.gear,v=k=>{let s=0;for(const sl in g)if(ED.gear[sl].k===k)s+=ED.gear[sl].v[g[sl].r];return s},c=k=>C[k]||0,has=f=>Object.values(g).some(i=>(i.fx||[]).includes(f));
-  const om=EN.max||0;EN.atk=ER.atk*(1+c('c_atk')*.12)*(1+v('atk'));EN.cdK=Math.pow(.93,c('c_cd'))*(1-v('cd'));EN.area=(1+c('c_area')*.10)*(1+v('area'));EN.multi=c('c_multi')+(has('extra')?1:0);EN.max=ER.hp+c('c_hp')*20+v('hp');EN.crit=.05+c('c_crit')*.07+v('crit');EN.def=Math.pow(.92,c('c_def'));
+  const om=EN.max||0;EN.atk=ER.atk*(1+c('c_atk')*.12)*(1+v('atk'));EN.cdK=Math.pow(.93,c('c_cd'))*(1-v('cd'));EN.area=(1+c('c_area')*.14)*(1+v('area'));EN.multi=c('c_multi')+(has('extra')?1:0);EN.max=ER.hp+c('c_hp')*20+v('hp');EN.crit=.05+c('c_crit')*.07+v('crit');EN.def=Math.pow(.92,c('c_def'));
   EN.spd=ER.spd*(1+c('c_spd')*.06+(EN.ult==='avatar'?.12:0));EN.dcd=ER.dash.cd*Math.pow(.94,c('c_spd'))*(has('dash2')?.75:1);EN.pick=ER.pick*(1+c('c_xp')*.35);EN.xpK=1+c('c_xp')*.08;EN.has=has;if(om&&EN.max>om)EN.hp+=EN.max-om;if(EN.hp>EN.max)EN.hp=EN.max}
 const enScale=w=>1+ER.hpK[0]*(w-1)+ER.hpK[1]*(w-1)*(w-1)+(w>ER.goal?Math.pow(w-ER.goal,2)*.35:0);
 
@@ -311,9 +311,10 @@ function enMob(e,sh,lit,uv0){const M0=PT.meta['c_'+e.id],b=EB['c_'+e.id];if(!M0|
   if((e.elite||e.id==='goblin')&&!dead&&e.st!=='spawn'){const k=Math.max(0,e.hp/e.max),bw=1.7;ebUp(EB.shadow,e.x,H+.25,e.z,bw+.7,.5,[.3,.3,.7,.7],[0,0,0],1);const x0=e.x-bw/2;ebUp(EB.glow,x0+bw*k/2,H+.38,e.z+.05,bw*k,.22,[.45,.45,.55,.55],[1,.66,.2],1)}}
 
 /* ================= 鏡頭 ================= */
+var EC=[12,.86];   // 視野角度、俯角
 let enCamD=0,enCW=0,enCH=0;
-function enCam(){if(enCW!==VW||enCH!==VH){enCW=VW;enCH=VH;camera.clearViewOffset();camera.aspect=VW/VH;camera.fov=28;camera.updateProjectionMatrix();const port=VW<VH,half=port?6.9:12.5,ht=Math.tan(14*Math.PI/180);enCamD=Math.min(port?64:48,half/(ht*camera.aspect));if(!port)enCamD=Math.max(34,enCamD)}
-  const p=.74,s=shake>0?shake*.45:0,x=P.x+rnd(-s,s),z=P.z+rnd(-s,s)-(VW<VH?.6:0);camT.set(P.x,0,P.z);camera.position.set(x,Math.sin(p)*enCamD,z+Math.cos(p)*enCamD);camera.lookAt(x,0,z);camera.updateMatrixWorld()}
+function enCam(){if(enCW!==VW||enCH!==VH){enCW=VW;enCH=VH;camera.clearViewOffset();camera.aspect=VW/VH;camera.fov=EC[0];upK=.738/Math.cos(EC[1]);camera.updateProjectionMatrix();const port=VW<VH,half=port?6.9:12.5,ht=Math.tan(EC[0]/2*Math.PI/180),k=Math.tan(14*Math.PI/180)/ht;enCamD=Math.min((port?64:48)*k,half/(ht*camera.aspect));if(!port)enCamD=Math.max(34*k,enCamD)}
+  const p=EC[1],s=shake>0?shake*.45:0,x=P.x+rnd(-s,s),z=P.z+rnd(-s,s)-(VW<VH?.6:0);camT.set(P.x,0,P.z);camera.position.set(x,Math.sin(p)*enCamD,z+Math.cos(p)*enCamD);camera.lookAt(x,0,z);camera.updateMatrixWorld()}
 const _enUpdCam=updCam;updCam=function(k){if(G.mode==='endless'&&EN)return enCam();enCW=0;_enUpdCam(k)};
 const _enMotes=updMotes;updMotes=function(dt,t){if(G.mode==='endless'&&EN)for(const m of motes){m.cx=P.x;m.cz=P.z-4;if(m.x-P.x>m.rx)m.x-=m.rx*2;else if(m.x-P.x<-m.rx)m.x+=m.rx*2;if(m.z-m.cz>m.rz)m.z-=m.rz*2;else if(m.z-m.cz<-m.rz)m.z+=m.rz*2;m.x-=dt*1.1}_enMotes(dt,t)};
 
@@ -386,7 +387,7 @@ function enResult(win,cry,rec){const m=s=>Math.floor(s/60)+':'+String(Math.floor
 function enEntry(){const B=enBest(),sv=SAVE.enRun;const go=k=>{closeModal();enStart(k)};
   showModal(...[h('div',{cls:'resHead'},h('small',null,'生存模式'),h('h2',null,'無盡雪原')),h('p',{cls:'enNote'},'沒有房間、沒有邊界。帳號等級和裝備都不算，人人從零開始；技能與裝備只在這一局有效。'),
     sv?h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',on:{click:()=>{closeModal();const s=JSON.parse(JSON.stringify(sv));enStart(s.cls,s)}}},`接著打：第 ${sv.wave} 波 · Lv ${sv.lvl}`)):null,
-    h('div',{cls:'enCls'},...Object.keys(ED.classes).map(k=>{const c=ED.classes[k];return h('button',{type:'button',disabled:!c.on,style:'--pc:'+c.c,on:{click:()=>go(k)}},svg({mage:'starlight',paladin:'bshield',necro:'skull',ranger:'multi'}[k]),h('b',null,c.n),h('small',null,c.on?c.schools.map(s=>ED.schools[s].n).join('／')+(sv?'（開新的一局）':''):c.d+' · 製作中'))})),
+    h('div',{cls:'enCls'},...Object.keys(ED.classes).map(k=>{const c=ED.classes[k];return h('button',{type:'button',disabled:!c.on,style:'--pc:'+c.c,on:{click:()=>go(k)}},svg({mage:'starlight',paladin:'s_aegis',necro:'s_sbolt',ranger:'s_hawkS'}[k]),h('b',null,c.n),h('small',null,c.on?c.schools.map(s=>ED.schools[s].n).join('／')+(sv?'（開新的一局）':''):c.d+' · 製作中'))})),
     h('p',{cls:'enNote'},B.runs?`最佳：第 ${B.wave} 波 · 擊殺 ${B.kills}`+(B.win?` · 通關 ${B.win} 次`:''):'撐過第 '+ER.goal+' 波就算通關，之後可以繼續挑戰無盡'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉'))].filter(Boolean))}
 const _enStages=renderStages;
 renderStages=function(){_enStages();if(!PT.on()||!SAVE.clear.c1)return;const m=document.querySelector('#tabStage .worldMap');if(!m)return;const B=enBest(),sv=SAVE.enRun;m.after(h('div',{cls:'idle enStrip'},svg('snow'),h('div',null,h('b',null,'無盡雪原',h('i',null,'生存')),h('span',null,sv?`進行中：第 ${sv.wave} 波`:B.runs?`最佳第 ${B.wave} 波`:'沒有邊界的生存戰，從零開始')),h('button',{type:'button',cls:'btn gold sm',on:{click:enEntry}},sv?'繼續':'前往')))};

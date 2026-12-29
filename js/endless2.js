@@ -119,6 +119,7 @@ ENX.zd.arrows=(q,a,uv)=>{const r=q.r*2.15;ebFlat(EB.fx2u,q.x,.055,q.z,r,r,Math.c
 const EN_GRN=[.62,1.28,.62];
 ENX.item=(q,a,sh,uv0)=>{const an=q.spin?q.life*q.spin:0,dx=q.spin?Math.cos(an):q.dx,dz=q.spin?Math.sin(an):q.dz;
   if(q.it==='sl'){const c=Math.cos(-.75),s=Math.sin(-.75);ebFlat(EB.glowF,q.x,.1,q.z,q.sz*1.2,q.sz*1.2,1,0,uv0,[1,.7,.25],a*.5);ebFlat(EB.fx2,q.x,.8,q.z,q.sz,q.sz,q.dx*c-q.dz*s,q.dx*s+q.dz*c,EFX.sl[1],[1.5,1.15,.5],a);return}
+
   const g=q.it===1?[.55,.25,1]:q.it===2?[.25,.9,.65]:[1,.72,.3];ebFlat(sh,q.x,.03,q.z,q.sz*.8,q.sz*.45,1,0,uv0,[0,0,0],.6*a);ebFlat(EB.glow,q.x-q.dx*q.sz*.25,.78,q.z-q.dz*q.sz*.25,q.sz*(q.spin?1.3:1.7),q.sz*(q.spin?1.3:.55),dx,dz,uv0,g,a*.5);ebFlat(EB.items,q.x,.82,q.z,q.sz*1.25,q.sz*1.25,dx,dz,itUV(q.it),null,a)};
 ENX.draw=(sh,lit,uv0)=>{const dt=G.paused?0:Math.min(.05,EN.dt||.016),S=EN.S,A=EN.area;
   for(const m of EN.min)enMob(m,sh,m.k==='drag'?[lit[0]*.7,lit[1]*1.15,lit[2]*.95]:[lit[0]*EN_GRN[0],lit[1]*EN_GRN[1],lit[2]*EN_GRN[2]],uv0),ebFlat(EB.glowF,m.x,.06,m.z,m.r*3.4,m.r*2.2,1,0,uv0,[.25,.8,.3],.55);
@@ -126,16 +127,16 @@ ENX.draw=(sh,lit,uv0)=>{const dt=G.paused?0:Math.min(.05,EN.dt||.016),S=EN.S,A=E
   for(let i=EN.pil.length-1;i>=0;i--){const q=EN.pil[i];q.t+=dt;const k=q.t/.42;if(k>=1){EN.pil.splice(i,1);continue}const a=k<.25?k*4:(1-k)/.75,w=q.s*(.75+.35*k);ebUp(EB.fx2,q.x,-.55,q.z+.1,w,w*1.55,enCell(3,3),[1.35,1.15,.8],a);ebUp(EB.glow,q.x,-.2,q.z,q.s*.3,9,uv0,[1,.85,.5],a*.8)}
   for(let i=EN.arr.length-1;i>=0;i--){const q=EN.arr[i];q.t+=dt;if(q.t<0)continue;const k=q.t/.24;if(k>=1.7){EN.arr.splice(i,1);continue}const y=Math.max(0,1-k)*8;if(k<1)ebUp(EB.items,q.x-y*.12,y,q.z,1.5,1.5,itUV(2),null,1,0,-1.72);else ebFlat(EB.glowF,q.x,.07,q.z,1.5,1.5,1,0,uv0,[.4,1,.75],(1.7-k)*1.2)}
   for(let i=EN.sla.length-1;i>=0;i--){const q=EN.sla[i];q.t+=dt;
-    if(q.w){const k=Math.min(1,q.t/.2),o=q.t>.55?1-(q.t-.55)/.3:1;if(o<=0){EN.sla.splice(i,1);continue}const y=(1-k)*10+q.w*.42;ebUp(EB.items,q.x,y-q.w/2,q.z+.05,q.w,q.w,itUV(4),[1.15,1.05,.8],o,k<1?.25:0,-Math.PI/2);ebUp(EB.glow,q.x,0,q.z,q.w*.35,q.w*1.9,uv0,[1,.75,.3],o*.7);continue}
-    if(q.h){const k=q.t/.5;if(k>=1){EN.sla.splice(i,1);continue}const w=k<.45?-1.3+k*1.2:Math.min(.2,-1+(k-.45)*9);ebUp(EB.items,P.x,1.2,P.z-.1,4.4,4.4,itUV(0),null,k>.8?(1-k)*5:1,0,1.6-w*1.3);continue}
+    if(q.w){const k=Math.min(1,q.t/.2),o=q.t>.55?1-(q.t-.55)/.3:1;if(o<=0){EN.sla.splice(i,1);continue}const y=(1-k)*10,w=q.w*1.35;ebUp(EB.hfU,q.x,y-w*.12,q.z+.05,w,w,hfUV(3),null,o);ebUp(EB.glow,q.x,0,q.z,q.w*.35,q.w*1.9,uv0,[1,.75,.3],o*.7);continue}
+    if(q.h){const k=q.t/.5;if(k>=1){EN.sla.splice(i,1);continue}const w=k<.45?-1.3+k*1.2:Math.min(.2,-1+(k-.45)*9);ebUp(EB.hfU,P.x,1.4,P.z-.1,6.4,6.4,hfUV(4),null,k>.8?(1-k)*5:1,0,1.6-w*1.3);continue}
     if(q.g){const k=q.t/.3;if(k>=1){EN.sla.splice(i,1);continue}enGhost(q.x,q.z,q.a>3?1:-1,3,(1-k)*.75);if(q.R)ebUp(EB.fx2,q.x,.1,q.z+.2,q.R*1.3,q.R*1.3,EFX.sl[1],[1,.6,1.5],1-k,0,q.a);continue}
     const k=q.t/.2;if(k>=1){EN.sla.splice(i,1);continue}const w=q.a+(q.f?1:-1)*(1.3-k*2.6),R=q.R*2.05,c=-Math.sin(.75),x=P.x+Math.sin(w)*q.R*.32,z=P.z+Math.cos(w)*q.R*.32,an=w-.75;ebFlat(EB.fx2,x,.7,z,R,R,Math.sin(an),Math.cos(an),EFX.sl[1],[1.5,1.2,.65],1.2*(1-k*k))}
   if(EN.spinT>0){const w=EN.t*15;for(let i=0;i<3;i++){const a=w+i/3*TK,R=1.65*A;ebFlat(EB.items,P.x+Math.sin(a)*R,.8,P.z+Math.cos(a)*R,1.9,1.9,Math.sin(a),Math.cos(a),itUV(7),null,1)}ebFlat(EB.fx1,P.x,.5,P.z,5*A,5*A,Math.cos(-w),Math.sin(-w),enCell(2,0),[1.2,1,.6],.7)}
-  if(S.thornA){const R=(2.1+S.thornA*.12)*A*2.1;ebFlat(EB.fx2u,P.x,.052,P.z,R,R,Math.cos(-EN.t*.5),Math.sin(-EN.t*.5),EFX.cv[1],[1.5,2.1,.22],.45)}
+  if(S.thornA){hfRing(P.x,P.z,(2.1+S.thornA*.12)*A,-EN.t*.5,.6)}
   if(EN.bw)ebUp(EB.glow,P.x,-.35,P.z+.1,3.1,3.2,uv0,[1,.7,.25],.45+.1*Math.sin(EN.t*5));
   if(EN.ult==='pking'){const R=6.8*A;ebFlat(EB.fx2u,P.x,.054,P.z,R,R,Math.cos(EN.t*.8),Math.sin(EN.t*.8),enCell(1,3),[1.5,1.2,.25],.6)}
   if(EN.ult==='night'){const R=11.6*A;ebFlat(sh,P.x,.028,P.z,R*1.15,R*1.15,1,0,uv0,[.05,0,.12],.75);ebFlat(EB.fx2u,P.x,.05,P.z,R*.92,R*.92,Math.cos(EN.t*.2),Math.sin(EN.t*.2),EFX.cv[1],null,.4)}
-  if(EN.ult==='wings'){const f=1+Math.sin(EN.t*4)*.05;ebUp(EB.glow,P.x,.1,P.z-.1,3.6*f,3,uv0,[1,.75,.3],.4)}
+  if(EN.ult==='wings'){const f=1+Math.sin(EN.t*5)*.09;ebUp(EB.glow,P.x,.1,P.z-.2,3.6*f,3,uv0,[1,.75,.3],.35);ebUp(EB.hfW,P.x,-.15+f*.2,P.z-.15,5*f,3.7,hfUV(6),null,.95)}
   for(const q of EN.trap){ebFlat(EB.items,q.x,.06,q.z,1.5,1.5,1,0,itUV(5),null,Math.min(1,q.t*4));ebFlat(EB.glowF,q.x,.07,q.z,1.6,1.6,1,0,uv0,[.2,.9,.6],.3+.2*Math.sin(EN.t*6))}
   for(const w of EN.hawk){const f=.75+.25*Math.sin(EN.t*16+w.ph);ebFlat(sh,w.x,.03,w.z,1,.6,1,0,uv0,[0,0,0],.6);ebFlat(EB.items,w.x,w.y,w.z,1.75,1.75*(w.tg?.7:f),Math.sin(w.a),Math.cos(w.a),itUV(6),null,1)}
   if(EN.cl&&S.clone)for(const c of EN.cl){enGhost(c.x,c.z,c.f||1,c.at>0?3:EN.hero.cur==='Idle'?0:1+Math.floor(EN.t*7)%2,.7);ebFlat(sh,c.x,.03,c.z,1.3,.7,1,0,uv0,[.1,0,.2],.8)}
@@ -149,5 +150,7 @@ const _enMet=enMeteor;enMeteor=function(x,z,r,m,dur,s,big){_enMet(x,z,r,m,dur,s,
 /* ---------- 通關獎勵：專屬武器外觀 ---------- */
 Object.assign(LOOK_SP,{wfrost:{sl:'weapon',n:'永凍法杖',how:'用法師通關無盡雪原'},whammer:{sl:'weapon',n:'聖裁戰錘',how:'用聖騎士通關無盡雪原'},wscythe:{sl:'weapon',n:'收魂鐮刀',how:'用死靈法師通關無盡雪原'},wbow:{sl:'weapon',n:'影月長弓',how:'用遊俠通關無盡雪原'}});
 Object.assign(LOOK_AR,{en_mage:['wfrost'],en_paladin:['whammer'],en_necro:['wscythe'],en_ranger:['wbow']});
-if(PT.meta.doll){const M=PT.meta.doll,g={whammer:.72,wfrost:.6,wscythe:.6,wbow:.5},a={whammer:[20,26,56],wfrost:[6,10,26],wscythe:[4,8,42],wbow:[0,4,14]};for(const k in DOLL_EN){M.f['w_'+k]=DOLL_EN[k];M.weap[k]={h:1,g:g[k],a:a[k],x:{wscythe:.86,wbow:.22}[k]}}}
+/* 握點 g（由上往下的比例）、放大 s、握把左右位置 x、角度 a（站、走、攻擊） */
+const DOLL_ENP={whammer:{g:.42,s:1.18,a:[16,24,58]},wfrost:{g:.46,s:1.08,a:[13,19,36]},wscythe:{g:.4,s:1.08,x:.7,a:[4,10,44]},wbow:{g:.5,s:.95,x:.5,a:[12,16,26]}};
+if(PT.meta.doll){const M=PT.meta.doll;for(const k in DOLL_EN){M.f['w_'+k]=DOLL_EN[k];M.weap[k]=Object.assign({h:1},DOLL_ENP[k])}}
 const _enE=enEnd;enEnd=function(win){const c=EN&&EN.cls,go=EN&&EN.state!=='end'&&win&&!EN.cont;_enE(win);if(go){const n=lookGrant('en_'+c);if(n.length)EN.gift=n.join('、')}};

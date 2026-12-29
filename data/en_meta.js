@@ -1,0 +1,4 @@
+/* tools/build_en.py 自動產生：專屬武器位置、派別技能圖示 */
+const DOLL_EN={"whammer": [2, 2, 108, 318], "wfrost": [116, 2, 71, 356], "wscythe": [193, 2, 156, 350], "wbow": [355, 2, 74, 322]};
+const EN_ICONS=["s_hbolt", "s_hammer", "s_smite", "s_cons", "s_brand", "s_hwave", "s_judge", "s_wings", "s_gslash", "s_bash", "s_spin", "s_thornA", "s_bulwark", "s_charge", "s_quake", "s_aegis", "s_sbolt", "s_skel", "s_smage", "s_golemS", "s_corpse", "s_hands", "s_frenzy", "s_army", "s_pbolt", "s_cloud", "s_spread", "s_swarm", "s_frail", "s_rot", "s_spit", "s_pking", "s_abolt", "s_volley", "s_split", "s_barrage", "s_trapS", "s_focus", "s_hawkS", "s_pierceall", "s_sblade", "s_boomer", "s_sstep", "s_bleed", "s_fan", "s_clone", "s_veil", "s_thousand", "s_bdrag", "s_pandemic", "s_rainall", "s_night"];
+if(window.POF_PAINT_META&&POF_PAINT_META.icons)POF_PAINT_META.icons.push(...EN_ICONS);

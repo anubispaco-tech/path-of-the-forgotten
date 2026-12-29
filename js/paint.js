@@ -11,7 +11,7 @@ function ptLoad(n,o){if(PT.tex[n])return Promise.resolve(PT.tex[n]);if(PT.wait[n
     img.onerror=()=>{console.warn('手繪素材載入失敗',n);res(null)};img.src=ptUrl(n)})}
 
 /* ================= 載入 ================= */
-const PT_CORE=()=>['camp','props','fx1','fx2','fx3','c_minion','doll_d','doll_parts','doll_en',...PT.cfg.heroes.map(h=>'c_hero_'+h.id)];
+const PT_CORE=()=>['camp','props','fx1','fx2','fx3','c_minion','doll_d','doll_parts','doll_en2',...PT.cfg.heroes.map(h=>'c_hero_'+h.id)];
 const _ptLoadCore=loadCore;
 loadCore=function(onProg){if(!PT.on()){pfxLoad();return _ptLoadCore(onProg)}ptChrome();const L=PT_CORE();let d=0;return Promise.all(L.map(n=>ptLoad(n).then(()=>onProg(++d,L.length))))};
 const _ptStageAssets=stageAssets;
@@ -57,7 +57,7 @@ function ptUpd(c,dt){const ry=c.root.rotation.y,s=Math.sin(ry),co=Math.cos(ry);i
   else if(c.one==='Cheer'){oy=Math.abs(Math.sin(t*8))*.35;f=3}
   if(c.one!=='Death_A'&&c.one!=='Skeletons_Awaken_Floor'&&c.u.uD.value)c.u.uD.value=0;
   if(c.hitT>0){c.hitT-=dt;const k=c.hitT/.14;sx*=1+k*.12;sy*=1-k*.1;ox-=c.face*k*.08}
-  const al=PT_AL['c_'+c.id];if(al)ox+=c.face*al[f+(c.back?4:0)]*c.M.w*c.H/c.M.body;if(c.root.parent===scene)rot+=ptLean(c.root.position.x,c.root.position.z);ptFrame(c,f+(c.back?4:0),c.face);c.m.rotation.set(0,-ry,0);c.m.rotateZ(rot);c.m.position.set(ox*co,oy,ox*s);c.m.scale.set(sx,sy,1)}
+  const al=PT_AL['c_'+c.id];if(al)ox+=c.face*al[f+(c.back?4:0)]*c.M.w*c.H/c.M.body;if(c.root.parent===scene)rot+=ptLean(c.root.position.x,c.root.position.z);if(c.root.parent===scene&&G.mode==='run'||G.mode==='endless'){sy*=upK;oy*=upK}ptFrame(c,f+(c.back?4:0),c.face);c.m.rotation.set(0,-ry,0);c.m.rotateZ(rot);c.m.position.set(ox*co,oy,ox*s);c.m.scale.set(sx,sy,1)}
 const _ptActor=makeActor;
 makeActor=function(model,o,pid){const id=pid&&ptCharId(pid);if(PT.on()&&id&&PT.meta['c_'+id]&&PT.tex['c_'+id])return makePaint(id,o);return _ptActor(model,o,pid)};
 const _ptFlash=flash;
@@ -71,7 +71,7 @@ function ptPropMat(){return PT_MATS.p||(PT_MATS.p=new T.MeshBasicMaterial({map:P
 function ptPropGeo(k,flip){const id=k+(flip?'-':'');if(PT_GEO[id])return PT_GEO[id];const r=PT.meta.props.f[k],W=PT.meta.props.w,Hh=PT.meta.props.h,P0=PT.cfg.props[k]||{h:2},w=P0.h*r[2]/r[3];
   const g=new T.PlaneGeometry(w,P0.h).translate(0,P0.h/2-.04*P0.h,0),uv=g.attributes.uv;let a=r[0]/W,b=(r[0]+r[2])/W;const v1=1-r[1]/Hh,v0=1-(r[1]+r[3])/Hh;if(flip)[a,b]=[b,a];
   uv.setXY(0,a,v1);uv.setXY(1,b,v1);uv.setXY(2,a,v0);uv.setXY(3,b,v0);return PT_GEO[id]=g}
-function ptProp(g,k,x,z,sc,flip){if(!PT.meta.props.f[k])return null;const P0=PT.cfg.props[k]||{h:2};const m=new T.Mesh(ptPropGeo(k,flip),ptPropMat());m.position.set(x,0,z);m.scale.setScalar(sc||1);g.add(m);
+function ptProp(g,k,x,z,sc,flip){if(!PT.meta.props.f[k])return null;const P0=PT.cfg.props[k]||{h:2};const m=new T.Mesh(ptPropGeo(k,flip),ptPropMat());m.position.set(x,0,z);m.scale.setScalar(sc||1);if(G.mode==='run')m.scale.y*=upK;g.add(m);
   const r=(P0.h*PT.meta.props.f[k][2]/PT.meta.props.f[k][3])*.62*(sc||1),s=new T.Mesh(shadowGeo,shadowMat);s.position.set(x,.03,z);s.scale.set(r*2,1,r*1.1);g.add(s);
   if(P0.glow){const f=glow(P0.glow,P0.h*1.1*(sc||1),g,.32);f.position.set(x,P0.h*.62*(sc||1),z+.15);}return m}
 

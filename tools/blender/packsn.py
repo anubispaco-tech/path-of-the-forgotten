@@ -22,6 +22,6 @@ A=Image.new('RGBA',(1100,360));X=2;G={}
 for n,h in(('whammer',262),('wfrost',340),('wscythe',335),('wbow',262)):
     im=Image.open(D+n+'.png').rotate(90,expand=True);im=im.crop(im.getbbox());r=h/im.height;im=im.resize((int(im.width*r),h),1);A.paste(im,(X,2));G[n]=[X,2,im.width,h];X+=im.width+6
 A=A.crop((0,0,X,346));A.save(O+'doll_en.webp',quality=90,method=6)
-open('/home/claude/path-of-the-forgotten/data/snow_meta.js','w').write('/* tools/blender/packsn.py 自動產生：雪原物件（f 位置、b 底部比例、h 世界高度）、專屬武器圖 */\nconst SN_M='+json.dumps(dict(w=W,h2=H,f=F,b=B,h=Hh))+';\nconst DOLL_EN='+json.dumps(G)+';\n')
+open('/home/claude/path-of-the-forgotten/data/snow_meta.js','w').write('/* tools/blender/packsn.py 自動產生：雪原物件（f 位置、b 底部比例、h 世界高度）、專屬武器圖 */\nconst SN_M='+json.dumps(dict(w=W,h2=H,f=F,b=B,h=Hh))+';+'\n')
 print(H,Hh,B,G)
 bg=Image.new('RGBA',(W,H+900),(100,120,160,255));bg.alpha_composite(S);bg.alpha_composite(I,(0,H));bg.alpha_composite(A,(0,H+530));bg.convert('RGB').resize((W*2//3,(H+900)*2//3)).save('/tmp/sn.jpg')

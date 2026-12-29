@@ -32,7 +32,7 @@ function dollDraw(cv,L,cells){const M=PT.meta.doll,C=PT.meta.c_hero_doll,out=cv.
     const back=()=>{if(!bf)return;const p=i%4,w=hw*B.w*(p===3?1.08:p===1?.97:1),hh=B.h?hw*B.h:bf[3]*w/bf[2];x.save();x.translate(hx+(bk?0:hw*.05),hy+hw*B.y);x.rotate((p===1?2.2:p===2?-2.2:0)*Math.PI/180);x.drawImage(pt,bf[0],bf[1],bf[2],bf[3],-w/2,-hh*B.a,w,hh);x.restore()};
     if(!bk)back();
     // 武器畫在身體後面，拳頭自然蓋住握把
-    x.save();x.translate(fx,fy);x.rotate(-W.a[i%4===0?0:i%4===3?2:1]*(bk?-1:1)*Math.PI/180);glowed(L.wg,15,()=>x.drawImage(DOLL_EN[L.weap]&&PT.tex.doll_en?PT.tex.doll_en.image:pt,wf[0],wf[1],wf[2],wf[3],-wf[2]*(W.x||.5),-wf[3]*W.g,wf[2],wf[3]));x.restore();
+    x.save();x.translate(fx,fy);x.rotate(-W.a[i%4===0?0:i%4===3?2:1]*(bk?-1:1)*Math.PI/180);glowed(L.wg,15,()=>x.drawImage(DOLL_EN[L.weap]&&PT.tex.doll_en2?PT.tex.doll_en2.image:pt,wf[0],wf[1],wf[2],wf[3],-wf[2]*(W.x||.5)*(W.s||1),-wf[3]*W.g*(W.s||1),wf[2]*(W.s||1),wf[3]*(W.s||1)));x.restore();
     x.drawImage(body,i*C.w,0,C.w,C.h,0,0,C.w,C.h);if(bk)back();
     const k=hw*H.w/hf[2],w=hf[2]*k,hh=hf[3]*k;x.save();x.translate(hx+H.x*hw*(H.flip&&i<3?-1:1),hy+H.y*hw);if(H.flip&&i<3)x.scale(-1,1);x.drawImage(pt,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh);x.restore();
     // 整個人描一圈邊：平常是淡紫（暗房間裡看得清楚），傳說以上護甲用稀有度顏色
@@ -57,7 +57,7 @@ renderLook=function(){_glLook();if(!PT.on())return;const box=$('tabLook'),pk=box
 /* 幻化：每個欄位選「跟隨裝備」或任何收集過的造型 */
 const MOG_SL={weapon:'主手',head:'頭飾',armor:'護甲',neck:'背飾'};
 function mogList(sl){const o=[],G=D.GEAR[sl];G.forEach((g,b)=>{for(let t=sl==='neck'?1:0;t<3;t++)o.push({k:lookOf({slot:sl,base:b,r:[0,2,4][t]}),n:sl==='neck'?BACK_N[b][t-1]:['破舊的','','傳說 · '][t]+g.n,ic:sl==='neck'?null:gearIc({slot:sl,base:b,r:[0,2,4][t]}),how:['普通、優良','稀有、史詩','傳說、神話'][t]+'的「'+g.n+'」'})});for(const k in LOOK_SP)if(LOOK_SP[k].sl===sl)o.push({k,n:LOOK_SP[k].n,how:LOOK_SP[k].how});return o}
-function partThumb(k){const f=PT.meta.doll.f[k.startsWith('back')?k:(k==='trident'||DOLL_EN[k]?'w_':'f_')+k];if(!f)return'';const cv=document.createElement('canvas');cv.width=cv.height=96;const r=Math.min(88/f[2],88/f[3]);cv.getContext('2d').drawImage(DOLL_EN[k]&&PT.tex.doll_en?PT.tex.doll_en.image:PT.tex.doll_parts.image,f[0],f[1],f[2],f[3],48-f[2]*r/2,48-f[3]*r/2,f[2]*r,f[3]*r);return cv.toDataURL()}
+function partThumb(k){const f=PT.meta.doll.f[k.startsWith('back')?k:(k==='trident'||DOLL_EN[k]?'w_':'f_')+k];if(!f)return'';const cv=document.createElement('canvas');cv.width=cv.height=96;const r=Math.min(88/f[2],88/f[3]);cv.getContext('2d').drawImage(DOLL_EN[k]&&PT.tex.doll_en2?PT.tex.doll_en2.image:PT.tex.doll_parts.image,f[0],f[1],f[2],f[3],48-f[2]*r/2,48-f[3]*r/2,f[2]*r,f[3]*r);return cv.toDataURL()}
 let mogTab='weapon';
 function mogUI(box,redo){const S=SAVE.looks||{},M=SAVE.mog||(SAVE.mog={}),L=mogList(mogTab),got=L.filter(x=>S[mogTab+':'+x.k]).length;
   const set=v=>{if(v==null)delete M[mogTab];else M[mogTab]=v;redo()},cell=(on,ok,ic,n,fn)=>h('button',{type:'button',cls:'mogC'+(on?' on':'')+(ok?'':' lk'),on:{click:fn}},ic,h('span',null,n));

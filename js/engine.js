@@ -44,7 +44,7 @@ function svg(name,cls){const s=document.createElementNS('http://www.w3.org/2000/
 const cvs=$('gl');
 const renderer=new T.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'});
 const scene=new T.Scene();
-const camera=new T.PerspectiveCamera(30,1,.5,220);
+const camera=new T.PerspectiveCamera(30,1,1,420);
 const QUAL={low:{pr:1,sh:0},mid:{pr:1.5,sh:1024},high:{pr:2,sh:2048}};
 const isTouch=matchMedia('(pointer:coarse)').matches;
 const hemi=new T.HemisphereLight('#888','#222',.7);scene.add(hemi);
@@ -284,16 +284,18 @@ function fadeTo(on){$('fade').classList.toggle('on',on);return new Promise(r=>se
 
 /* ================= 鏡頭（RO 式斜視角，自動框住整個房間） ================= */
 const camT=new T.Vector3();
-const CAM={pitch:.6,pitchPort:.62,fov:28,pad:.2,min:14,lead:-2.2,landCap:1.35};
+const CAM={pitch:.82,pitchPort:.76,fov:12,pad:.2,min:14,lead:-2.2,landCap:1.7};
+/* 俯角變大後，直立面片會被壓扁，用這個倍率補回原本的高度 */
+let upK=1;
 function camPlace(tz,dist){camera.position.set(0,Math.sin(camPitch)*dist,tz+Math.cos(camPitch)*dist);camera.lookAt(0,0,tz);camera.updateMatrixWorld()}
 function ndc(x,y,z){V3.set(x,y,z).project(camera);return V3}
 let camC=0,camMin=0,camMax=0;
-function camFit(){camera.clearViewOffset();camera.aspect=VW/VH;camera.fov=CAM.fov;camPitch=VW<VH?CAM.pitchPort:CAM.pitch;camera.updateProjectionMatrix();
+function camFit(){camera.clearViewOffset();camera.aspect=VW/VH;camera.fov=CAM.fov;camPitch=VW<VH?CAM.pitchPort:CAM.pitch;upK=.81/Math.cos(camPitch);camera.updateProjectionMatrix();
   const top=1-2*((VW<VH?178:104)/VH),bot=-1+2*(18/VH),band=top-bot;
   const yT=()=>ndc(0,3.2,-HZ-.6).y,yB=()=>ndc(0,0,HZ+.8).y;
   const center=(dist)=>{let lo=-HZ-6,hi=HZ+6;for(let i=0;i<30;i++){const m=(lo+hi)/2;camPlace(m,dist);const c=(yT()+yB())/2;if(c>(top+bot)/2)hi=m;else lo=m}return(lo+hi)/2};
   const widthOk=(dist,tz)=>{camPlace(tz,dist);for(const z of[-HZ,0,HZ]){const v=ndc(HX+CAM.pad,0,z);if(Math.abs(v.x)>1)return false}return true};
-  let lo=8,hi=120;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(widthOk(m,0))hi=m;else lo=m}let dist=Math.max(hi,CAM.min);
+  let lo=8,hi=320;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(widthOk(m,0))hi=m;else lo=m}let dist=Math.max(hi,CAM.min);
   let tz=center(dist);camPlace(tz,dist);let fits=yT()-yB()<=band;const fitsRaw=fits;
   if(!fits){const cap=dist*CAM.landCap;let d2=dist;for(;d2<=cap;d2+=.5){tz=center(d2);camPlace(tz,d2);if(yT()-yB()<=band)break}dist=Math.min(d2,cap);tz=center(dist);camPlace(tz,dist);fits=yT()-yB()<=band}
   camDist=dist;camC=tz;

@@ -14,7 +14,7 @@ const bxOff=q=>{scene.remove(q.m);q.m.material.dispose()};
 function bxCrystals(L,S){if(!bxOn('c'))return;const Q=[];let n=0;const add=(x,z,s,d)=>Q.push({x,z,s:n%2?s:-s,v:n%3,d,f:-1,n:n++});
   for(const[p,q]of L){const l=Math.hypot(q[0]-p[0],q[1]-p[1]),c=Math.max(2,Math.round(l/1.08));for(let i=1;i<c;i++){const k=i/c;add(p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,.86+.2*((n*7)%5)/5,.02+k*.12)}}
   for(const s of S)add(s[0],s[1],1.4,0);Q.sort((a,b)=>a.z-b.z);
-  const N=Q.length,pos=new Float32Array(N*12),uv=new Float32Array(N*8),ix=[],ct=Math.cos(.5),st=Math.sin(.5);
+  const N=Q.length,pos=new Float32Array(N*12),uv=new Float32Array(N*8),ix=[],ct=Math.cos(camPitch-.1),st=Math.sin(camPitch-.1);
   Q.forEach((q,i)=>{const w=1.3*q.s,s=Math.abs(q.s),h1=2.95*(1-.17)*s,h0=-2.95*.17*s;[[-w,h1],[w,h1],[-w,h0],[w,h0]].forEach(([a,b],j)=>{pos[i*12+j*3]=q.x+a;pos[i*12+j*3+1]=b*ct;pos[i*12+j*3+2]=q.z-b*st});ix.push(i*4,i*4+2,i*4+1,i*4+2,i*4+3,i*4+1)});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(ix);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:PT.tex.bx_c,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,alphaTest:.02}));m.frustumCulled=false;m.renderOrder=1.9;scene.add(m);BX.cr.push({m,Q,uv,t:0})}
 function bxCrStep(c){let live=false;c.Q.forEach((q,i)=>{const f=Math.floor((c.t-q.d)/BX.D*12);if(f<12)live=true;if(f===q.f)return;q.f=f;const on=f>=0&&f<12,a=on?f/12:0,b=on?(f+1)/12:0,v1=on?1-q.v/3:0,v0=on?1-(q.v+1)/3:0;c.uv.set([a,v1,b,v1,a,v0,b,v0],i*8)});c.m.geometry.attributes.uv.needsUpdate=true;return live}
