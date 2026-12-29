@@ -19,6 +19,8 @@ D.RULES = {
     c2: { rooms:15, event:[5,11], elite:[8], xp:1.8, boss:.72, step:1.5 },
     c3: { rooms:20, event:[5,14], elite:[10,17], xp:1.4, boss:.85, step:1.3 },
   },
+  // 各章額外強度（夢魘、骨塔、競技場不受影響）：普通難度全額、困難與地獄取平方根；親友試玩後第 3 章起太鬆，v1.15.0 加重
+  tough: { c3:{hp:1.5,dmg:3.3}, c4:{hp:1.4,dmg:1.9}, c5:{hp:1.4,dmg:2}, c6:{hp:1.4,dmg:1.8}, c7:{hp:1.5,dmg:2.5}, c8:{hp:1.8,dmg:3.6}, c9:{hp:1.6,dmg:3}, c10:{hp:1.7,dmg:3.2} },
   eventRooms: [5, 15, 25],
   eliteRooms: [10, 20],
   matRooms: 6,

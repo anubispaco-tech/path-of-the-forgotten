@@ -24,7 +24,7 @@ function runStats(){const b=RUN.base,s=Object.assign({},b);
 
 /* ================= 怪物 ================= */
 function enemyScale(d,summoned){if(RUN.stage.type==='tower')return twScale(d,summoned);const lv=RUN.lv,i=RUN.roomN,df=RUN.diff,R=D.RULES;
-  const hpM=(d.boss?(1+(lv-1)*.25)*(RUN.sh?RUN.sh.boss:1):(1+(lv-1)*.3)*(1+(i-1)*R.roomHp)*(summoned?.6:1))*df.hp,dmM=(1+(lv-1)*.24)*(d.boss?1:1+(i-1)*R.roomDmg)*df.dmg;return{hpM,dmM}}
+  const hpM=(d.boss?(1+(lv-1)*.25)*(RUN.sh?RUN.sh.boss:1):(1+(lv-1)*.3)*(1+(i-1)*R.roomHp)*(summoned?.6:1))*df.hp,dmM=(1+(lv-1)*.24)*(d.boss?1:1+(i-1)*R.roomDmg)*df.dmg,tg=RUN.stage.type==='main'&&!RUN.nm&&R.tough[RUN.stage.id];if(!tg)return{hpM,dmM};const n=df.id==='n';return{hpM:hpM*(n?tg.hp:Math.sqrt(tg.hp)),dmM:dmM*(n?tg.dmg:Math.sqrt(tg.dmg))}}
 function spawnEnemy(key,x,z,o){o=o||{};const d=D.ENEMIES[key];if(!d)return null;const el=!!o.elite,sc=d.scale*(el?D.ELITE.scale:1)*(o.small?.75:1);
   const c=makeActor(d.model,{scale:sc,eye:el?'#ffd04a':d.eye,tint:d.tint,recolor:d.recolor,show:d.show,wr:d.wr,wl:d.wl,emis:el?'#3a2a08':d.emis,pixScale:el?1.3:1},key);c.root.position.set(x,d.fly||0,z);scene.add(c.root);
   const{hpM,dmM}=enemyScale(d,o.summoned||o.small);const crowdHp=d.boss||el?1:1/Math.sqrt(RUN&&RUN.cm||1);const hp=Math.round(d.hp*hpM*crowdHp*(el?D.ELITE.hp:1)*(o.small?.45:1));

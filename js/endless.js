@@ -59,10 +59,10 @@ function enPush(o,r){enNear(o.x,o.z,2,2,q=>{const dx=o.x-q.x,dz=o.z-q.z,m=q.r+r,
 
 /* ================= 開局、結束 ================= */
 const enChars=()=>['icemin','bonehound','frostghost','iceguard','courtnec','stargoyle','hexer','golem','goblin','minion',...ED.boss.pool];
-function enAssets(){return Promise.all([...enChars().map(k=>ptLoad('c_'+k)),ptLoad('floor_frost',{mip:1,rep:'r'}),ptLoad('doll_0'),ptLoad('doll_2'),ptLoad('snowprops'),ptLoad('enitems'),ptLoad('fxholy'),...['m','i','h'].map(k=>ptLoad('bx_'+k))])}
+function enAssets(cls){return Promise.all([...enChars().map(k=>ptLoad('c_'+k)),ptLoad('floor_frost',{mip:1,rep:'r'}),ptLoad('doll_0'),ptLoad('doll_2'),ptLoad('snowprops'),ptLoad('enitems'),ptLoad(HF_TEX[cls]),cls==='ranger'&&ptLoad('fxblade'),...['m','i','h'].map(k=>ptLoad('bx_'+k))])}
 function enNew(cls,sv){return Object.assign({cls,sch:null,ult:null,wave:0,wt:0,t:0,lvl:1,xp:0,need:ER.xp(1),kills:0,reroll:3,S:{},C:{},gear:{},seed:(Math.random()*1e9)|0,
     en:[],bolts:[],eb:[],drops:[],fx:[],zones:[],mark:[],later:[],map:new Map(),cds:{},queue:[],spawnT:1,hazT:9,boss:null,state:'fight',dash:0,dashT:0,inv:0,dx:0,dz:1,aim:0,ward:0,wardT:0,spinA:0,cont:false,rec:{dmg:{}}},sv||{})}
-function enStart(cls,sv){fadeTo(true).then(()=>enAssets()).then(()=>{
+function enStart(cls,sv){fadeTo(true).then(()=>enAssets(cls)).then(()=>{
   $('hub').hidden=true;$('hud').hidden=true;showHubScene(false);if(room.g)room.g.visible=false;scene.background=new T.Color('#070912');scene.fog=null;for(const l of TORCH)l.intensity=0;
   EN=enNew(cls,sv);G.mode='endless';G.paused=false;P.x=P.z=0;P.yaw=0;enScene();enStats();EN.hp=sv&&sv.hp?Math.min(sv.hp,EN.max):EN.max;enHud();camSnap();fadeTo(false);joyReset();
   if(!sv)tel('en_start',{ch:'en',cls,room:0});EN.wave=(sv?sv.wave:1)-1;enWave()})}
@@ -282,19 +282,19 @@ function enDraw(dt){ebReset();const[t,b]=enTint(EN.wave+Math.min(1,EN.wt/ER.wave
   // 生怪預警
   for(const m of EN.mark){const k=m.t/m.dur,s=m.r*2*(1.25-.25*k),a=EN.t*1.8;ebFlat(EB.fx2u,m.x,.06,m.z,s,s,Math.cos(a),Math.sin(a),EFX.cv[1],null,.3+.6*k);ebUp(EB.glow,m.x,0,m.z,.7*m.r,2.2*k*m.r,uv0,[.62,.35,1],.45*k)}
   // 區域技能、腳下法陣
-  for(const q of EN.zones){const a=Math.min(1,q.t*4,(q.dur-q.t)*2.5),r=q.r*2.15;if(ENX.zd[q.k]){ENX.zd[q.k](q,a,uv0);continue}if(ENX.zones[q.k])continue;if(q.k==='orb'){const s=2.6+Math.sin(q.t*14)*.25;ebUp(EB.glow,q.x,-.3,q.z,s*1.5,s*1.5,uv0,[.4,.75,1],.9*a);const f=enCell(1,2);ebUp(EB.fx1,q.x,.0,q.z,s,s,f,null,a,0,q.t*5);continue}
+  for(const q of EN.zones){const a=Math.min(1,q.t*4,(q.dur-q.t)*2.5),r=q.r*2.15;if(ENX.zd[q.k]&&ENX.zd[q.k](q,a,uv0)!==false)continue;if(ENX.zones[q.k])continue;if(q.k==='orb'){const s=2.6+Math.sin(q.t*14)*.25;ebUp(EB.glow,q.x,-.3,q.z,s*1.5,s*1.5,uv0,[.4,.75,1],.9*a);const f=enCell(1,2);ebUp(EB.fx1,q.x,.0,q.z,s,s,f,null,a,0,q.t*5);continue}
     ebFlat(EB.fx2u,q.x,.055,q.z,r,r,Math.cos(q.t*.7),Math.sin(q.t*.7),EFX[q.k==='fire'?'co':'ci'][1],null,.6*a);if(q.k==='fire')for(let i=0;i<7;i++){const u=i*2.4,d=q.r*(.25+.6*((i*37%10)/10)),p=(q.t*2.2+i*.37)%1;ebUp(EB.fx1,q.x+Math.sin(u)*d,-.35,q.z+Math.cos(u)*d,1.6,1.5+p*.9,enCell(1,1),[1.5,.42,.08],a*(1-p)*.9)}
     if(q.sh)for(const s of q.sh)ebUp(EB.fx2,s.x,Math.max(0,(1-s.t/.3)*4.5),s.z,1.9,.9,EFX.bi[1],null,a,0,-Math.PI/2)}
   if(EN.ult==='avatar'){const s=5.6*EN.area;ebFlat(EB.fx2u,P.x,.055,P.z,s,s,Math.cos(EN.t),Math.sin(EN.t),EFX.co[1],null,.75);ebUp(EB.fx1,P.x,-.4,P.z-.05,3.2,3+Math.sin(EN.t*9)*.3,enCell(1,1),[1.5,.45,.1],.38)}
-  if(EN.fall)for(const f of EN.fall){const k=f.t/f.dur,s=f.r*2*(.6+.4*k);if(f.big)ebFlat(EB.fx2u,f.x,.05,f.z,s,s,1,0,EFX.co[1],null,.12+.3*k);else ebFlat(sh,f.x,.031,f.z,s*.7,s*.7,1,0,uv0,[.1,.02,0],k);const p=Math.max(0,(k-.25)/.75),y=(1-p)*13;if(p>0)ebUp(EB.fx2,f.x-(1-p)*4,y,f.z,f.big?9:3.6,f.big?6:2.4,EFX.bf[1],null,1,0,-1.25)}
+  if(EN.fall)for(const f of EN.fall){const k=f.t/f.dur,s=f.r*2*(.6+.4*k);if(f.big)ebFlat(EB.fx2u,f.x,.05,f.z,s,s,1,0,EFX.co[1],null,.12+.3*k);else ebFlat(sh,f.x,.031,f.z,s*.7,s*.7,1,0,uv0,[.1,.02,0],k);const p=Math.max(0,(k-.25)/.75),y=(1-p)*13;if(p>0){const B=ENX.fireB(),k=B[2]>1;ebUp(B[0],f.x-(1-p)*4,y,f.z,f.big?9:k?4.4:3.6,f.big?(k?9:6):k?4.4:2.4,B[1],null,1,0,-1.25)}}
   // 怪物
   for(const e of EN.en)enMob(e,sh,lit,uv0);
   if(EN.gh&&EN.cv){for(const q of EN.gh)ebUp(EB.glow,q.x,.1,q.z,1.3,2.2,uv0,[.45,.7,1],(1-q.t/.28)*.4)}
   ebFlat(sh,P.x,.035,P.z,1.5,.8,1,0,uv0,[0,0,.03],1);ebFlat(EB.fx2u,P.x,.05,P.z,1.7,1.7,Math.cos(EN.t*.6),Math.sin(EN.t*.6),EFX[enSc().circ][1],enSc().ct||null,.55);
   if(EN.ward)ebUp(EB.glow,P.x,-.35,P.z+.1,3.1,3.2,uv0,[.35,.72,1],.5+.1*Math.sin(EN.t*5));
-  if(EN.S.orbs){const n=1+EN.S.orbs,R=2.15*Math.sqrt(EN.area);for(let i=0;i<n;i++){const a=EN.spinA+i/n*TAU,x=P.x+Math.sin(a)*R,z=P.z+Math.cos(a)*R;ebFlat(EB.fx2,x,.8,z,2.1,2.1,Math.cos(a),-Math.sin(a),EFX.bf[1],null,1);ebFlat(sh,x,.03,z,.8,.5,1,0,uv0,[0,0,0],.7)}}
+  if(EN.S.orbs){const n=1+EN.S.orbs,R=2.15*Math.sqrt(EN.area);for(let i=0;i<n;i++){const a=EN.spinA+i/n*TAU,x=P.x+Math.sin(a)*R,z=P.z+Math.cos(a)*R;const B=ENX.fireB();ebFlat(B[0],x,.8,z,2.1*B[2],2.1*B[2],Math.cos(a),-Math.sin(a),B[1],null,1);ebFlat(sh,x,.03,z,.8,.5,1,0,uv0,[0,0,0],.7)}}
   ENX.draw(sh,lit,uv0);
-  for(const q of EN.bolts){const a=Math.min(1,q.life*8);if(q.it!=null){ENX.item(q,a,sh,uv0);continue}ebFlat(EB.fx2,q.x-q.dx*q.sz*.22,.8,q.z-q.dz*q.sz*.22,q.sz,q.sz*.92,q.dx,q.dz,EFX[q.k][1],q.c||null,a)}
+  for(const q of EN.bolts){const a=Math.min(1,q.life*8);if(q.it!=null){ENX.item(q,a,sh,uv0);continue}if(ENX.bolt(q,a,uv0))continue;ebFlat(EB.fx2,q.x-q.dx*q.sz*.22,.8,q.z-q.dz*q.sz*.22,q.sz,q.sz*.92,q.dx,q.dz,EFX[q.k][1],q.c||null,a)}
   for(const q of EN.eb){ebFlat(sh,q.x,.04,q.z,.9,.9,1,0,uv0,[.25,0,0],1);ebFlat(EB.fx2,q.x-q.dx*q.sz*.2,.75,q.z-q.dz*q.sz*.2,q.sz,q.sz,q.dx,q.dz,EFX.bb[1],null,1)}
   for(const d of EN.drops){if(d.k==='xp'){const k=d.v>=9?1.5:d.v>=4?1.2:.9,s=.85*k,b=.12+Math.sin(d.t*4+d.x)*.08,f=W.f.wisp;ebUp(pr,d.x,b,d.z,s*f[2]/f[3],s,pUV('wisp'),d.v>=9?[1.25,1.1,.5]:null,1);continue}
     const k=d.k==='chest'?'chest':'heart',f=W.f[k],hh=k==='chest'?1.7:.9,p=k==='chest'?1+Math.sin(d.t*5)*.03:1;ebFlat(sh,d.x,.03,d.z,hh*1.2,hh*.6,1,0,uv0,[0,0,0],1);if(k==='chest'){ebUp(EB.glow,d.x,-.2,d.z-.1,3.2,3.4,uv0,[1,.78,.3],.55);ebUp(EB.glow,d.x,0,d.z-.1,.9,8,uv0,[1,.8,.35],.45)}ebUp(pr,d.x,k==='heart'?.2+Math.sin(d.t*4)*.08:0,d.z,hh*f[2]/f[3]*p,hh*p,pUV(k),null,1)}

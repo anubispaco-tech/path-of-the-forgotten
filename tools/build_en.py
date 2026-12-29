@@ -1,5 +1,5 @@
 """無盡雪原的 Gemini 原圖 → 技能圖示 i_s_*、聖光特效 fxholy、專屬武器 doll_en2
-用法：python3 tools/build_en.py <原圖資料夾>（ic5–ic8、gw3、fx4；打包在 J:\\claude Code\\Gemini\\pof_pack_en1.bin、en2.bin）"""
+用法：python3 tools/build_en.py <原圖資料夾>（ic5–ic8、gw3、fx4–fx7；打包在 J:\\claude Code\\Gemini\\pof_pack_en1.bin、en2.bin、pof_pack_fx5–7.bin）"""
 import sys,os,json,numpy as np,cv2
 from PIL import Image
 R=sys.argv[1]+'/';O=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';A=O+'assets/paint/'
@@ -19,9 +19,12 @@ names=[]
 for s,(n,ids) in IC.items():
     if not os.path.exists(R+s+'.png'):continue
     for k,q in zip(ids.split(),cells(rd(s),n,n,.05)):m=min(q.shape[:2]);Image.fromarray(cv2.resize(q[:m,:m],(144,144),interpolation=cv2.INTER_AREA)).save(A+f'i_s_{k}.webp',quality=86,method=6);names.append('s_'+k)
-f=rd('fx4').astype(np.float32);v=np.clip((f.max(-1)-16)/200,0,1)**.8   # 黑底去背：亮度當透明度，雪地上才顯色
-n=f.shape[0];e=np.minimum(np.abs((np.arange(n)*3/n)%1-0),1-np.abs((np.arange(n)*3/n)%1))*n/3;k=np.clip((e-3)/8,0,1);v*=k[None]*k[:,None]
-Image.fromarray(np.dstack([np.clip(f/np.maximum(v,.12)[...,None],0,255),v*255]).astype(np.uint8)).save(A+'fxholy.webp',quality=90,method=6)
+def vfx(src,out):   # 黑底去背：亮度當透明度，雪地上才顯色
+    if not os.path.exists(R+src+'.png'):return
+    f=rd(src).astype(np.float32);v=np.clip((f.max(-1)-16)/200,0,1)**.8;n=f.shape[0];q=(np.arange(n)*3/n)%1;e=np.minimum(q,1-q)*n/3;k=np.clip((e-3)/8,0,1);v*=k[None]*k[:,None]
+    Image.fromarray(np.dstack([np.clip(f/np.maximum(v,.12)[...,None],0,255),v*255]).astype(np.uint8)).save(A+out+'.webp',quality=90,method=6)
+for a_,b_ in(('fx4','fxholy'),('fx5','fxnecro'),('fx6','fxrange'),('fx7','fxmage')):vfx(a_,b_)
+if os.path.exists(A+'fxmage.webp'):m=Image.open(A+'fxmage.webp');n=m.width//3;m.crop((n*2,n*2,n*3,n*3)).save(A+'fxblade.webp',quality=90,method=6)
 g=rd('gw3').astype(np.float32);m=np.minimum(g[...,0],g[...,2])-g[...,1];a=1-np.clip((m-40)/150,0,1);al=a[...,None];c=np.clip((g-(1-al)*np.array([255,0,255]))/np.maximum(al,.05),0,255);sp=np.clip(np.minimum(c[...,0],c[...,2])-c[...,1],0,255)
 near=cv2.dilate((a<.5).astype(np.uint8),np.ones((9,9)))>0;c[...,0]-=sp*near*.8;c[...,2]-=sp*near*.8
 im=np.dstack([c,a*255]).clip(0,255).astype(np.uint8);im[a<.06]=0

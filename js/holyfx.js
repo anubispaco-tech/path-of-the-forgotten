@@ -5,10 +5,12 @@ const hfUV=i=>{const c=i%3,r=i/3|0,e=.004;return[c/3+e,1-(r+1)/3+e,(c+1)/3-e,1-r
 const HF_RIM=.8;   // 法陣外圈佔圖面的比例，讓畫出來的圈等於真正的範圍
 const hfLo=()=>SAVE.fxl==='lo';
 /* 短效圖：flat 貼地、up 直立（y 是底部） */
-function hfAdd(i,x,z,s,o){const L=EN.hf||(EN.hf=[]);if(L.length>(hfLo()?14:44))return;L.push(Object.assign({i,x,z,s,t:0,dur:.35,y:.1,a:1,g:.5,rot:0},o))}
+function hfAdd(i,x,z,s,o){if(!EB.hfU)return;const L=EN.hf||(EN.hf=[]);if(L.length>(hfLo()?14:44))return;L.push(Object.assign({i,x,z,s,t:0,dur:.35,y:.1,a:1,g:.5,rot:0},o))}
 function hfRing(x,z,r,w,a,c){const s=r*2/HF_RIM;ebFlat(EB.glowF,x,.05,z,s*.95,s*.95,1,0,[0,0,1,1],[1,.62,.18],.5*a);ebFlat(EB.hfF,x,.058,z,s,s,Math.cos(w),Math.sin(w),hfUV(0),c||null,a)}
-const _hfScene=ENX.scene;ENX.scene=()=>{_hfScene();const t=PT.tex.fxholy;ebNew('hfF',t,'mix',70,-.8);ebNew('hfW',t,'mix',4,-.1);ebNew('hfU',t,'mix',150,4.2);for(const k of['hfF','hfW','hfU'])EB[k].m.depthWrite=false;EB.hfU.m.depthTest=false};
-const hfHoly=()=>EN.cls==='paladin'&&EN.sch;
+/* 每個職業一張特效圖，進場時才載入 */
+const HF_TEX={paladin:'fxholy',mage:'fxmage',necro:'fxnecro',ranger:'fxrange'};let HF_CLS='';
+const _hfScene=ENX.scene;ENX.scene=()=>{_hfScene();const t=PT.tex[HF_TEX[EN.cls]]||PT.tex.fxholy;if(!t)return;ebNew('hfF',t,'mix',70,-.8);ebNew('hfW',t,'mix',4,-.1);ebNew('hfU',t,'mix',150,4.2);if(EN.cls==='ranger'&&PT.tex.fxblade)ebNew('hfS',PT.tex.fxblade,'mix',24,4.3);for(const k of['hfF','hfW','hfU','hfS'])if(EB[k])EB[k].m.depthWrite=false;EB.hfU.m.depthTest=false;HF_CLS=PT.tex[HF_TEX[EN.cls]]?EN.cls:'paladin'};
+const hfHoly=()=>HF_CLS==='paladin'&&(EN.sch==='holy'||EN.sch==='guard');
 /* 光柱：天譴、印記爆發 */
 const _hfDraw=ENX.draw;ENX.draw=(sh,lit,uv0)=>{const dt=G.paused?0:Math.min(.05,EN.dt||.016),S=EN.S;
   if(hfHoly()){let n=0;for(const k in S)if(ED.skills[k]&&ED.skills[k].s===EN.sch)n+=S[k];const R=1.35+Math.min(1,n/18)*.75,p=.5+.5*Math.sin(EN.t*3);   // 腳下聖光：技能越多越大越亮
