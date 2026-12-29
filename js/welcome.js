@@ -33,7 +33,7 @@ const _wEnter=enterRoom;enterRoom=function(n){const r=_wEnter(n);Promise.resolve
   else if(RUN.total>=30&&(n===11||n===21))toast(`已保存，剩 ${RUN.total-n+1} 間；想休息隨時按暫停`)});return r};
 
 /* ---------- 第一次回營地 ---------- */
-const _wHub2=renderHub;renderHub=function(){_wHub2();if(SAVE.coach===0&&!SAVE.camp&&G.mode==='hub'&&$('modal').hidden){SAVE.camp=1;save();
+const _wHub2=renderHub;renderHub=function(){_wHub2();if((SAVE.coach===0||SAVE.coach&&SAVE.runs)&&!SAVE.camp&&G.mode==='hub'&&$('modal').hidden){SAVE.camp=1;save();
   const li=(ic,t,d)=>{const e=h('div',{cls:'loot'},svg(ic),h('span',null,h('b',null,t),h('small',null,d)));return e};
   showModal(h('div',{cls:'resHead'},h('small',null,'營地'),h('h2',null,'倒下不會白費')),h('div',{cls:'resLoot wCamp'},li('weapon','裝備','點「換上最強」就好；金幣拿來強化，換裝會繼承'),li('xp','天賦','升級拿到的點數，按一下就能分配'),li('scroll','任務','地圖上的 NPC 和每日任務會給魂晶，拿來召喚裝備')),h('p',{cls:'lkNote',style:'text-align:center'},'哪裡亮紅點，就點哪裡。'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'知道了')))}};
 
