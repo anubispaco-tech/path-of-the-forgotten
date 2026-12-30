@@ -167,5 +167,5 @@ function updWorld(dt){if(room.g&&room.g.visible){
   if(room.rune)room.rune.rotation.z+=dt*.05;
   if(room.gateOpen>0&&room.gateOpen<1){room.gateOpen=Math.min(1,room.gateOpen+dt*1.4);const k=1-Math.pow(1-room.gateOpen,3);for(const d of room.doors)d.o.rotation.y=1.75*k*d.s;if(room.portal)room.portal.material.opacity=.85*room.gateOpen;shake=Math.max(shake,.05)}
   if(room.portal&&room.gateOpen>=1){room.portal.material.opacity=.7+Math.sin(G.time*3)*.15;if(Math.random()<.5)emit(rnd(-1,1),rnd(.2,2.2),-HZ-.2,room.theme.torch,1,.6,1,{up:.8})}}
-  if(hubG.visible&&hubChar){hubChar.mixer.update(dt);if(!$('tabLook').hidden&&!$('hub').hidden)hubChar.root.rotation.y+=dt*.7;const f=Math.sin(G.time*11)*.5+Math.sin(G.time*7.3)*.5;hubFire.a.scale.setScalar(2.5+f*.25);hubFire.b.scale.setScalar(1+f*.12);TORCH[0].intensity=2.1+f*.35;
+  if(hubG.visible&&hubChar){hubChar.mixer.update(dt);const f=Math.sin(G.time*11)*.5+Math.sin(G.time*7.3)*.5;hubFire.a.scale.setScalar(2.5+f*.25);hubFire.b.scale.setScalar(1+f*.12);TORCH[0].intensity=2.1+f*.35;
     if(Math.random()<.6)emit(rnd(-.25,.25),.5,rnd(-.25,.25),Math.random()<.5?'#7dff8a':'#d8ffd0',1,.6,1.1,{up:1.6,drag:.98})}}

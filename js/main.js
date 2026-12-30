@@ -37,7 +37,7 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(.05,clock.getDelta
   updWorld(dt);
   if(fxLightT>0){fxLightT-=dt;fxLight.intensity=Math.max(0,fxLight.intensity-dt*10)}
   shake=Math.max(0,shake-dt*1.6);updParts(dt);updRings(dt);updZaps(dt);updPops(dt);updMotes(dt,G.time);updFloats(dt);updCam(G.mode==='run'?Math.min(1,dt*6):1);
-  if(!window.__noRender)renderer.render(scene,camera)}
+  if(!window.__noRender&&!window.__scCover)renderer.render(scene,camera)}
 
 /* ================= 啟動 ================= */
 if(typeof dkCheck==='function')dkCheck();

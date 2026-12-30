@@ -27,5 +27,5 @@ for i,name in enumerate(m.getGlyphOrder()):
     face.load_glyph(i,freetype.FT_LOAD_NO_SCALE|freetype.FT_LOAD_NO_HINTING);ol=face.glyph._FT_GlyphSlot.contents.outline;FT_Outline_EmboldenXY(ctypes.byref(ol),SX,SY)
     C=[(ol.points[k].x-SX//2,ol.points[k].y-SY//2) for k in range(ol.n_points)]
     if len(C)==len(q.coordinates):q.coordinates=GlyphCoordinates(C);q.recalcBounds(g);hm[name]=(hm[name][0],q.xMin)
-m.flavor='woff2';m.save(R+'assets/fonts/title2.woff2')
-print(len(P),'片',len(got),'字',os.path.getsize(R+'assets/fonts/title2.woff2')//1024,'KB','缺',''.join(chr(c) for c in need-got if 0x4e00<=c<=0x9fff))
+m.flavor='woff2';m.save(R+'assets/fonts/title3.woff2')
+print(len(P),'片',len(got),'字',os.path.getsize(R+'assets/fonts/title3.woff2')//1024,'KB','缺',''.join(chr(c) for c in need-got if 0x4e00<=c<=0x9fff))
