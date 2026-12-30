@@ -36,11 +36,8 @@ svg{fill:currentColor}
 
 .ov{position:fixed;top:0;left:0;right:0;height:var(--vh,100%);z-index:40;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#0c0a12cc,#050408ee);
   padding:16px;padding-left:max(16px,var(--sl));padding-right:max(16px,var(--sr));animation:fadeIn .2s}
-.sheet{position:relative;width:min(100%,400px);max-height:86vh;overflow:auto;background:linear-gradient(#1a1622,#120f18);border-radius:10px;padding:22px 18px 18px;
+.sheet{position:relative;width:min(100%,400px);max-height:86vh;overflow:auto;background:linear-gradient(var(--goldD),var(--goldD)) left 6px top 6px/14px 2px no-repeat,linear-gradient(var(--goldD),var(--goldD)) left 6px top 6px/2px 14px no-repeat,linear-gradient(var(--goldD),var(--goldD)) right 6px bottom 6px/14px 2px no-repeat,linear-gradient(var(--goldD),var(--goldD)) right 6px bottom 6px/2px 14px no-repeat,linear-gradient(#1a1622,#120f18);border-radius:10px;padding:22px 18px 18px;
   box-shadow:0 0 0 1px #000,0 0 0 2px var(--line2),0 0 0 3px #000,0 24px 60px #000c}
-.sheet::before,.sheet::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--goldD);pointer-events:none}
-.sheet::before{left:6px;top:6px;border-right:0;border-bottom:0}
-.sheet::after{right:6px;bottom:6px;border-left:0;border-top:0}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
@@ -637,3 +634,8 @@ body.desk #enEv{width:340px}body.desk #enEv.bs{margin-top:6px}
 #enStorm i{position:absolute;left:-60%;top:-20%;width:220%;height:140%;background:repeating-linear-gradient(176deg,transparent 0 14px,rgba(255,224,160,.10) 16px 17px,transparent 21px 43px,rgba(80,46,16,.14) 47px 52px,transparent 60px 71px);animation:dsw .9s linear infinite}#enStorm i+i{animation-duration:1.5s;transform:scaleY(1.7);opacity:.7}
 @keyframes dsw{from{translate:0 0}to{translate:calc(var(--w,1)*22vw) 6px}}
 .tkM{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px}.tkM>div{padding:11px 2px;text-align:center;border-radius:9px;color:#fff}.tkM b{display:block;font-size:14px}.tkM small{font-size:12px;opacity:.85}.tkM .ok{box-shadow:inset 0 0 0 2px #e2b84d}
+
+/* 結算縮圖格（v1.21.1） */
+.lg{padding:10px 12px;border-radius:8px;background:var(--panel2);box-shadow:0 0 0 1px var(--line);animation:rise .3s both .3s}.lgH{display:flex;justify-content:space-between;font-size:14px;margin-bottom:9px}.lgH small{color:var(--mute)}
+.lgG{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.lgG .it.on{outline:2px solid #fff;outline-offset:2px}.lgN{margin:9px 0 0;font-size:13px;color:var(--mute);text-align:center}
+#result .resStats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#result .resStats>div{min-width:0;padding-left:2px;padding-right:2px}#result .resStats b{white-space:nowrap;font-size:clamp(15px,4.3vw,20px)}

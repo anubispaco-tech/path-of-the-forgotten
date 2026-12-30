@@ -9,7 +9,7 @@ body.paint .btn.pri{background:linear-gradient(#7fb84a,#3f7a2a 52%,#28521a);box-
 body.paint .btn.gold{background:linear-gradient(#e0ab48,#9a6a20 55%,#6a4512);box-shadow:inset 0 1px 0 #fff2c088,inset 0 -3px 0 #0005,0 0 0 1px #ffdf9a,0 0 0 2.5px #2c1c06,0 5px 12px #000a;text-shadow:0 1px 2px #3a2406}
 body.paint .btn.ghost{background:#120d1899;box-shadow:0 0 0 1px #7a5f3a}
 body.paint .sheet,body.paint .perkCards .pc,body.paint .box,body.paint .stg{border-radius:12px}
-body.paint .sheet{background:radial-gradient(ellipse at 50% 0,#33263c,#17101e 60%,#100b15);box-shadow:0 0 0 1px #000,0 0 0 3px #8a6a3a,0 0 0 4px #2a1a0a,0 0 0 5px #000,0 24px 60px #000c}
+body.paint .sheet{background:linear-gradient(var(--goldD),var(--goldD)) left 6px top 6px/14px 2px no-repeat,linear-gradient(var(--goldD),var(--goldD)) left 6px top 6px/2px 14px no-repeat,linear-gradient(var(--goldD),var(--goldD)) right 6px bottom 6px/14px 2px no-repeat,linear-gradient(var(--goldD),var(--goldD)) right 6px bottom 6px/2px 14px no-repeat,radial-gradient(ellipse at 50% 0,#33263c,#17101e 60%,#100b15);box-shadow:0 0 0 1px #000,0 0 0 3px #8a6a3a,0 0 0 4px #2a1a0a,0 0 0 5px #000,0 24px 60px #000c}
 body.paint .hubNav{background:linear-gradient(#241a2c,#0f0b14);box-shadow:0 -1px 0 #8a6a3a,0 -8px 20px #0009}
 body.paint .hubNav button svg{width:32px;height:32px;filter:grayscale(.35) brightness(.9)}
 body.paint .hubNav button.on svg{filter:none;transform:translateY(-3px) scale(1.12)}

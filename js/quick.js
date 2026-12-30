@@ -43,9 +43,7 @@ function quickRun(st,n,climb){if(RUN)return;const a={lvl:SAVE.lvl,xp:SAVE.xp,nm:
   if(nmState().max>a.nm)row('skull','#d86aff',`解鎖夢魘 ${nmState().max}`);
   if((SAVE.unl||[]).length>u0)row('lock','#8fe36a','解鎖了新內容');
   const gear=SAVE.inv.filter(i=>!had.has(i.id)),b=gearScore(baseStats()),D1=new Map(gear.map(g=>[g,gearDelta(g,b)]));gear.sort((x,y)=>D1.get(y).now-D1.get(x).now||y.r-x.r);
-  for(const g of gear.slice(0,12)){const r=D.RARITY[g.r],e=row(gearIc(g),r.col,`${r.n} · ${g.n}`,'Lv'+g.lv),tg=deltaTag(D1.get(g));if(tg)e.lastChild.prepend(tg)}
-  if(gear.length>12)row('sweep','#9a927e',`還有 ${gear.length-12} 件裝備放進背包`);
-  for(const r of SAVE.runes.slice(r0))row('rune',D.RUNES[r.sys].col,runeName(r));
+  {const g=lootGrid(gear,SAVE.runes.slice(r0),b);if(g)L.push(g)}
   const name=climb&&done>1?`${first.n} → ${last.n}`:last.n+(done>1?` ×${done}`:''),J=qkInfo(st),go=J.ok&&(J.free||J.left>0);
   showModal(h('div',{cls:'resHead'},h('small',null,'快速通關'),h('h2',null,st.name),h('p',{cls:'lkNote'},`${name} · 擊殺 ${kills}`)),h('div',{cls:'resLoot qkLoot'},...L),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>{closeModal();regionModal(st.id)}}},'返回'),go?h('button',{type:'button',cls:'btn pri',on:{click:()=>quickRun(st,1)}},J.free?`挑戰 ${J.df.n}`:`再一次（剩 ${J.left}）`):h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'好')));

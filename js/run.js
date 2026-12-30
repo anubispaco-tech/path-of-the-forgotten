@@ -175,8 +175,7 @@ function endRun(win){if(!RUN||RUN.ended)return;RUN.ended=true;G.paused=true;$('p
   $('resStats').replaceChildren(twr?h('div',null,h('b',null,twFloor(RUN.state==='won'?RUN.total:RUN.roomN)+' F'),h('span',null,'到達樓層')):h('div',null,h('b',null,`${done} / ${total}`),h('span',null,'通過房間')),h('div',null,h('b',null,RUN.kills),h('span',null,'擊殺')),h('div',null,h('b',null,'Lv '+RUN.rlv),h('span',null,'局內等級')),h('div',null,h('b',null,`${mm}:${String(ss).padStart(2,'0')}`),h('span',null,'用時')));
   const L=$('resLoot');L.replaceChildren();let d=0;const row=(icon,col,txt,val,cls)=>{const e=h('div',{cls:'loot'+(cls?' '+cls:''),style:`animation-delay:${(d++)*.07}s`},svg(icon),h('span',null,txt),val!=null?h('b',null,val):null);e.firstChild.style.color=col;L.append(e)};
   row('xp','#c38cff','帳號經驗','+'+xp);row('gold','#e2b84d','金幣','+'+gold);if(shards)row('shard','#bfe4ff','骨片','+'+shards);if(dust)row('dust','#8fa8ff','符文粉塵','+'+dust);if(crystals)row('crystal','#5affe6','魂晶','+'+crystals);
-  for(const g of gear){const r=D.RARITY[g.r];row(gearIc(g),r.col,`${r.n} · ${g.n}`,'Lv'+g.lv);const tg=SAVE.inv.includes(g)&&deltaTag(gearDelta(g));if(tg)L.lastChild.lastChild.prepend(tg)}
-  for(const r of runes){const R=D.RUNES[r.sys];row('rune',R.col,`${D.RUNE_TIERS[r.t-1]}${R.n}符文`,'T'+r.t)}
+  {const g=lootGrid(gear,runes);if(g)L.append(g)}
   if(SAVE.lvl>lv0)row('xp','#e2b84d',`等級提升至 ${SAVE.lvl}，獲得 ${SAVE.lvl-lv0} 天賦點`,null,'lvup');
   for(const m of D.MILESTONES)if(lv0<m.lv&&SAVE.lvl>=m.lv)row('xp','#ffa53a',`里程碑「${m.n}」：${m.d}`,null,'lvup');
   if(firstN&&st.first)row('xp','#8fe36a',st.first.text,null,'lvup');
