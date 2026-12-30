@@ -1,8 +1,8 @@
 /* 被遺忘者之路：介面外觀（v1.26）
  * 原則：介面是墓園裡的東西。大面板＝石板、主要按鈕＝骨片（全畫面只有一種最亮的東西）、次要＝木板、第三級＝石條、標題＝紅布
  * 不用：漸層色塊、金色細框、發光按鈕、標題上方的小字、中間點串接、字距拉開
- * 素材 assets/paint/uk_*.webp（tools/build_ui.py）；標題字體 assets/fonts/title.woff2（tools/build_font.py） */
-@font-face{font-family:"POF Title";src:url(../assets/fonts/title.woff2) format("woff2");font-display:swap}
+ * 素材 assets/paint/uk_*.webp（tools/build_ui.py）；標題字體 assets/fonts/title2.woff2（tools/build_font.py） */
+@font-face{font-family:"POF Title";src:url(../assets/fonts/title2.woff2) format("woff2");font-display:swap}
 :root{--fd:"POF Title","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--bone:#e2d5b0;--inkd:#2a2118;--ink:#e6decb;--mute:#a9ab9d;--dim:#7d8278;--gold:#d8b26a;--goldD:#7c6338;--fel:#a5cf74;--blood:#c4473c;--panel:#1a201e;--panel2:#232a27;--line:#39423d;--line2:#4c5750;
   --slab:url(../assets/paint/uk_slab.webp);--b1:url(../assets/paint/uk_bone.webp);--b2:url(../assets/paint/uk_wood.webp);--b3:url(../assets/paint/uk_slate.webp);--b4:url(../assets/paint/uk_iron.webp);--b5:url(../assets/paint/uk_moss.webp);--cl:url(../assets/paint/uk_cloth.webp)}
 /* ---------- 按鈕 ---------- */
@@ -19,11 +19,16 @@
 .sheet::-webkit-scrollbar{display:none}
 .resHead,.npcHead{margin-bottom:14px}
 .resHead{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.resHead h2{order:1;align-self:stretch;margin:0 -14px;padding:11px 34px 13px;border:1px solid transparent;border-image:var(--cl) 16 60 16 60 fill/12px 40px stretch;font-weight:400;font-size:25px;line-height:1.15;color:#f3e7cb!important;text-shadow:0 2px 0 #3a0f0f}
+.resHead{position:relative}.resHead h2{order:1;position:relative;z-index:1;margin:0;padding:11px 26px 14px;font-weight:400;font-size:26px;line-height:1.2;white-space:nowrap}
+.resHead:has(h2)::before,.perkHead::before{content:"";position:absolute;left:-14px;right:-14px;top:0;height:56px;border:1px solid transparent;border-image:var(--cl) 16 60 16 60 fill/12px 40px stretch;filter:drop-shadow(0 3px 3px #0009)}
 .resHead small{order:2;font-family:var(--fb);font-size:13px;color:var(--mute);margin:0}
 .resHead p{order:3}
 .itemCard h2,.itemCard b{font-weight:400}
 h2,h3,h4,.tabTitle h3,.stg h4,.logo h1,.stageTag b,.slot b,.tal b,.ptsBox b,.msC strong,.npcBtn b,.pc b,#banner b{font-weight:400}
+/* ---------- 立體字：骨金漸層＋深色描邊＋落影（只給標題） ---------- */
+.resHead h2,.perkHead h2,.npcHead h2,.tabTitle h3,.stg h4,.ending h2,.itemCard h2{background:linear-gradient(#fff7dc 16%,#ecd6a0 50%,#b88c4c 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(1px 0 0 #1f0d0a) drop-shadow(-1px 0 0 #1f0d0a) drop-shadow(0 -1px 0 #1f0d0a) drop-shadow(0 2px 0 #1f0d0a)}
+.btn.gold,.btn.ghost,.btn,.stageTag b,.modeG .mt b,.c,.hubNav button,.enRg b,.enCls b,.tkM b,.dgC b,.slot b,.pc b,.qst b,.idle b,.npcBtn b,.msC strong,.actc b{text-shadow:1px 0 0 #100c09,-1px 0 0 #100c09,0 -1px 0 #100c09,0 2px 0 #100c09}
+.btn.pri{text-shadow:0 1px 0 #fff9}
 /* ---------- 列：刻在石面上的橫槽，不是一張張卡片 ---------- */
 .qst,.idle,.npcBtn,.ptsBox,.wTel,.wNote,.msC,.tkInfo,.rkRow,.rates div,.loot,.enSc>div,.enBd>div,.tkM>div,.para,.afBook>div,.rkSet>div,.resStats div,.perkList .li,.npcSay,.cmpT,.arRule,.qkBox,.lkA{border-radius:0;background:#0b0f0d73;box-shadow:inset 0 2px 3px #0009,0 1px 0 #ffffff14}
 .qst.bonus,.npcBtn.ready{background:#3b2f1a80;box-shadow:inset 0 2px 3px #0009,0 1px 0 #d8b26a40}
@@ -72,7 +77,7 @@ body.paint .pl svg,.mogC svg,.mogC i{width:100%;max-width:74px;height:auto;aspec
 .pc.evo::before{display:none}
 .pc b{font-size:20px;color:var(--bone)}
 body.paint .pc .ic svg,body.paint .bxIc svg,body.paint .itemCard .gi{border-radius:0;box-shadow:0 0 0 2px #0b0d0c,0 0 0 4px var(--pc,var(--rc,#5b4630))}
-.perkHead{display:flex;flex-direction:column;align-items:center}.perkHead h2{order:1;margin:0;padding:12px 46px 14px;border:1px solid transparent;border-image:var(--cl) 16 60 16 60 fill/12px 42px stretch;font-size:26px;line-height:1.15;color:#f3e7cb;text-shadow:0 2px 0 #3a0f0f}
+.perkHead{position:relative;display:flex;flex-direction:column;align-items:center;width:max-content;max-width:100%;margin-inline:auto}.perkHead h2{order:1;position:relative;z-index:1;margin:0;padding:11px 34px 14px;font-size:27px;line-height:1.2;white-space:nowrap}
 .perkHead small{order:2;color:var(--mute);margin-top:6px;font-size:13px}
 /* ---------- 戰鬥 ---------- */
 body.paint .hpbar{border-radius:0;height:20px;box-shadow:0 0 0 2px #131514,0 0 0 4px #4b504d,0 0 0 5px #0a0c0b}body.paint .hpbar span{line-height:20px;font-family:var(--fd);font-weight:400;font-size:14px}
@@ -140,3 +145,34 @@ body.desk .perkCards>.pc::after{left:22px;top:20px}
 body.desk .mt em,.mt i.tag{border-radius:0}
 .enStrip b i{background:none;color:var(--mute);padding:0;margin-left:8px;font:400 13px var(--fb)}
 .stg{grid-template-columns:minmax(0,1fr) auto}.stg .seg{max-width:100%}.stg .seg button{padding:6px 9px}.stg>*{min-width:0}
+/* ========== v1.27：稀有度石框、場景圖框、收邊 ========== */
+.it.q1{background-image:url(../assets/paint/uk_slot1.webp)}.it.q2{background-image:url(../assets/paint/uk_slot2.webp)}.it.q3{background-image:url(../assets/paint/uk_slot3.webp)}.it.q4{background-image:url(../assets/paint/uk_slot4.webp)}.it.q5{background-image:url(../assets/paint/uk_slot5.webp)}
+body.paint .it{padding:15%}body.paint .it svg{box-shadow:0 0 0 1px #0a0c0b}
+.it em{right:9%;bottom:7%;font-family:var(--fd);font-weight:400;font-size:14px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 4px #000}
+.it .dl{top:-3px;right:-2px;padding:1px 5px 2px;background:#0f1412f2;font-size:12px}.it.eq::after{left:9%;top:6%;font-family:var(--fd);font-weight:400;font-size:15px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+body.paint .slot.q1 .gi{background-image:url(../assets/paint/uk_slot1.webp)!important}body.paint .slot.q2 .gi{background-image:url(../assets/paint/uk_slot2.webp)!important}body.paint .slot.q3 .gi{background-image:url(../assets/paint/uk_slot3.webp)!important}body.paint .slot.q4 .gi{background-image:url(../assets/paint/uk_slot4.webp)!important}body.paint .slot.q5 .gi{background-image:url(../assets/paint/uk_slot5.webp)!important}
+body.paint .pl.r1 svg{background-image:url(../assets/paint/uk_slot1.webp)}body.paint .pl.r2 svg{background-image:url(../assets/paint/uk_slot2.webp)}body.paint .pl.r3 svg{background-image:url(../assets/paint/uk_slot3.webp)}body.paint .pl.r4 svg{background-image:url(../assets/paint/uk_slot4.webp)}body.paint .pl.r5 svg{background-image:url(../assets/paint/uk_slot5.webp)}
+/* 升級與選裝卡：框的石頭顏色就是稀有度 */
+.pc,#enCh .pc.gc,body.paint .pc.r-r,body.paint .pc.r-e,body.paint .pc.r-l,body.paint .pc.r-m{border:1px solid transparent;padding:26px 28px 24px;border-image:var(--slab) 76 76 76 76 fill/34px 34px stretch;background:none}
+body.paint .pc.r-r{border-image:url(../assets/paint/uk_card2.webp) 57 57 57 57 fill/34px 34px stretch}body.paint .pc.r-e{border-image:url(../assets/paint/uk_card3.webp) 57 57 57 57 fill/34px 34px stretch}body.paint .pc.r-l,body.paint .pc.evo{border-image:url(../assets/paint/uk_card4.webp) 57 57 57 57 fill/34px 34px stretch}body.paint .pc.r-m{border-image:url(../assets/paint/uk_card5.webp) 57 57 57 57 fill/34px 34px stretch}
+.pc em{right:28px;top:24px}
+body.paint .pc .ic svg{box-shadow:0 0 0 2px #0a0c0b}
+.gcT{gap:8px}.gcT strong,.gcT .up,.gcT .new,.gcT .eq{border:1px solid transparent;border-radius:0;background:none;padding:4px 14px 5px;font:400 14px var(--fd);color:#f2ead2;text-shadow:0 1px 0 #000,0 0 2px #000;border-image:var(--b5) 14 60 14 60 fill/6px 16px stretch}
+.gcT .new{border-image-source:var(--cl)}.gcT .eq{border-image-source:var(--b4)}
+.gcT small{white-space:nowrap}
+#enCh .gc>.ic,.pc>.ic{margin-top:2px}
+/* 場景與職業圖：畫裝進石框裡，選中換骨框 */
+.enRg button,.tkM>div,.enCls button,.dgC button{border:11px solid transparent!important;border-image:url(../assets/paint/uk_slot.webp) 33 33 33 33/11px 11px stretch!important;box-shadow:none!important;outline:0!important;
+  background:linear-gradient(#0000 36%,#070908b0 66%,#070908f2) border-box,var(--im) 50% 30%/cover no-repeat border-box #131916!important}
+.enRg .on,.enCls .on,.dgC .on,.tkM .ok{border-image:url(../assets/paint/uk_slotb.webp) 42 42 42 42/13px 13px stretch!important}
+.tkM>div{min-height:104px;padding:2px 0 4px}.tkM b{font-weight:400;font-size:15px;white-space:nowrap}
+.tkM .ok::after{right:-6px;top:-6px;background:#5a6f35;border-radius:0;transform:rotate(-6deg)}
+.dgC b{font-weight:400}
+.enTr button{border:1px solid transparent;background:none;box-shadow:none;border-image:url(../assets/paint/uk_plate.webp) 40 40 40 40 fill/12px 12px stretch;font-family:var(--fd)}
+/* 角色場景與下方清單之間：一根石樑，清單從石樑下面捲進去 */
+body:not(.desk) .hubBody .tab:not(#tabStage){border-top:27px solid transparent;border-image:url(../assets/paint/uk_ledge.webp) 65 0 0 0/27px 0 0 0 stretch;background:linear-gradient(#0c100e,#121715 46px) padding-box}
+body:not(.desk) .hubBody .tab:not(#tabStage)::before{content:"";position:sticky;top:-12px;display:block;height:20px;margin:-12px -16px -8px;z-index:4;pointer-events:none;background:linear-gradient(#050706e6,#05070600)}
+.enCls b,.dgC b,.dgC button{white-space:nowrap}.dgC button{font-size:14px!important}
+.perkHead::before{left:-4px;right:-4px}
+#enCh .perkBox,.perkBox{justify-items:center}
+.msC,.msC.on{border:1px solid transparent;border-image:url(../assets/paint/uk_iron.webp) 24 30 fill/8px 12px stretch;background:none;box-shadow:none;padding:11px 16px}

@@ -15,5 +15,17 @@ for f in sorted(glob.glob(sys.argv[1]+'/files/*400-normal*.woff2'),key=len):
     for x in('GSUB','GPOS','GDEF','vhea','vmtx','VORG','BASE','STAT','gasp','DSIG'):
         if x in t:del t[x]
     p=f'/tmp/_f{len(P)}.ttf';t.save(p);P.append(p);got|=k
-m=Merger().merge(P);m.flavor='woff2';m.save(R+'assets/fonts/title.woff2')
-print(len(P),'片',len(got),'字',os.path.getsize(R+'assets/fonts/title.woff2')//1024,'KB','缺',''.join(chr(c) for c in need-got if 0x4e00<=c<=0x9fff))
+m=Merger().merge(P);m.save('/tmp/_m.ttf')
+# 加粗：原字筆畫太細，標題看起來扁（v1.27）。需要 pip install freetype-py
+import ctypes,freetype
+from freetype.raw import FT_Outline_EmboldenXY
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+SX,SY=38,28;m=TTFont('/tmp/_m.ttf');face=freetype.Face('/tmp/_m.ttf');g=m['glyf'];hm=m['hmtx']
+for i,name in enumerate(m.getGlyphOrder()):
+    q=g[name]
+    if q.isComposite() or q.numberOfContours<=0:continue
+    face.load_glyph(i,freetype.FT_LOAD_NO_SCALE|freetype.FT_LOAD_NO_HINTING);ol=face.glyph._FT_GlyphSlot.contents.outline;FT_Outline_EmboldenXY(ctypes.byref(ol),SX,SY)
+    C=[(ol.points[k].x-SX//2,ol.points[k].y-SY//2) for k in range(ol.n_points)]
+    if len(C)==len(q.coordinates):q.coordinates=GlyphCoordinates(C);q.recalcBounds(g);hm[name]=(hm[name][0],q.xMin)
+m.flavor='woff2';m.save(R+'assets/fonts/title2.woff2')
+print(len(P),'片',len(got),'字',os.path.getsize(R+'assets/fonts/title2.woff2')//1024,'KB','缺',''.join(chr(c) for c in need-got if 0x4e00<=c<=0x9fff))
