@@ -362,8 +362,19 @@ body.desk .gaX{position:relative;height:calc((var(--vh,100vh) - 170px)/var(--dz,
 .scBk{position:sticky;top:0;align-self:flex-start;z-index:3;height:42px;margin-bottom:-42px;padding:0 14px 2px 10px;border:1px solid transparent;border-image:url(../assets/paint/uk_plate.webp) 40 fill/12px stretch;background:none;color:#eee3cb;font:400 16px var(--fd);filter:drop-shadow(0 3px 3px #000a)}.scBk::before{content:"";display:inline-block;width:8px;height:8px;margin:0 7px 2px 4px;border:solid currentColor;border-width:3px 0 0 3px;transform:rotate(-45deg)}.scBk:active{transform:translateY(3px)}
 .scn .arenaC{display:flex;flex-direction:column;flex:1;gap:9px;padding:0;background:none!important;box-shadow:none!important;border:0;min-height:0}.scn .arenaC::before,.scn .arenaC::after{display:none}.scn .arenaC>.ch{order:-2;text-align:center;color:#eee2cc;text-shadow:0 1px 3px #000}.scn .arenaC>h4{order:-2;margin:-8px 0 auto;padding-bottom:36vh}.scn .arenaC>p{margin:0;text-align:center;color:#eee2cc;text-shadow:0 1px 3px #000}.scn .arenaC .diffSeg{align-self:center}.scn .arenaC>.btn{min-height:56px;font-size:22px;margin:0}
 .scn .arRule{background:linear-gradient(90deg,#070a09c4,#070a0980)}
-body.desk #modal.scn{background:#050706c9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}body.desk .scn>.scW,body.desk .scn #modalBox{inset:3vh auto 3vh 50%;width:540px;margin-left:-270px;transform:none}body.desk .scn #modalBox{padding:22px 26px}
-body.desk .scn>.scW:not(.pass){box-shadow:0 0 0 3px #0b0d0c,0 0 0 7px #55605b,0 0 0 10px #0b0d0c,0 20px 60px #000}
+/* 電腦版：左場景、右選項。和 .sheet 一樣跟著 --dz 放大，尺寸都除回來，任何視窗大小都不會超框 */
+body.desk #modal.scn{background:#050706c9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);--W:min(1040px,calc(94vw/var(--dz,1)));--H:min(680px,calc(92vh/var(--dz,1)));--L:calc(var(--W)*.45)}
+body.desk .scn>.scW,body.desk .scn #modalBox{zoom:var(--dz,1);inset:auto;left:50%;top:50%;width:var(--W)!important;height:var(--H);max-height:none;margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:none}
+body.desk .scn>.scW .scS{right:calc(100% - var(--L))}body.desk .scn>.scW .scFx{right:calc(100% - var(--L))}
+body.desk .scn>.scW{--pb:12%;--bf:24%}body.desk #modal.scn>.scW .scBoss{height:37cqh;bottom:20cqh}
+body.desk .scn>.scW .scShade{background:linear-gradient(#050706b8,#05070600 26%,#05070600 74%,#060807d9)}body.desk .scn>.scW .scLow{display:none}body.desk .scn>.scW .scBg,body.desk .scn>.scW .scFg{top:-6%;height:116%}
+body.desk .scn #modalBox{border:1px solid transparent;border-image:var(--slab) 76 76 76 76/40px stretch;padding:34px 40px 34px calc(var(--L) + 26px);background:linear-gradient(90deg,#0000 var(--L),#0a0d0c var(--L),#141917 calc(var(--L) + 10px),#121715);justify-content:center;gap:4px;scrollbar-width:none;filter:drop-shadow(0 18px 30px #000)}
+body.desk .scn #modalBox .resHead,body.desk .scn .arenaC>h4,body.desk .scn .arenaC>.ch{position:absolute;left:0;width:var(--L);padding:0;margin:0;text-align:center}body.desk .scn #modalBox .resHead{top:78px}body.desk .scn .arenaC>.ch{top:76px}body.desk .scn .arenaC>h4{top:96px}
+body.desk .scBk{position:absolute;left:30px;top:28px;margin:0}
+body.desk .scn .arenaC{position:static;flex:none;gap:13px}
+body.desk .scn .enNote{font-size:14.5px;line-height:1.6}body.desk .scn .enRg button{min-height:104px}body.desk .scn .enCls button{min-height:132px}body.desk .scn .dgC button{min-height:112px}body.desk .scn .tkM>div{min-height:112px}body.desk .scn #modalBox .dgUl{font-size:14.5px;line-height:1.6}
+body.desk .scn #modalBox .row{margin-top:8px}body.desk #modal.scn .scW.pass{z-index:1}
+@media (max-width:980px){body.desk #modal.scn{--L:calc(var(--W)*.4)}}
 /* 標題 */
 #title>.scW{z-index:0}#title>:not(.scW){position:relative;z-index:1}.ttl{--pb:20%;--bf:42%}
 /* 第一次提示 */
@@ -374,3 +385,20 @@ body.desk .scn>.scW:not(.pass){box-shadow:0 0 0 3px #0b0d0c,0 0 0 7px #55605b,0 
 #modal[data-sc=colo]>.scW .scBoss{bottom:55cqh;height:25cqh}#modal[data-sc=trial] .resHead{padding-bottom:36vh}
 body.desk #tabGacha.sc{overflow:hidden}
 .scn #modalBox .row .btn.pri{min-height:56px;font-size:22px}
+/* ================= 戰鬥血條：鐵框、血液質感、等級徽章 ================= */
+body.paint .hpWrap{position:relative;padding-left:calc(max(10px,var(--sl)) + 54px);padding-top:9px}
+.hpWrap .xpWrap>b{position:absolute;left:max(8px,var(--sl));top:2px;width:58px;height:58px;margin:0;display:grid;place-items:center;text-align:center;white-space:normal;word-spacing:40px;padding:0 6px 1px;background:url(../assets/paint/uk_ring.webp) 50%/100% 100% no-repeat;font:400 17px/.95 var(--fd);color:#fff0c9;text-shadow:0 2px 0 #000,0 0 4px #000;z-index:2;filter:drop-shadow(0 3px 3px #000b)}
+body.paint .hpbar{height:28px;max-width:430px;border:1px solid transparent;border-image:url(../assets/paint/uk_plate.webp) 34 40/7px 9px stretch;border-radius:0;box-shadow:0 3px 5px #0009;background:linear-gradient(#050302,#1d0c0a) padding-box;background-clip:padding-box;overflow:visible}
+body.paint .hpbar i{top:5px;bottom:5px;left:7px;max-width:calc(100% - 14px)}
+body.paint #hpFill,body.paint #enHp,#enHp{background:linear-gradient(#ffc4ad 0 7%,#ffffff2e 8% 34%,#0000 35% 66%,#2a040480),url(../assets/paint/fog_r.webp) 0 50%/230px 46px,linear-gradient(#d0402f,#a02219 55%,#6d1010)!important;box-shadow:inset -2px 0 0 #ffb79a,2px 0 7px #ff5a3a88}
+body.paint .hpbar span{line-height:27px;font-size:15px;color:#fff6e4;text-shadow:1px 0 0 #1a0505,-1px 0 0 #1a0505,0 -1px 0 #1a0505,0 2px 0 #1a0505}
+.hpWrap .xpWrap{display:block;margin:3px 0 0;max-width:400px;padding:0 6px}
+.hpWrap .xpbar2{height:9px;margin:0;border-radius:0;background:#050708;box-shadow:0 0 0 2px #171a19,0 0 0 3px #59605c,0 0 0 4px #0a0c0b;overflow:hidden}
+#xpFill,#enXp{background:linear-gradient(#e4f6ff 0 14%,#0000 15% 60%,#06203a88),url(../assets/paint/fog_i.webp) 0 50%/180px 26px,linear-gradient(90deg,#2f7ed0,#6cc4ff)!important}
+body.desk #hud .hpWrap,body.desk #enTop .hpWrap{max-width:480px}
+.stageTag b{background:linear-gradient(#fffbe9,#ecd49a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(1px 0 0 #120c08) drop-shadow(-1px 0 0 #120c08) drop-shadow(0 2px 0 #120c08)}
+@media (max-height:700px){body.desk .scn #modalBox{padding-top:26px;padding-bottom:24px;gap:2px}body.desk .scn .enRg button{min-height:84px}body.desk .scn .enCls button{min-height:112px}}
+body.paint .perkRow{padding-top:9px}
+/* 首領血條同一套質感 */
+body.paint #bossBar .bb,#enBoss .bb{height:15px;border-radius:0;background:linear-gradient(#050302,#1d0c0a);box-shadow:0 0 0 2px #171a19,0 0 0 4px #626a66,0 0 0 5px #0a0c0b,0 4px 5px 4px #0007}
+body.paint #bossBar .bb i,#enBH{background:linear-gradient(#ffe0ae 0 8%,#ffffff2b 9% 34%,#0000 35% 66%,#2a100480),url(../assets/paint/fog_r.webp) 0 50%/220px 36px,linear-gradient(#e07a2c,#a8401a 55%,#6d1f0c)!important}
