@@ -153,4 +153,4 @@ Object.assign(LOOK_AR,{en_mage:['wfrost'],en_paladin:['whammer'],en_necro:['wscy
 /* 握點 g（由上往下的比例）、放大 s、握把左右位置 x、角度 a（站、走、攻擊） */
 const DOLL_ENP={whammer:{g:.42,s:1.18,a:[16,24,58]},wfrost:{g:.46,s:1.08,a:[13,19,36]},wscythe:{g:.4,s:1.08,x:.7,a:[4,10,44]},wbow:{g:.5,s:.95,x:.5,a:[12,16,26]}};
 if(PT.meta.doll){const M=PT.meta.doll;for(const k in DOLL_EN){M.f['w_'+k]=DOLL_EN[k];M.weap[k]=Object.assign({h:1},DOLL_ENP[k])}}
-const _enE=enEnd;enEnd=function(win){const c=EN&&EN.cls,go=EN&&EN.state!=='end'&&win&&!EN.cont,lv=EN&&EN.rg==='lava';_enE(win);if(go){const n=lookGrant((lv?'lv_':'en_')+c);if(n.length)EN.gift=n.join('、')}};
+const _enE=enEnd;enEnd=function(win){const c=EN&&EN.cls,go=EN&&EN.state!=='end'&&win&&!EN.cont,lv=EN&&({lava:'lv_',desert:'ds_'})[EN.rg];_enE(win);if(go){const n=lookGrant((lv||'en_')+c);if(n.length)EN.gift=n.join('、')}};

@@ -22,7 +22,7 @@ E.regions={
       w(['lavahound',4],['magslime',2],['firecult',1.6],['ashbat',3]),w(['ashskel',4],['ashbat',3],['lavaimp',1.3],['obsknight',1.4]),w(['ashbat',3],['firecult',1.8],['lavaimp',1.4],['maggolem',.6],['ashskel',4]),w(['lavahound',3],['magslime',3],['obsknight',2],['lavaimp',1.6],['maggolem',.8]),
       w(...S,['magslime',2]),w(['lavahound',4],['ashbat',4],['firecult',2]),w(['obsknight',3],['lavaimp',1.8],['magslime',3],['maggolem',.8]),w(['ashbat',5],['lavahound',3],['lavaimp',1.8]),w(['maggolem',1.4],['obsknight',2.4],['firecult',2.2],['ashskel',4]),
       w(['ashbat',5],['lavahound',4]),w(['maggolem',1.6],['magslime',4],['lavaimp',2],['firecult',2]),w(['obsknight',3],['lavahound',4],['firecult',2.4],['ashbat',3]),w(['maggolem',2],['lavaimp',2.4],['ashbat',4],['obsknight',2]),w(['maggolem',2],['lavahound',4],['firecult',2.6],['magslime',3],['lavaimp',2]),w(['obsknight',2],['ashbat',4],['lavahound',3],['maggolem',1])],
-    pool:['magmaking','salamander','demonR'],last:'magmaking',bg:'#0c0605'}};
+    pool:['magmaking','salamander','demonR'],last:'magmaking',k:[1.28,1.25],bg:'#0c0605'}};
 Object.assign(E.decoC,{basalt:{r:.95,h:3.4},vspire:{r:1.0,h:5.4,glow:'#ff7a2a'},burnt:{r:.42,h:5.2},obsid:{r:.75,h:3.2},vent:{r:1.15,h:2.7,glow:'#ff7a2a'},lavarock:{r:.95,h:2.7,glow:'#ff6a1a'},skulls:{r:.75,h:1.9,glow:'#ff8a3a'},vribs:{r:1.2,h:2.9},varch:{r:.6,h:5.4,glow:'#ff7a2a'},vbraz:{r:.4,h:3.1,glow:'#ffa04a'},vstatue:{r:.8,h:4.6},vsword:{r:.45,h:3.4}});
 Object.assign(E.moves,{magmaking:['quakes','erupt','cross','meteor','summon'],salamander:['breath','charge','erupt','ring'],demonR:['fan','circles','leap','spiral']});
 Object.assign(D.ENEMIES,{magmaking:{n:'熔岩之王 · 伊格納斯',boss:1},salamander:{n:'熔心巨蜥 · 薩拉曼',boss:1}});

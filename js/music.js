@@ -15,7 +15,7 @@ function bgmTick(){const c=SFX.ctx;if(!c||c.state!=='running')return;const k=bgm
     bgmStop(k==='boss'?.5:1.6);const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=BGM.buf[k];s.loop=true;s.loopStart=.15;s.loopEnd=.15+BGM_L[k];if(!BGM.out){BGM.lp=c.createBiquadFilter();BGM.lp.type='lowpass';BGM.lp.frequency.value=18000;BGM.out=c.createGain();BGM.out.gain.value=BGM.vol;BGM.lp.connect(BGM.out);BGM.out.connect(c.destination)}
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(k==='boss'?.12:1.8));s.connect(g);g.connect(BGM.lp);s.start(t,.15);BGM.cur={s,g};BGM.k=k;BGM.use=BGM.use.filter(x=>x!==k).concat(k)}
   if(BGM.lp){const p=(G.mode==='run'||G.mode==='endless')&&G.paused&&!(typeof EN!=='undefined'&&EN&&EN.intro);if(p!==BGM.p){BGM.p=p;BGM.lp.frequency.setTargetAtTime(p?700:18000,c.currentTime,.15);BGM.out.gain.setTargetAtTime(BGM.vol*(p?.7:1)*(G.mode==='hub'?1:.9),c.currentTime,.2)}}
-  /* 首領曲先備好，登場時才不會慢半拍 */if((k==='snow'||k==='stage'||k==='lava')&&BGM.use.length<2)bgmLoad('boss')}
+  /* 首領曲先備好，登場時才不會慢半拍 */if((k==='snow'||k==='stage'||k==='lava'||k==='desert')&&BGM.use.length<2)bgmLoad('boss')}
 setInterval(bgmTick,200);
 function bgmSet(v){SAVE.bgm=v;save();bgmTick();bgmSync()}
 const bgmRow=()=>h('div',{cls:'qrow bgmRow'},h('span',null,'音樂'),h('div',{cls:'seg'},...[['1','開'],['0','關']].map(([v,n])=>h('button',{type:'button','data-v':v,on:{click:()=>bgmSet(v==='1')}},n))));

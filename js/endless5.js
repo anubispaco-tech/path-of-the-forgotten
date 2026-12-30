@@ -6,8 +6,8 @@ Object.assign(PT.cfg.bossFace,{magmaking:'magmaking',salamander:'salamander'});O
 const RG={k:'',sel:'snow',snM:JSON.parse(JSON.stringify(SN_M)),tint:EN_TINT.slice(),cls:''};
 const RG_TINT={lava:[[0,[1.12,1.0,.94],0],[5,[1.0,.88,.82],0],[9,[.90,.76,.70],0],[13,[.98,.74,.64],.1],[16,[1.0,.66,.56],.3],[19,[1.05,.56,.46],.55],[99,[1.0,.5,.42],.7]]};
 const rgNow=()=>ED.regions[RG.k||'snow'],rgLava=()=>RG.k==='lava';
-function rgSet(k){if(!ED.regions[k])k='snow';RG.k=k;const r=ED.regions[k];ED.waves=r.waves;ED.boss.pool=r.pool;ED.deco.length=0;ED.deco.push(...r.deco);const M=k==='lava'?VO_M:RG.snM;Object.assign(SN_M,{w:M.w,h2:M.h2,f:M.f,b:M.b});EN_TINT.length=0;EN_TINT.push(...(RG_TINT[k]||RG.tint))}
-enChars=()=>{const r=rgNow(),L=[...r.chars,...r.pool];if(rgLava()&&RG.cls==='necro')L.push('minion','courtnec','golem','wyrm');return[...new Set(L)]};
+function rgSet(k){if(!ED.regions[k])k='snow';RG.k=k;const r=ED.regions[k];ED.waves=r.waves;ED.boss.pool=r.pool;ED.deco.length=0;ED.deco.push(...r.deco);const M={lava:VO_M,desert:DS_M,throne:TH_M}[k]||RG.snM;Object.assign(SN_M,{w:M.w,h2:M.h2,f:M.f,b:M.b});EN_TINT.length=0;EN_TINT.push(...(RG_TINT[k]||RG.tint))}
+enChars=()=>{const r=rgNow(),L=[...r.chars,...r.pool];if(RG.k!=='snow'&&RG.cls==='necro')L.push('minion','courtnec','golem','wyrm');return[...new Set(L)]};
 /* 火山地面：灰燼取代積雪，裂縫裡的岩漿一明一暗 */
 const RG_GF=EN_GF.replace('uniform float uB;','uniform float uB;uniform float uT2;').replace(/float s=smoothstep[\s\S]*?s\*\.62\);/,`float s=smoothstep(.46,.74,ns(p*.075+9.)*.66+ns(p*.22+3.)*.34);float hot=clamp((c.r-c.b*1.25)*5.,0.,1.);vec3 ash=vec3(.34,.31,.30)*(.72+.3*ns(p*1.1)+.12*ns(p*4.3));c=mix(c,ash,s*.5);
   float vn=abs(ns(p*.16+vec2(3.,7.))-.5)+abs(ns(p*.55)-.5)*.35;float vein=smoothstep(.055,.0,vn)*(1.-s*.6);float pu=.65+.35*sin(uT2*1.3+ns(p*.3)*9.);`).replace(/float w=ns\([\s\S]*?s\*\(smoothstep[^;]*;/,'').replace('c*=uT;','c*=uT;c+=vec3(1.,.34,.06)*(hot*(1.-s)*.55*pu+vein*.62*pu)+vec3(.5,.10,.02)*smoothstep(.14,.0,vn)*.28*pu;').replace('vec3(.03,.035,.07)','vec3(.07,.022,.015)');
@@ -15,7 +15,7 @@ const _5Scene=enScene;enScene=function(){_5Scene();if(!rgLava())return;const o=E
 enAssets=(f=>function(cls){RG.cls=cls;const r=rgNow();return Promise.all([f(cls),...(rgLava()?[ptLoad(r.floor,{mip:1,rep:'r'}),ptLoad(r.tex),ptLoad('lavapool')]:[])])})(enAssets);
 const _5Start=enStart;enStart=function(cls,sv){rgSet(sv?sv.rg||'snow':RG.sel);_5Start(cls,sv)};
 const _5New=enNew;enNew=function(c,sv){const o=_5New(c,sv);o.rg=RG.k;o.lp=[];return o};
-const _5Add=enAdd;enAdd=function(id,x,z,o){const e=_5Add(id,x,z,o);if(rgLava()&&id!=='goblin'){e.hp=e.max=e.hp*1.28;e.dmg*=1.25}return e};   // 進階地區：血 +28%、傷害 +25%
+const _5Add=enAdd;enAdd=function(id,x,z,o){const e=_5Add(id,x,z,o);const q=rgNow().k;if(q&&id!=='goblin'){e.hp=e.max=e.hp*q[0];e.dmg*=q[1]}return e};   // 進階地區：血 +28%、傷害 +25%
 const _5Clean=enClean;enClean=function(){const l=rgLava()&&EN;_5Clean();if(l)for(const k of['vprops','floor_volcano','lavapool'])if(PT.tex[k])PT.tex[k].dispose()};
 
 /* ================= 2. 岩漿池與噴發 ================= */
@@ -49,7 +49,7 @@ const _5Boss=enBossAI;enBossAI=function(e,dt,d,ux,uz,sp){const m=e.st;if(m!=='qu
     if(e.k<n&&e.t>=e.k*.62*f){e.k++;e.atkT=.6;const a=Math.atan2(P.x+(EN.mvx||0)*.35-e.x,P.z+(EN.mvz||0)*.35-e.z)+(e.k>2?rnd(-.3,.3):0),x=e.x,z=e.z;for(let i=1;i<=8;i++)enLater(i*.075*f,()=>EN&&e.st!=='dead'&&lvErupt(x+Math.sin(a)*i*1.75,z+Math.cos(a)*i*1.75,1.15,{dmg:D0,by:e.id,warn:.95*f,pool:3.2,noPool:i%2}))}
     if(e.t>n*.62*f+1.5)go(1.5)}
   else{   // 熔岩吐息：扇形掃過，留下岩漿
-    if(!e.k){e.k=1;e.va=Math.atan2(P.x-e.x,P.z-e.z);e.vs=Math.random()<.5?1:-1;e.atkT=2.4;e.k2=0}const n=rage?7:5;if(e.k2<n&&e.t>=e.k2*.3*f){const a=e.va+e.vs*(e.k2-(n-1)/2)*.3,x=e.x,z=e.z,i=e.k2++;enLine(x,z,a,11.5,1.5,.95*f,D0,e.id,()=>{burst({segs:[buRay(x,z,a,11.5,0,.6)],pal:'fire',st:1,h:2.8,w:.12});sfx('boom');if(i%2===0)for(let q=3;q<11;q+=2.6)lvPool(x+Math.sin(a)*q,z+Math.cos(a)*q,.95,3)})}
+    if(!e.k){e.k=1;e.va=Math.atan2(P.x-e.x,P.z-e.z);e.vs=Math.random()<.5?1:-1;e.atkT=2.4;e.k2=0}const n=rage?7:5;if(e.k2<n&&e.t>=e.k2*.3*f){const a=e.va+e.vs*(e.k2-(n-1)/2)*.3,x=e.x,z=e.z,i=e.k2++;enLine(x,z,a,11.5,1.5,.95*f,D0,e.id,()=>{const Q=BU.K[e.id]||['fire',1];burst({segs:[buRay(x,z,a,11.5,0,.6)],pal:Q[0],st:Q[1],h:2.8,w:.12});sfx('boom');if(i%2===0)for(let q=3;q<11;q+=2.6)lvPool(x+Math.sin(a)*q,z+Math.cos(a)*q,.95,3)})}
     if(e.t>n*.3*f+1.3)go(1.6)}};
 /* 最後一戰固定是地區之王 */
 const _5BossS=enBoss;enBoss=function(k){const r=rgNow(),L=ED.boss.pool;if(!r.last||k||EN.wave!==ER.goal||EN.cont)return _5BossS(k);ED.boss.pool=[r.last];EN.lastB=null;try{_5BossS(k)}finally{ED.boss.pool=L;EN.lastB=r.last}};
@@ -62,10 +62,10 @@ ENX.draw=(sh,lit,uv0)=>{if(rgLava()&&EB.lava){const U=EN.ground.material.uniform
 
 /* ================= 5. 入口、紀錄、獎勵 ================= */
 const rgKey=()=>EN?EN.rg||'snow':RG.sel;
-enBest=(f=>()=>rgKey()==='lava'?SAVE.enL||(SAVE.enL={wave:0,t:0,kills:0,runs:0,win:0}):f())(enBest);
-const rgOpen=()=>!!(SAVE.en&&SAVE.en.win);
-const _5Ent=enEntry;enEntry=function(){if(!rgOpen()&&RG.sel!=='snow')RG.sel='snow';_5Ent();const cl=document.querySelector('.enTr');if(!cl)return;const r=ED.regions[RG.sel],sheet=cl.parentNode;sheet.querySelector('.resHead h2').textContent=r.n;sheet.querySelector('.enNote').textContent=r.d+' 帳號等級與裝備不算，人人從零開始。';
-  cl.before(h('div',{cls:'enRg'},...Object.keys(ED.regions).map(k=>{const q=ED.regions[k],o=k==='snow'||rgOpen();return h('button',{type:'button',cls:'rg-'+k+(k===RG.sel?' on':''),disabled:!o,on:{click:()=>{RG.sel=k;enTr=0;closeModal();enEntry()}}},h('b',null,q.s),h('small',null,o?'':'通關雪原一次解鎖'))})));
+enBest=(f=>()=>{const k={lava:'enL',desert:'enD'}[rgKey()];return k?SAVE[k]||(SAVE[k]={wave:0,t:0,kills:0,runs:0,win:0}):f()})(enBest);
+const rgOpen=k=>k==='desert'?!!(SAVE.enL&&SAVE.enL.win||SAVE.trk&&SAVE.trk.far>=2):k==='lava'?!!(SAVE.en&&SAVE.en.win):true;
+const _5Ent=enEntry;enEntry=function(){if(!rgOpen(RG.sel))RG.sel='snow';_5Ent();const cl=document.querySelector('.enTr');if(!cl)return;const r=ED.regions[RG.sel],sheet=cl.parentNode;sheet.querySelector('.resHead h2').textContent=r.n;sheet.querySelector('.enNote').textContent=r.d+' 帳號等級與裝備不算，人人從零開始。';
+  cl.before(h('div',{cls:'enRg'},...Object.keys(ED.regions).filter(k=>!ED.regions[k].hid).map(k=>{const q=ED.regions[k],o=rgOpen(k);return h('button',{type:'button',cls:'rg-'+k+(k===RG.sel?' on':''),disabled:!o,on:{click:()=>{RG.sel=k;enTr=0;closeModal();enEntry()}}},h('b',null,q.s),h('small',null,o?'':k==='lava'?'通關雪原解鎖':'通關火山解鎖'))})));
   const go=sheet.querySelector('.btn.gold');if(go&&SAVE.enRun)go.textContent=`接著打：${ED.regions[SAVE.enRun.rg||'snow'].s} 第 ${SAVE.enRun.wave} 波 · Lv ${SAVE.enRun.lvl}`};
 Object.assign(LOOK_SP,{vfrost:{sl:'weapon',n:'熔心法杖',how:'用法師通關熔岩火山'},vhammer:{sl:'weapon',n:'炎獄戰錘',how:'用聖騎士通關熔岩火山'},vscythe:{sl:'weapon',n:'焚魂鐮刀',how:'用死靈法師通關熔岩火山'},vbow:{sl:'weapon',n:'烈焰長弓',how:'用遊俠通關熔岩火山'}});
 Object.assign(LOOK_AR,{lv_mage:['vfrost'],lv_paladin:['vhammer'],lv_necro:['vscythe'],lv_ranger:['vbow']});

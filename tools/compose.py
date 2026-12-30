@@ -127,7 +127,26 @@ def lava():
     s.mel(6,'F5:2 Ab5:2 | G5:2 Bb5:2 | Ab5:3 G5 | F5:4 | F5:2 Ab5:2 | Bb5:2 G5:2 | G5:4 | E5:4',90,at=24);s.mel(5,'Ab4:2 F4:2 | Bb4:2 G4:2 | C5:3 Bb4 | Ab4:4 | Ab4:2 Db5:2 | G4:2 Eb5:2 | E4:4 | C5:4',94,at=24)
     for b in(0,8,16,24):s.note(9,49,b*4,3,78)
     return render('lava',s,{0:44,1:48,2:52,3:43,4:57,5:60,6:48,7:116,8:47,9:0},{0:(66,60,75),1:(94,42,42),2:(88,76,90),3:(98,64,38),4:(78,54,60),5:(100,46,68),6:(86,84,68),7:(108,64,55),8:(96,64,60),9:(64,64,40)},.42)
+def desert():   # 弗里吉亞調式：手鼓、烏德琴、雙簧管
+    s=S(104,32);C=('Dm Dm Eb Dm Dm Cm Eb D '+'Dm Eb Cm Dm Gm Eb Cm D '+'Gm Dm Eb Dm Gm Cm Eb D '+'Bb Eb Cm Dm Bb Eb D D').split()
+    for b,q in enumerate(C):
+        ost(s,1,q,b,[0,None,2,1,None,2,3,1],50,70);bs=bass(q,26)
+        for t,d in((0,1.4),(1.5,.5),(2.5,1.3)):s.note(3,bs,b*4+t,d,88)
+        for t,v in((0,104),(1.5,78),(2,60),(2.5,92),(3.5,70)):s.note(7,45 if v>85 else 52,b*4+t,.4,v)
+        for k in range(8):s.note(9,54,b*4+k*.5,.2,40+(16 if k in(2,6) else 0))
+        for t,n in((.5,63),(1,62),(1.75,63),(3,62),(3.25,63),(3.75,62)):s.note(9,n,b*4+t,.2,62+random.randint(-6,6))
+        if b>=16:
+            for t in(0,1.5,2.5):s.note(9,36,b*4+t,.3,84)
+            s.note(9,39,b*4+2,.3,50)
+        if b%2==0:s.note(8,bass(q,38),b*4,2,88)
+    s.pad(0,C,46,50);s.pad(2,C[16:],56,55,at=16,n=3)
+    s.mel(6,'D5:2 Eb5 F#5 | G5 F#5 Eb5 D5 | Eb5:3 D5 | D5:4 | A5:2 G5 F#5 | G5 F#5 Eb5:2 | Eb5 D5 C5 Eb5 | D5:4',90,at=8)
+    s.mel(5,'D4:2 Eb4:2 | F#4:2 G4:2 | A4 G4 F#4 Eb4 | D4:4 | G4:2 A4:2 | Bb4 A4 G4:2 | F#4:2 Eb4:2 | D4:4',84)
+    s.mel(6,'Bb5:2 A5 G5 | A5 G5 F#5 A5 | G5:2 Bb5:2 | A5:4 | D6:2 Bb5:2 | C6 Bb5 G5:2 | G5 F#5 Eb5 G5 | F#5:4',92,at=16);s.mel(5,'G4:4 | F4:4 | G4:4 | F4:4 | G4:2 D5:2 | C5:4 | Bb4:4 | A4:4',80,at=16)
+    s.mel(6,'D6:3 C6 | Bb5:2 G5:2 | C6 Bb5 G5 Eb5 | D5:4 | F5:2 Bb5:2 | G5:2 Bb5:2 | A5:2 F#5:2 | D5:4',94,at=24);s.mel(5,'Bb4:4 | G4:2 Bb4:2 | Eb4:2 G4:2 | F4:4 | Bb4:4 | Bb4:4 | F#4:4 | A4:4',88,at=24)
+    for b in(8,16,24):s.note(9,49,b*4,3,66)
+    return render('desert',s,{0:48,1:24,2:52,3:43,5:42,6:68,7:116,8:47,9:0},{0:(68,60,78),1:(104,40,55),2:(82,76,92),3:(94,64,42),5:(92,50,72),6:(98,80,80),7:(98,64,55),8:(84,64,60),9:(80,64,45)},.45)
 if __name__=='__main__':
     random.seed(7);F=O+'data/bgm_meta.js';old=open(F).read() if os.path.exists(F) else '';J=json.loads(re.search(r'\{.*\}',old)[0]) if old else {}
-    for n in sys.argv[1:] or ['camp','stage','snow','boss','lava']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
+    for n in sys.argv[1:] or ['camp','stage','snow','boss','lava','desert']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
     open(F,'w').write('/* tools/compose.py 自動產生：每首循環長度（秒） */\nconst BGM_L='+json.dumps(J)+';\n')

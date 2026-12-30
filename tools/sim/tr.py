@@ -1,0 +1,20 @@
+# 復活、存檔接續、王之試煉畫面、結算
+from PIL import Image
+W8="EN&&EN.tk&&EN.state==='fight'&&EN.tk.w>0&&$('enHud')"
+ev("()=>{sfx=()=>{};SAVE.en={wave:20,win:1};SAVE.enRun={cls:'mage',wave:3,lvl:4,rg:'snow'};tkStart('ranger')}");pg.wait_for_function(W8,timeout=60000);pg.wait_for_timeout(700)
+print('w1',ev("()=>[EN.wave,EN.tk.w,$('enWv').textContent,SAVE.enRun.wave,SAVE.tkRun.tk.w,EN.max]"))
+ev("()=>{EN.sch='arrow';EN.S={abolt:3};EN.queue=[];for(let i=0;i<4;i++)enWave();EN.gear.weapon=enItem(3);EN.gear.weapon.slot='weapon'}");print('w5',ev("()=>[EN.wave,EN.tk.w,SAVE.tkRun.tk.w,SAVE.tkRun.wave]"))
+ev("()=>enLeave()");pg.wait_for_timeout(2500);ev("()=>{const s=JSON.parse(JSON.stringify(SAVE.tkRun));enStart(s.cls,s)}");pg.wait_for_timeout(300);pg.wait_for_function(W8,timeout=60000);pg.wait_for_timeout(500)
+ev("()=>{EN.gear.weapon=enItem(3);EN.gear.weapon.slot='weapon';EN.gear.weapon.base=1}");print('resume',ev("()=>[EN.wave,EN.tk.w,EN.sch,$('enWv').textContent]"))
+ev("()=>{EN.queue=[];EN.tk.rev=1;EN.inv=0;enHurt(9999,'x')}");print('revive',ev("()=>[EN.state,EN.hp,EN.max,EN.tk.rev]"))
+ev("()=>{EN.hp=EN.max;EN.state='win';enEnd(true)}");pg.wait_for_timeout(1200);pg.screenshot(path='tr_a.png');ev("()=>{EN.ck=0;$('enCh').querySelectorAll('.pc')[0].click()}");pg.wait_for_timeout(700);pg.screenshot(path='tr_g.png')
+ev("()=>{EN.ck=0;$('enCh').querySelector('.pc').click()}");pg.wait_for_function(W8+"&&EN.tk.s===1",timeout=60000);pg.wait_for_timeout(1500);print('asc',ev("()=>[EN.rg,EN.lvl,EN.max,Object.keys(EN.gear),EN.tk.dm,$('enCh').textContent.slice(0,30),EN.queue.join()]"));pg.screenshot(path='tr_s.png')
+ev("()=>{const tk=Object.assign({},EN.tk,{s:3,w:4});tk.fb[3]='lastking';enClean();tkGo('ranger',tk,{sch:'arrow',ult:'pierceall',lvl:30,S:{abolt:5,volley:4},C:{},gear:{},K:{}})}");pg.wait_for_function(W8+"&&EN.tk.s===3",timeout=60000);pg.wait_for_timeout(4300);pg.screenshot(path='tr_i.png');pg.wait_for_timeout(1500)
+print('final',ev("()=>[EN.wave,EN.tk.w,$('enWv').textContent,EN.boss&&EN.boss.id]"))
+ev("()=>{EN.god=true;const f=enFrame;enFrame=()=>{};window.__run=n=>{for(let i=0;i<n;i++){G.paused=false;$('enCh').hidden=true;EN.queue=[];G.time+=1/60;f(1/60);updParts(1/60);if(banT>0){banT-=1/60;if(banT<=0)$('banner').classList.remove('on')}}updCam(1);renderer.render(scene,camera)};const e=EN.boss;e.st='sunspin';e.t=0;e.k=0;e.hp=e.max*.62;e.kp=1;__run(100)}");pg.screenshot(path='tr_k.png')
+ev("()=>{const e=EN.boss;e.hp=e.max*.3;__run(40)}");pg.screenshot(path='tr_p.png')
+ev("()=>{const e=EN.boss;e.hp=1;e.st='go';enHit(e,99);EN.god=false}");pg.wait_for_timeout(3600);print('end',ev("()=>[EN.state,SAVE.trk,SAVE.tkRun,!!SAVE.enRun]"));pg.screenshot(path='tr_r.png')
+ev("()=>{enClean();toHub();tkEntry()}");pg.wait_for_timeout(700);pg.screenshot(path='tr_e.png')
+Q=Image.new('RGB',(8*402,874))
+for i,k in enumerate('a g s i k p r e'.split()):Q.paste(Image.open(f'tr_{k}.png').convert('RGB').resize((402,874)),(i*402,0))
+Q.resize((2010,546)).save('/tmp/tr.jpg',quality=92)
