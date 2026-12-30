@@ -1,0 +1,11 @@
+ev("()=>{SAVE.showGear=true;SAVE.looks={};SAVE.en={wave:20,win:2,kills:9,runs:3,t:900,sc:{fire:{n:1,t:0,b:{0:900}},guard:{n:1,t:0,b:{0:651}}},tr:1};toHub()}")
+pg.wait_for_timeout(1500);print(ev("()=>[Object.keys(SAVE.looks).filter(k=>/x_/.test(k)),document.querySelector('.toast,#toast')?.textContent]"))
+ev("()=>{SAVE.mog={neck:'backx_seraph',weapon:'x_void',armor:'0_2',head:'hat2'};SAVE.enW={mage:'x_void',necro:'x_soul',paladin:'x_thunder',ranger:'x_phoenix'};for(const k in LOOK_SP)SAVE.looks[LOOK_SP[k].sl+':'+k]=1;for(let i=0;i<4;i++)SAVE.looks['armor:'+i+'_2']=1;rebuildHero();showHubScene(true)}")
+pg.wait_for_timeout(1500);pg.screenshot(path='/tmp/h1.png')
+ev("()=>{switchTab('tabLook');mogTab='neck';renderLook()}");pg.wait_for_timeout(1200);pg.screenshot(path='/tmp/h2.png')
+ev("()=>{mogTab='weapon';renderLook();const b=document.getElementById('tabLook');b.scrollTop=9999}");pg.wait_for_timeout(700);pg.screenshot(path='/tmp/h3.png')
+for n,(cls,sch,bk) in enumerate([('mage','fire','backx_seraph'),('paladin','guard','backx_drake'),('necro','summon','backx_ghost'),('ranger','arrow','backx_phoenix')]):
+    ev("([c,b])=>{SAVE.mog.neck=b;RG.sel='snow';if(__en.EN)__en.clean();SAVE.enRun=null;__en.start(c)}",[cls,bk]);pg.wait_for_function("window.__en.EN&&__en.EN.wave===1",timeout=60000)
+    ev("()=>{window.__noRender=1;sfx=()=>{}}");r=ev("o=>enSim(38,o)",{'sch':sch,'lag':.14,'dash':.45,'melee':sch=='guard'});ev("()=>{window.__noRender=0;EN.god=1}")
+    pg.wait_for_timeout(2500);pg.screenshot(path=f'/tmp/e{n}.png');print(ev("()=>[EN.hero.rig.on,EN.hero.rig.L.weap,EN.hero.cur,EN.hero.face,EN.hero.back]"))
+print('draw ms',ev("()=>{const c=EN.hero,t=performance.now();for(let i=0;i<60;i++)rgDraw(c);return (performance.now()-t)/60}"))

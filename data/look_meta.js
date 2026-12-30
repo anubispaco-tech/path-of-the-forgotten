@@ -1,0 +1,2 @@
+/* tools/build_look.py 自動產生 */
+const LOOK_X={"w_x_void": [0, 0, 156, 400], "w_x_dragon": [159, 0, 114, 400], "w_x_seraph": [276, 0, 173, 400], "w_x_thunder": [452, 0, 209, 400], "w_x_soul": [664, 0, 201, 400], "w_x_moon": [868, 0, 200, 400], "w_x_phoenix": [1071, 0, 116, 400], "w_x_eclipse": [0, 403, 113, 400], "backx_seraph": [116, 403, 384, 320], "backx_ghost": [503, 403, 394, 310], "backx_frost": [0, 806, 384, 303], "backx_night": [387, 806, 376, 297], "backx_phoenix": [766, 806, 376, 279], "backx_drake": [0, 1112, 400, 270]};
