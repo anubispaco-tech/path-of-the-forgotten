@@ -1,0 +1,11 @@
+from PIL import Image
+ev("()=>{SAVE.lvl=9;startRun('c1',{diff:'normal'})}");pg.wait_for_timeout(4500)
+ev("()=>{for(let i=0;i<14;i++)RUN.chest.push(genGear(5+i%5,null,i%4,{diff:RUN.diff}));RUN.gold=1338;RUN.shards=36;RUN.crystals=120;RUN.stage.reward.xp=9000;endRun(true)}");pg.wait_for_timeout(2200)
+print('rows',ev("()=>[$('resLoot').children.length,document.querySelectorAll('#resLoot .it').length]"))
+pg.screenshot(path='l0.png');ev("()=>{document.querySelectorAll('#resLoot .it')[1].click();document.querySelector('#result .sheet').scrollTop=60}");pg.wait_for_timeout(300);pg.screenshot(path='l1.png')
+ev("()=>{$('result').hidden=true;clearRun();toHub()}");pg.wait_for_timeout(1500)
+print('q',ev("()=>{const s=STAGE_OF?1:0}") if 0 else ev("()=>{try{quickRun(D.STAGES?D.STAGES.find(s=>s.id==='c1'):Object.values(D.stages)[0],3);return document.querySelectorAll('#modalBox .it').length}catch(e){return String(e)}}"))
+pg.wait_for_timeout(700);pg.screenshot(path='l2.png')
+Q=Image.new('RGB',(1206,874))
+for i in range(3):Q.paste(Image.open(f'l{i}.png').convert('RGB').resize((402,874)),(i*402,0))
+Q.save('/tmp/l.jpg')
