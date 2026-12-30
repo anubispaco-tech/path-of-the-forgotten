@@ -659,3 +659,13 @@ body:not(.desk) .hubBody .btn{min-height:40px}body:not(.desk) .hubBody .seg butt
 .modeG+.worldMap{margin-top:10px}
 @media (min-aspect-ratio:1/1){body:not(.desk) .hubBody .tab{width:min(600px,56vw)}}
 .eqRow.five .slot span{white-space:nowrap;font-size:11.5px;letter-spacing:-.03em}
+/* 場景縮圖與職業半身像（v1.22.1） */
+.rg-snow{--im:url(../assets/paint/ui_snow.webp)}.rg-lava{--im:url(../assets/paint/ui_lava.webp)}.rg-desert{--im:url(../assets/paint/ui_desert.webp)}.rg-throne{--im:url(../assets/paint/ui_throne.webp)}
+.enCls button:nth-child(1),.dgC button:nth-child(1){--im:url(../assets/paint/ui_mage.webp)}.enCls button:nth-child(2),.dgC button:nth-child(2){--im:url(../assets/paint/ui_paladin.webp)}.enCls button:nth-child(3),.dgC button:nth-child(3){--im:url(../assets/paint/ui_necro.webp)}.enCls button:nth-child(4),.dgC button:nth-child(4){--im:url(../assets/paint/ui_ranger.webp)}
+.enRg button,.tkM>div,.enCls button,.dgC button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;background:linear-gradient(#0000 38%,#07050bb8 68%,#07050bf2),var(--im) 50% 30%/cover no-repeat #15101c;text-shadow:0 1px 2px #000,0 0 6px #000;border-radius:12px;box-shadow:0 0 0 1px #000,0 0 0 2px var(--bd,#6a5030),0 5px 12px #000a,inset 0 1px 0 #ffffff40,inset 0 -10px 16px #0008;transition:transform .12s,filter .15s}
+.enRg button:active,.enCls button:active,.dgC button:active{transform:translateY(2px) scale(.985)}
+.enRg button{min-height:92px;padding:6px 2px 8px;opacity:1;filter:saturate(.85) brightness(.86)}.enRg b{font:900 18px var(--fd)}.enRg small{color:#e8dcc6}
+.enRg .on{--bd:#ffd76a;filter:none;box-shadow:0 0 0 1px #000,0 0 0 3px #ffd76a,0 0 16px #ffc84a77,0 5px 12px #000a,inset 0 1px 0 #ffffff50}.enRg button:disabled{opacity:1;filter:grayscale(.85) brightness(.5)}.enRg button:disabled small{color:#fff}
+.tkM{gap:8px}.tkM>div{min-height:96px;padding:6px 1px 8px}.tkM b{font:900 14px var(--fd)}.tkM .ok{--bd:#ffd76a;box-shadow:0 0 0 1px #000,0 0 0 3px #ffd76a,0 5px 12px #000a}.tkM .ok::after{content:"✓";position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#3f8a24;color:#fff;font:700 12px/18px var(--fb);text-align:center}
+.enCls button{min-height:132px;padding:10px 6px 11px;--bd:var(--pc);background-position:0 0,50% 12%}.enCls button svg{display:none}.enCls small{color:#e8dcc6}
+.dgC{gap:8px}.dgC button{min-height:88px;padding:6px 1px 7px;color:#efe6d4;font-size:13.5px;font-weight:700;background-position:0 0,50% 12%;filter:saturate(.8) brightness(.84)}.dgC .on{--bd:#ffd76a;color:#ffe9b0;filter:none;box-shadow:0 0 0 1px #000,0 0 0 3px #ffd76a,0 0 14px #ffc84a77,inset 0 1px 0 #ffffff50}
