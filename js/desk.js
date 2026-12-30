@@ -5,8 +5,8 @@
 const DK={on:false,mx:0,my:0,down:false};
 const dkMQ=matchMedia('(hover:hover) and (pointer:fine)');
 function dkCheck(){const on=dkMQ.matches&&innerWidth>innerHeight&&innerWidth>=900;document.documentElement.style.setProperty('--dz',Math.max(1,Math.min(1.7,Math.min(innerWidth/1440,innerHeight/860)*1.08)).toFixed(3));
-  if(on===DK.on)return;DK.on=on;document.body.classList.toggle('desk',on);const q=$('joyHint');if(q)q.textContent=on?'WASD 或按住滑鼠移動 · 停下自動施法 · 空白鍵或右鍵放主動技':'按住畫面任意處移動 · 停下自動施法';
-  const t=document.querySelector('#title .hint');if(t)t.firstChild.textContent=on?'鍵盤滑鼠可玩，手機直式也行 · 進度存在此瀏覽器 · '+t.textContent.split('· ').pop():t.textContent;if(SAVE&&G.mode==='hub'){renderHub();if(!$('tabLook').hidden)renderLook()}}
+  if(on===DK.on)return;DK.on=on;document.body.classList.toggle('desk',on);const q=$('joyHint');if(q)q.textContent=on?'WASD 或按住滑鼠移動，停下自動施法，空白鍵或右鍵放主動技':'按住畫面任意處移動，停下自動施法';
+  const t=document.querySelector('#title .hint');if(t)t.firstChild.textContent=on?'鍵盤滑鼠可玩，手機直式也行，進度存在此瀏覽器，'+t.textContent.split('，').pop():t.textContent;if(SAVE&&G.mode==='hub'){renderHub();if(!$('tabLook').hidden)renderLook()}}
 dkMQ.addEventListener&&dkMQ.addEventListener('change',dkCheck);addEventListener('resize',dkCheck);
 /* 分兩欄：fn 回傳 true 的放左欄 */
 function dkSplit(id,fn,cols){if(!DK.on)return;const box=$(id);if(box.querySelector(':scope>.dk2')||!box.children.length)return;const L=h('div',{cls:'dkL'}),R=h('div',{cls:'dkR'}),K=[...box.children];K.forEach((c,i)=>(fn(c,i,K)?L:R).append(c));if(!L.children.length||!R.children.length){box.append(...K);return}box.append(h('div',{cls:'dk2'},L,R))}

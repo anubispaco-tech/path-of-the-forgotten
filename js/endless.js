@@ -335,7 +335,7 @@ function enRow(){const r=$('enRow');if(!r)return;const col=EN.sch?ED.schools[EN.
   r.replaceChildren(...(EN.ult?[pk(EN.ult,1)]:[]),...Object.keys(EN.S).map(k=>pk(k,EN.S[k])),...Object.keys(EN.C).map(k=>pk(k,EN.C[k])))}
 function enBossBar(){const b=$('enBoss');if(!b)return;const e=EN.boss;b.hidden=!e;if(e){$('enBN').textContent=D.ENEMIES[e.id].n;$('enBF').style.backgroundImage=`url(${ptUrl('f_'+(PT.cfg.bossFace[e.id]||e.id))})`}}
 let enHT=0;
-function enHudUpd(){enArrows();if(G.time<enHT)return;enHT=G.time+.08;const left=EN.bossW&&!EN.bossDone?'首領戰':Math.max(0,Math.ceil(ER.waveT-EN.wt))+' 秒';$('enSub').textContent=(EN.tr?'試煉 '+EN.tr+' · ':'')+ED.classes[EN.cls].n+(EN.sch?' · '+ED.schools[EN.sch].n:'')+' · '+left;$('enWv').textContent='第 '+EN.wave+(EN.cont?'':' / '+ER.goal)+' 波';$('enKl').textContent=EN.kills;
+function enHudUpd(){enArrows();if(G.time<enHT)return;enHT=G.time+.08;const left=EN.bossW&&!EN.bossDone?'首領戰':Math.max(0,Math.ceil(ER.waveT-EN.wt))+' 秒';$('enSub').textContent=(EN.tr?'試煉 '+EN.tr+'　':'')+ED.classes[EN.cls].n+(EN.sch?'　'+ED.schools[EN.sch].n:'')+'　'+left;$('enWv').textContent='第 '+EN.wave+(EN.cont?'':' / '+ER.goal)+' 波';$('enKl').textContent=EN.kills;
   $('enHp').style.width=EN.hp/EN.max*100+'%';$('enHpT').textContent=Math.ceil(EN.hp)+' / '+EN.max;$('enXp').style.width=Math.min(100,EN.xp/EN.need*100)+'%';$('enLv').textContent='Lv '+EN.lvl;if(EN.boss)$('enBH').style.width=Math.max(0,EN.boss.hp/EN.boss.max*100)+'%';
   const d=$('enDash'),k=EN.dash/EN.dcd;d.classList.toggle('ready',k<=0);d.children[1].style.setProperty('--k',k);d.children[1].textContent=k>0?Math.ceil(EN.dash):''}
 /* 畫面外的寶箱、哥布林、首領：邊緣箭頭 */
@@ -366,7 +366,7 @@ const SL_N={weapon:'武器',head:'頭飾',armor:'護甲',ring:'戒指',neck:'項
 /* 選裝卡：左上大標寫結論，下面是「現在 → 換上後」，會失去的特效標紅 */
 function enGearCard(it){const cur=EN.gear[it.slot],R=D.RARITY[it.r],g=ED.gear[it.slot],f=x=>g.k==='hp'?'+'+x:(g.k==='cd'?'-':'+')+Math.round(x*100)+'%',a=cur?enGV(cur):0,b=enGV(it),up=b>a,add=it.fx.filter(q=>!cur||!cur.fx.includes(q)),lose=cur?cur.fx.filter(q=>!it.fx.includes(q)):[];
   return h('button',{type:'button',cls:'pc gc '+(it.r>=4?'r-l':it.r>=3?'r-e':''),style:'--pc:'+R.col,on:{click:()=>{if(EN.ck&&performance.now()-EN.ck<420)return;EN.gear[it.slot]=it;tel('en_gear',{ch:'en',room:EN.wave,p:it.slot+it.r});enHide();enHero();sfx('lvl')}}},h('div',{cls:'ic'},svg(gearIc(it))),
-    h('div',{cls:'gcT'},h('strong',{cls:!cur?'new':up?'up':'eq'},!cur?'新裝備':up?'▲ 變強':'換特效'),h('small',null,SL_N[it.slot]+' · ',h('i',{style:'color:'+R.col},R.n),it.lv?' Lv '+it.lv:'')),h('b',null,it.n),
+    h('div',{cls:'gcT'},h('strong',{cls:!cur?'new':up?'up':'eq'},!cur?'新裝備':up?'▲ 變強':'換特效'),h('small',null,SL_N[it.slot]+'，',h('i',{style:'color:'+R.col},R.n),it.lv?' Lv '+it.lv:'')),h('b',null,it.n),
     h('div',{cls:'gcV'},g.n+' ',cur?h('s',null,f(a)):null,cur?' → ':null,h('em',{cls:up?'up':''},f(b))),...add.map(q=>h('div',{cls:'gcF up'},'＋ '+ED.fx[q].n)),...lose.map(q=>h('div',{cls:'gcF no'},'－ 失去：'+ED.fx[q].n)))}
 function enPickGear(r){const L=[];let gd=0;while(L.length<3&&gd++<90){const it=enItem(r+(gd>45?2:0)),cur=EN.gear[it.slot];if(L.some(q=>q.slot===it.slot))continue;if(cur&&(it.r<cur.r||it.r===cur.r&&(it.r<3||it.fx.every(f=>cur.fx.includes(f)))))continue;L.push(it)}
   if(!L.length){EN.hp=Math.min(EN.max,EN.hp+EN.max*.4);toastEn('裝備已是最好的，改為回復 40% 生命');return}L.sort((a,b)=>enGain(b)-enGain(a))
@@ -386,10 +386,10 @@ function enResult(win,cry,rec){const m=s=>Math.floor(s/60)+':'+String(Math.floor
 
 /* ---------- 入口 ---------- */
 function enEntry(){const B=enBest(),sv=SAVE.enRun;const go=k=>{closeModal();enStart(k)};
-  showModal(...[h('div',{cls:'resHead'},h('small',null,'生存模式'),h('h2',null,'無盡雪原')),h('p',{cls:'enNote'},'沒有房間、沒有邊界。帳號等級和裝備都不算，人人從零開始；技能與裝備只在這一局有效。'),
-    sv?h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',on:{click:()=>{closeModal();const s=JSON.parse(JSON.stringify(sv));enStart(s.cls,s)}}},`接著打：第 ${sv.wave} 波 · Lv ${sv.lvl}`)):null,
-    h('div',{cls:'enCls'},...Object.keys(ED.classes).map(k=>{const c=ED.classes[k];return h('button',{type:'button',disabled:!c.on,style:'--pc:'+c.c,on:{click:()=>go(k)}},svg({mage:'starlight',paladin:'s_aegis',necro:'s_sbolt',ranger:'s_hawkS'}[k]),h('b',null,c.n),h('small',null,c.on?c.schools.map(s=>ED.schools[s].n).join('／')+(sv?'（開新的一局）':''):c.d+' · 製作中'))})),
-    h('p',{cls:'enNote'},B.runs?`最佳：第 ${B.wave} 波 · 擊殺 ${B.kills}`+(B.win?` · 通關 ${B.win} 次`:''):'撐過第 '+ER.goal+' 波就算通關，之後可以繼續挑戰無盡'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉'))].filter(Boolean))}
+  showModal(...[h('div',{cls:'resHead'},h('h2',null,'無盡雪原')),h('p',{cls:'enNote'},'沒有房間、沒有邊界。帳號等級和裝備都不算，人人從零開始；技能與裝備只在這一局有效。'),
+    sv?h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',on:{click:()=>{closeModal();const s=JSON.parse(JSON.stringify(sv));enStart(s.cls,s)}}},`接著打：第 ${sv.wave} 波，Lv ${sv.lvl}`)):null,
+    h('div',{cls:'enCls'},...Object.keys(ED.classes).map(k=>{const c=ED.classes[k];return h('button',{type:'button',disabled:!c.on,style:'--pc:'+c.c,on:{click:()=>go(k)}},svg({mage:'starlight',paladin:'s_aegis',necro:'s_sbolt',ranger:'s_hawkS'}[k]),h('b',null,c.n),h('small',null,c.on?c.schools.map(s=>ED.schools[s].n).join('／')+(sv?'（開新的一局）':''):c.d+'，製作中'))})),
+    h('p',{cls:'enNote'},B.runs?`最佳：第 ${B.wave} 波，擊殺 ${B.kills}`+(B.win?`，通關 ${B.win} 次`:''):'撐過第 '+ER.goal+' 波就算通關，之後可以繼續挑戰無盡'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉'))].filter(Boolean))}
 const _enStages=renderStages;
 renderStages=function(){_enStages();if(!PT.on()||!SAVE.clear.c1)return;const m=document.querySelector('#tabStage .worldMap');if(!m)return;const B=enBest(),sv=SAVE.enRun;m.after(h('div',{cls:'idle enStrip'},svg('snow'),h('div',null,h('b',null,'無盡模式',h('i',null,'生存')),h('span',null,sv?`進行中：${ED.regions[sv.rg||'snow'].s}第 ${sv.wave} 波`:B.win?'雪原、火山、沙漠，選一個地區挑戰':B.runs?`最佳第 ${B.wave} 波，通關解鎖火山`:'沒有邊界的生存戰，從零開始')),h('button',{type:'button',cls:'btn gold sm',on:{click:enEntry}},sv?'繼續':'前往')))};
 window.__en={get EN(){return EN},start:enStart,step:enStep,draw:enDraw,dash:enDash,take:enTake,next:enNext,hide:enHide,clean:enClean,add:enAdd,wave:enWave,chest:enChest,gob:enGoblin,bossAt:enBoss};

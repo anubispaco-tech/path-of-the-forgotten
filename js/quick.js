@@ -45,7 +45,7 @@ function quickRun(st,n,climb){if(RUN)return;const a={lvl:SAVE.lvl,xp:SAVE.xp,nm:
   const gear=SAVE.inv.filter(i=>!had.has(i.id)),b=gearScore(baseStats()),D1=new Map(gear.map(g=>[g,gearDelta(g,b)]));gear.sort((x,y)=>D1.get(y).now-D1.get(x).now||y.r-x.r);
   {const g=lootGrid(gear,SAVE.runes.slice(r0),b);if(g)L.push(g)}
   const name=climb&&done>1?`${first.n} → ${last.n}`:last.n+(done>1?` ×${done}`:''),J=qkInfo(st),go=J.ok&&(J.free||J.left>0);
-  showModal(h('div',{cls:'resHead'},h('small',null,'快速通關'),h('h2',null,st.name),h('p',{cls:'lkNote'},`${name} · 擊殺 ${kills}`)),h('div',{cls:'resLoot qkLoot'},...L),
+  showModal(h('div',{cls:'resHead'},h('h2',null,st.name),h('p',{cls:'lkNote'},`${name}，擊殺 ${kills}`)),h('div',{cls:'resLoot qkLoot'},...L),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>{closeModal();regionModal(st.id)}}},'返回'),go?h('button',{type:'button',cls:'btn pri',on:{click:()=>quickRun(st,1)}},J.free?`挑戰 ${J.df.n}`:`再一次（剩 ${J.left}）`):h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'好')));
   renderHub()}
 

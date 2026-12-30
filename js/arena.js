@@ -75,9 +75,9 @@ const _arHub=renderHub;renderHub=function(){arClaim();_arHub()};
 let arSel=null;const arTime=s=>s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'—';
 function arenaCard(re){const lock=!arOpen(),A=arState(),W=arCard(),c=D.THEMES.arena.card;if(arSel==null||arSel>A.max)arSel=A.max;const t=arSel,K=AR.rank[t],R=AR_RULE[W.rule],full=arPay(t,A.prog[t],AR.fights),days=Math.ceil((arWeek().getTime()+7*864e5-Date.now())/864e5);
   const now=arNow(),g=A.base?Math.sqrt(now.ehp/A.base.ehp)*now.dps/A.base.dps:1;
-  const el=h('div',{cls:'stg arenaC'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:${c[2]}`},h('div',{cls:'ch'},`首領連戰 · ${days} 天後重置`),h('h4',null,'亡者競技場'),h('p',null,lock?'需要先通關「魔淵祭壇」':'連打五位首領，中間選技能、回血。對手強度跟著你走，倒下也保留已贏的獎勵。'),
+  const el=h('div',{cls:'stg arenaC'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:${c[2]}`},h('div',{cls:'ch'},`首領連戰，${days} 天後重置`),h('h4',null,'亡者競技場'),h('p',null,lock?'需要先通關「魔淵祭壇」':'連打五位首領，中間選技能、回血。對手強度跟著你走，倒下也保留已贏的獎勵。'),
     lock?null:h('div',{cls:'arBoss'},...W.boss.map((b,i)=>h('div',{cls:i<A.prog[t]?'ok':''},...b.map(k=>h('i',{style:`background-image:url(${ptUrl('f_'+(PT.cfg.bossFace[k]||k))})`})),h('small',null,D.ENEMIES[b[0]].n.split(' · ').pop().slice(0,4))))),
-    lock?null:h('div',{cls:'arRule'},h('b',null,'本週規則 · '+R.n),h('span',null,R.d)),
+    lock?null:h('div',{cls:'arRule'},h('b',null,'本週規則：'+R.n),h('span',null,R.d)),
     lock?null:h('div',{cls:'seg diffSeg'},...AR.rank.map((k,i)=>h('button',{type:'button',cls:(i===t?'on':'')+(i>A.max?' lk':''),disabled:i>A.max,style:'--dc:'+k.col,on:{click:()=>{arSel=i;re()}}},k.n))),
     lock?null:h('div',{cls:'arInfo'},h('span',null,`本週進度 ${A.prog[t]} / ${AR.fights}`),h('span',null,'最快 '+arTime(A.best[t])),A.base&&g>1.02?h('span',{style:'color:#9dff6a'},`比本週基準強 ${Math.round((g-1)*100)}%`):null),
     lock?null:h('div',{cls:'arPay'},A.prog[t]>=AR.fights?'本週獎勵已領完，仍可挑戰紀錄':h('span',null,'尚可領取：',...[['crystal',full.crystals],['gold',full.gold],['dust',full.dust],['shard',full.shards]].map(([i,v])=>h('em',null,svg(i),fmt(v))),full.gear?h('em',null,`全勝裝備 ×${full.gear}（${D.RARITY[K.minR].n}以上 ×1）`):null)),
@@ -86,4 +86,4 @@ function arenaCard(re){const lock=!arOpen(),A=arState(),W=arCard(),c=D.THEMES.ar
 /* 出征頁地圖下方的捷徑 */
 const _arStages=renderStages;
 renderStages=function(){_arStages();if(!arOpen())return;const m=document.querySelector('#tabStage .worldMap');if(!m)return;const A=arState(),t=A.max;
-  m.after(h('div',{cls:'idle arStrip'},svg('gladi'),h('div',null,h('b',null,'亡者競技場'),h('span',null,`${AR.rank[t].n} · 本週 ${A.prog[t]} / ${AR.fights} 勝 · 規則「${AR_RULE[arCard().rule].n}」`)),h('button',{type:'button',cls:'btn gold sm',on:{click:()=>regionModal('ar')}},'前往')))};
+  m.after(h('div',{cls:'idle arStrip'},svg('gladi'),h('div',null,h('b',null,'亡者競技場'),h('span',null,`${AR.rank[t].n}，本週 ${A.prog[t]} / ${AR.fights} 勝，規則「${AR_RULE[arCard().rule].n}」`)),h('button',{type:'button',cls:'btn gold sm',on:{click:()=>regionModal('ar')}},'前往')))};

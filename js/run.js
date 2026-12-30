@@ -23,7 +23,7 @@ function beginRun(st,o){const snap=o.resume||null,tw=st.type==='tower',diff=st.t
   if(snap){for(const k of['perks','curses','gold','shards','dust','crystals','kills','elites','time','cleared','rerolls','revived','phoenix','seed','rlv','xp','chest','ev','picks','tw'])if(snap[k]!=null)RUN[k]=JSON.parse(JSON.stringify(snap[k]));RUN.need=xpNeedRun(RUN.rlv)}
   runStats();RUN.hp=snap?Math.max(1,Math.round(RUN.maxHp*snap.hpK)):RUN.maxHp;if(!snap){SAVE.runs++;save()}
   tel(snap?'run_resume':'run_start',{ch:st.id,room:snap?snap.roomN:1,power:telPower(),hp:RUN.maxHp,acts:RUN.acts.map(a=>a.id),rerolls:RUN.rerolls});
-  showHubScene(false);$('hub').hidden=true;$('title').hidden=true;$('hud').hidden=false;$('hudStage').textContent=st.ch+' · '+st.name+(diff.id!=='n'?' · '+diff.n:'');$('hudStage').style.color=diff.id!=='n'?diff.col:'';if(tw)towerHud();
+  showHubScene(false);$('hub').hidden=true;$('title').hidden=true;$('hud').hidden=false;$('hudStage').textContent=st.ch+'　'+st.name+(diff.id!=='n'?'　'+diff.n:'');$('hudStage').style.color=diff.id!=='n'?diff.col:'';if(tw)towerHud();
   if(!P.c){P.c=makeHero(.78)}if(!P.sh)P.sh=shadowFor(.5);scene.add(P.c.root);P.c.root.visible=true;P.sh.visible=true;P.shieldUp=false;P.amb=false;P.atkN=0;
   P.dead=false;P.c.one=null;P.c.cur='';play(P.c,'Idle_Combat',0);G.mode='run';G.paused=false;clearAllies();buildActBtns();
   enterRoom(snap?snap.roomN:1).then(()=>{if(snap){toast('從第 '+RUN.roomN+' 間繼續');syncAllies();return}
@@ -41,7 +41,7 @@ function enterRoom(n){RUN.roomN=n;RUN.wave=0;RUN.waveQ=false;RUN.state='enter';R
   if(RUN.base.runeSet.def>=4)P.shieldUp=true;
   pLight.intensity=.9;camSnap();snapRun();updHud();
   const lab=type==='boss'?'首領':type==='elite'?'菁英':type==='event'?D.EVENTS.find(e=>e.id===evId).n:'';
-  $('hudFloor').textContent=(RUN.stage.type==='tower'?`第 ${twFloor(n)} 層`:RUN.stage.type==='arena'?`第 ${n} / ${RUN.total} 場`:`第 ${n} / ${RUN.total} 間`)+(lab?' · '+lab:'');if(RUN.stage.type==='tower'&&twFloor(n)>twState().top){twState().top=twFloor(n)}$('hudFloor').className=type;
+  $('hudFloor').textContent=(RUN.stage.type==='tower'?`第 ${twFloor(n)} 層`:RUN.stage.type==='arena'?`第 ${n} / ${RUN.total} 場`:`第 ${n} / ${RUN.total} 間`)+(lab?'　'+lab:'');if(RUN.stage.type==='tower'&&twFloor(n)>twState().top){twState().top=twFloor(n)}$('hudFloor').className=type;
   const th=D.THEMES[RUN.stage.theme];
   if(type==='event'){const ev=D.EVENTS.find(e=>e.id===evId);return fadeTo(false).then(()=>{banner(ev.n,ev.d,ev.col);later(.5,()=>{if(RUN&&RUN.roomN===n&&RUN.state==='enter'){RUN.state='event';processQueue()}})})}
   RUN.cm=type==='boss'?1:crowdMul();RUN.waves=genWaves(n,type);
@@ -133,11 +133,11 @@ function openEvent(id){tel('event',{e:id});const ev=D.EVENTS.find(e=>e.id===id),
   if(id==='fire'){openChoice(ev.n,'在火邊稍作停留');
     box().append(h('button',{type:'button',cls:'pc',style:'--pc:#93d95e',on:{click:()=>{closeChoice();healP(heal);ringFx(P.x,P.z,3,'#93d95e',.6);openDoor()}}},h('div',{cls:'ic'},svg('heal')),h('b',null,'回復生命'),h('span',null,`回復 50% 最大生命`)),
       h('button',{type:'button',cls:'pc',style:'--pc:#c38cff',on:{click:()=>{showChoice({kind:'fire',sub:ev.n,title:'汲取營火的力量'});const done=()=>{if(RUN.choosing){later(.2,done);return}openDoor()};later(.2,done)}}},h('div',{cls:'ic'},svg('xp')),h('b',null,'汲取力量'),h('span',null,'從三項技能中選擇一項')));return}
-  if(id==='shop'){const pm=priceM(),stock=rollPerks(3,{}).filter(p=>p.id!=='heal').slice(0,3);const draw=()=>{openChoice(ev.n,'「金幣換力量，亡者也講規矩。」');$('perkSub').textContent=`${ev.n} · 你有 ${RUN.gold} 金幣`;
+  if(id==='shop'){const pm=priceM(),stock=rollPerks(3,{}).filter(p=>p.id!=='heal').slice(0,3);const draw=()=>{openChoice(ev.n,'「金幣換力量，亡者也講規矩。」');$('perkSub').textContent=`${ev.n}，你有 ${RUN.gold} 金幣`;
       stock.forEach(p=>{const price=Math.round(D.SHOP.perk[RAR_ORDER[p.rar]]*pm);box().append(perkCard(p,{price,disabled:RUN.gold<price||p.sold,click:()=>{if(RUN.gold<price)return;RUN.gold-=price;p.sold=1;applyPerk(p.id);emit(P.x,1,P.z,'#e2b84d',20,3,.6,{up:2});draw()}}))});
       const pp=Math.round(D.SHOP.potion*pm),rp=Math.round(D.SHOP.reroll*pm);
       $('perkFoot').append(h('button',{type:'button',cls:'btn',disabled:RUN.gold<pp||RUN.hp>=RUN.maxHp,on:{click:()=>{RUN.gold-=pp;healP(Math.round(RUN.maxHp*.35*(1+tal('t_heal')*.1)));draw()}}},`藥水（回復 35%）· ${pp} 金`),
-        h('button',{type:'button',cls:'btn',disabled:RUN.gold<rp,on:{click:()=>{RUN.gold-=rp;RUN.rerolls++;toast('重抽次數 +1');draw()}}},`重抽 +1 · ${rp} 金`),leave());updHud()};draw();return}
+        h('button',{type:'button',cls:'btn',disabled:RUN.gold<rp,on:{click:()=>{RUN.gold-=rp;RUN.rerolls++;toast('重抽次數 +1');draw()}}},`重抽 +1，${rp} 金`),leave());updHud()};draw();return}
   if(id==='curse'){openChoice(ev.n,'力量的代價');const L=rollPerks(3,{onlyLegend:true});const free=D.CURSES.filter(c=>!RUN.curses.includes(c.id));
     if(!L.length||!free.length){box().append(h('div',{cls:'empty'},'祭壇已經沒有東西能給你了。'));$('perkFoot').append(leave());return}
     L.forEach(p=>{const c=pick(free);box().append(perkCard(p,{extra:'詛咒：'+c.n+'（'+c.d+'）',click:()=>{RUN.curses.push(c.id);closeChoice();applyPerk(p.id);ringFx(P.x,P.z,3.4,'#ff4a6a',.7);banner('詛咒',c.n+'：'+c.d,'#ff4a6a');openDoor()}}))});$('perkFoot').append(leave('不接受，離開'));return}
@@ -147,7 +147,7 @@ function openEvent(id){tel('event',{e:id});const ev=D.EVENTS.find(e=>e.id===id),
     list.forEach(p=>box().append(perkCard(p,{click:()=>{closeChoice();applyPerk(p.id);ringFx(P.x,P.z,3,'#7df9ff',.6);openDoor()}})));$('perkFoot').append(leave());return}
   if(id==='chest'){const pm=priceM(),g=Math.round(ri(25,45)*pm),s=ri(2,5),gear=Math.random()<.45?genGear(RUN.lv+ri(0,1),null,1,{diff:RUN.diff}):null;RUN.gold+=g;RUN.shards+=s;if(gear)RUN.chest.push(gear);
     openChoice(ev.n,'寶箱打開了');if(room.evo){room.evo.traverse(n=>{if(n.isMesh)n.material=tintMat(n.material,'#fff4c0')})}emit(SHRINE.x,1,SHRINE.z,'#ffd76a',40,4,.8,{up:3});
-    const L=h('div',{cls:'chestL'},h('div',null,svg('gold'),`金幣 +${g}`),h('div',null,svg('shard'),`骨片 +${s}`),gear?h('div',{style:'color:'+D.RARITY[gear.r].col},svg(gearIc(gear)),`${D.RARITY[gear.r].n} · ${gear.n}（通關或倒下都會帶回營地）`):null);
+    const L=h('div',{cls:'chestL'},h('div',null,svg('gold'),`金幣 +${g}`),h('div',null,svg('shard'),`骨片 +${s}`),gear?h('div',{style:'color:'+D.RARITY[gear.r].col},svg(gearIc(gear)),`${D.RARITY[gear.r].n}，${gear.n}（通關或倒下都會帶回營地）`):null);
     box().append(L);$('perkFoot').append(leave('收下，繼續前進'));updHud();return}
   if(id==='ritual'){openChoice(ev.n,'限時 25 秒擊敗所有敵人');box().append(h('div',{cls:'empty'},'成功可以選一項傳說技能；失敗則什麼都拿不到，但敵人還是要打倒。'));
     $('perkFoot').append(h('button',{type:'button',cls:'btn pri',on:{click:()=>{closeChoice();startRitual()}}},'開始儀式'),leave('放棄，離開'));return}}
@@ -170,7 +170,7 @@ function endRun(win){if(!RUN||RUN.ended)return;RUN.ended=true;G.paused=true;$('p
   const lv0=SAVE.lvl;SAVE.xp+=xp;while(SAVE.xp>=xpNeed(SAVE.lvl)){SAVE.xp-=xpNeed(SAVE.lvl);SAVE.lvl++}
   if(win&&st.type==='main'){track('main');ach('clear:'+st.id);if(df.id!=='n')ach('diff:h');const cnt={};for(const id in RUN.perks){const p=D.PERKS.find(x=>x.id===id);if(p&&p.sch!=='gen')cnt[p.sch]=(cnt[p.sch]||0)+1}for(const s in cnt)if(cnt[s]>=4)ach('school:'+s)}
   if(win&&st.type==='mat')track('mat');ach('lv:'+SAVE.lvl);ach('kills:'+SAVE.kills);save();
-  $('resSub').textContent=st.ch+' · '+st.name+(df.id!=='n'?' · '+df.n:'');const t=$('resTitle');t.textContent=twr?(win?'凱旋下塔':'倒在第 '+twFloor()+' 層'):win?(first?'首次通關':'通關'):'挑戰失敗';t.className=win||(twr&&RUN.tw.segs)?'win':'lose';
+  $('resSub').textContent=st.ch+'　'+st.name+(df.id!=='n'?'　'+df.n:'');const t=$('resTitle');t.textContent=twr?(win?'凱旋下塔':'倒在第 '+twFloor()+' 層'):win?(first?'首次通關':'通關'):'挑戰失敗';t.className=win||(twr&&RUN.tw.segs)?'win':'lose';
   const mm=Math.floor(RUN.time/60),ss=Math.floor(RUN.time%60);
   $('resStats').replaceChildren(twr?h('div',null,h('b',null,twFloor(RUN.state==='won'?RUN.total:RUN.roomN)+' F'),h('span',null,'到達樓層')):h('div',null,h('b',null,`${done} / ${total}`),h('span',null,'通過房間')),h('div',null,h('b',null,RUN.kills),h('span',null,'擊殺')),h('div',null,h('b',null,'Lv '+RUN.rlv),h('span',null,'局內等級')),h('div',null,h('b',null,`${mm}:${String(ss).padStart(2,'0')}`),h('span',null,'用時')));
   const L=$('resLoot');L.replaceChildren();let d=0;const row=(icon,col,txt,val,cls)=>{const e=h('div',{cls:'loot'+(cls?' '+cls:''),style:`animation-delay:${(d++)*.07}s`},svg(icon),h('span',null,txt),val!=null?h('b',null,val):null);e.firstChild.style.color=col;L.append(e)};
@@ -200,5 +200,5 @@ function openPause(){if(G.mode!=='run'||!RUN||RUN.choosing||RUN.ended)return;G.p
   const ids=Object.keys(RUN.perks);if(!ids.length)pl.append(h('div',{cls:'empty'},'尚未獲得任何技能'));
   ids.forEach(id=>{const p=D.PERKS.find(x=>x.id===id),col=p.rar==='c'?D.SCHOOLS[p.sch].col:D.PERK_RAR[p.rar].col;pl.append(h('div',{cls:'li',style:'--pc:'+col,title:p.d},svg(p.icon),h('span',null,p.n),h('em',null,'×'+RUN.perks[id])))});
   RUN.curses.forEach(c=>{const x=D.CURSES.find(y=>y.id===c);pl.append(h('div',{cls:'li',style:'--pc:#ff4a6a'},svg('skull'),h('span',null,x.n+'：'+x.d)))});
-  $('pauseInfo').textContent=`第 ${RUN.roomN} / ${RUN.total} 間 · 局內等級 ${RUN.rlv} · 擊殺 ${RUN.kills}`;
+  $('pauseInfo').textContent=`第 ${RUN.roomN} / ${RUN.total} 間，局內等級 ${RUN.rlv}，擊殺 ${RUN.kills}`;
   document.querySelectorAll('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===SAVE.q));syncStyleSeg();$('pause').hidden=false}

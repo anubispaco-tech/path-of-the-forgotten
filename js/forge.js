@@ -24,7 +24,7 @@ mergeOne=function(list){const eq=Object.values(SAVE.eq),on=i=>eq.includes(i.id)?
   base.lv=Math.max(base.lv,...rest.map(x=>x.lv))+(top?4:1);base.up=Math.max(base.up,...rest.map(x=>x.up));if(!top)base.r++;
   const ns=D.RARITY[base.r].sock;while(base.sock.length<ns)base.sock.push(null);if(D.RARITY[base.r].fx&&!base.fx)base.fx=pick(D.GEAR_FX).id;SAVE.shards+=refund;ach('merge');if(base.r>=5)ach('myth');return base};
 function mergeModal(){const G=mergeGroups();if(!G.length){toast('沒有可以合成的裝備');return}const cnt={};for(const g of G)cnt[g[0].r]=(cnt[g[0].r]||0)+Math.floor(g.length/3);
-  showModal(h('div',{cls:'resHead'},h('small',null,'一鍵合成'),h('h2',null,'三件合一')),
+  showModal(h('div',{cls:'resHead'},h('h2',null,'三件合一')),
     h('div',{cls:'resLoot'},...Object.keys(cnt).map(r=>{const a=D.RARITY[r],b=D.RARITY[+r+1];return h('div',{cls:'loot'},h('span',null,h('em',{style:'font-style:normal;color:'+a.col},a.n),' ×3 → ',b?h('em',{style:'font-style:normal;color:'+b.col},b.n):'淬鍊，裝等 +4'),h('b',null,`${cnt[r]} 次`))})),
     h('div',{cls:'lkNote'},h('p',null,'稀有以下：同欄位、同稀有度就能合。史詩以上：還要同名。'),h('p',null,'成品取三件中最高的裝等再 +1，並保留最高的強化。身上的裝備會留在身上，被吃掉的符文會退回。'),h('p',null,'合出來的可能會再接著往上合。')),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{const n=mergeAll();closeModal();rebuildHero();renderHub();toast(`合成了 ${n} 次`)}}},'開始合成')))}
@@ -33,7 +33,7 @@ function mergeModal(){const G=mergeGroups();if(!G.length){toast('沒有可以合
 let cleanMax=2;
 function cleanList(){const eq=Object.values(SAVE.eq),b=gearScore(baseStats());return SAVE.inv.filter(i=>!eq.includes(i.id)&&i.r<=cleanMax&&gearDelta(i,b).now<=.002)}
 function cleanModal(){const L=cleanList(),gain=L.reduce((s,i)=>s+dismantleGain(i),0),by={};for(const i of L)by[i.r]=(by[i.r]||0)+1;
-  showModal(h('div',{cls:'resHead'},h('small',null,'清理背包'),h('h2',null,`分解 ${L.length} 件`)),
+  showModal(h('div',{cls:'resHead'},h('h2',null,`分解 ${L.length} 件`)),
     h('div',{cls:'seg'},...[1,2,3].map(r=>h('button',{type:'button',cls:cleanMax===r?'on':'',on:{click:()=>{cleanMax=r;cleanModal()}}},D.RARITY[r].n+'以下'))),
     h('div',{cls:'resLoot'},...Object.keys(by).map(r=>h('div',{cls:'loot'},h('span',{style:'color:'+D.RARITY[r].col},D.RARITY[r].n),h('b',null,by[r]+' 件')))),
     h('div',{cls:'lkNote'},h('p',null,`只分解比身上弱的裝備，傳說以上不會動。得到骨片 +${gain}，鑲著的符文會退回。`),mergeGroups().length?h('p',{style:'color:#ffcf5a'},'還有裝備可以合成，建議先合成再清理。'):h('p',null,'分解後無法復原。')),

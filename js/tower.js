@@ -40,18 +40,18 @@ function towerSegClear(){const st=RUN.stage,k=st.seg,T=twState(),key='tw'+k,firs
   // 先讓還沒選的升級三選一處理完，再問要不要繼續
   const ask=()=>{if(!RUN||RUN.ended)return;if(RUN.choosing||RUN.cq.length){processQueue();later(.4,ask);return}RUN.state='won';towerAsk(first)};later(1.6,ask)}
 function towerAsk(first){const st=RUN.stage,B=RUN.tw.bank,next=towerStage(st.seg+1),src=stageFind(next.src);
-  openChoice(`第 ${(st.seg+1)*TW.floors} 層 · 已存入獎勵`,'繼續攀登？');
+  openChoice(`第 ${(st.seg+1)*TW.floors} 層，已存入獎勵`,'繼續攀登？');
   const sum=`已存入：帳號經驗 ${Math.round(B.xp)}、金幣 ${B.gold}、骨片 ${B.shards}`+(B.crystals?`、魂晶 ${B.crystals}`:'')+(B.gear.length?`、裝備 ${B.gear.length} 件`:'');
   $('perkCards').append(
     h('button',{type:'button',cls:'pc',style:'--pc:#e2b84d',on:{click:()=>{closeChoice();towerNext()}}},h('div',{cls:'ic'},svg('xp')),h('b',null,'繼續攀登'),
-      h('span',null,`前往第 ${next.seg*TW.floors+1}–${(next.seg+1)*TW.floors} 層（${src.name} · 怪物 Lv ${next.lv}）。保留技能與等級，回復 ${Math.round(TW.heal*100)}% 生命。塔之重壓：怪物再強 ${Math.round(TW.press*100)}%（目前 ×${(1+TW.press*(RUN.tw.segs+1)).toFixed(2)}）。`),h('span',{cls:'ex'},'倒下也會保留已存入的獎勵')),
+      h('span',null,`前往第 ${next.seg*TW.floors+1}–${(next.seg+1)*TW.floors} 層（${src.name}，怪物 Lv ${next.lv}）。保留技能與等級，回復 ${Math.round(TW.heal*100)}% 生命。塔之重壓：怪物再強 ${Math.round(TW.press*100)}%（目前 ×${(1+TW.press*(RUN.tw.segs+1)).toFixed(2)}）。`),h('span',{cls:'ex'},'倒下也會保留已存入的獎勵')),
     h('button',{type:'button',cls:'pc',style:'--pc:#93d95e',on:{click:()=>{closeChoice();RUN.state='won';later(.3,()=>endRun(true))}}},h('div',{cls:'ic'},svg('gold')),h('b',null,'帶著收穫離開'),h('span',null,sum)));
   G.paused=true}
 function towerNext(){const k=RUN.stage.seg+1,st=towerStage(k);RUN.state='trans';
   fadeTo(true).then(()=>ensureAssets(stageAssets(st),(d,n)=>{$('fadeTxt').textContent=`載入素材 ${d} / ${n}`})).then(()=>{$('fadeTxt').textContent='';if(!RUN||RUN.ended)return;
     RUN.stage=st;RUN.diff=towerDiff(k);RUN.lv=st.lv;towerEvents();healP(Math.round(RUN.maxHp*TW.heal),true);towerHud();enterRoom(1)})}
 function towerEvents(){const R=seeded(RUN.seed^(RUN.stage.seg*0x9e3));RUN.ev={};for(const n of TW.event)RUN.ev[n]=wpick(D.EVENTS.map(x=>[x.id,x.w]),R)}
-function towerHud(){$('hudStage').textContent='無盡骨塔 · '+RUN.stage.name.split(' · ')[1]+(RUN.tw&&RUN.tw.segs?' · 重壓 ×'+twPress().toFixed(2):'');$('hudStage').style.color='#e2b84d'}
+function towerHud(){$('hudStage').textContent='無盡骨塔　'+RUN.stage.name.split(' · ')[1]+(RUN.tw&&RUN.tw.segs?'，重壓 ×'+twPress().toFixed(2):'');$('hudStage').style.color='#e2b84d'}
 
 /* ---------- 地圖卡片 ---------- */
 let twSel=null;
@@ -59,7 +59,7 @@ function towerCard(re){const T=twState(),lock=!SAVE.clear.c1,maxSeg=twMaxSeg(),c
   if(twSel==null||twSel>maxSeg)twSel=maxSeg;const st=towerStage(twSel),src=stageFind(st.src),first=!SAVE.clear['tw'+twSel];
   const segs=[];for(let i=0;i<=maxSeg;i++)segs.push(i);
   return h('div',{cls:'stg tower'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:#e2b84d`},
-    h('div',{cls:'ch'},`無盡挑戰 · 最高 ${T.best} 層`+(T.top>T.best?`（到過 ${T.top} 層）`:'')),h('h4',null,'無盡骨塔'),
+    h('div',{cls:'ch'},`無盡挑戰，最高 ${T.best} 層`+(T.top>T.best?`（到過 ${T.top} 層）`:'')),h('h4',null,'無盡骨塔'),
     h('p',null,lock?'需要先通關「灰燼墓窖」':'每 10 層一位守塔首領。打倒後可以繼續往上（保留技能），或帶著獎勵離開。倒下也保留已經存入的獎勵。'),
     lock?null:h('div',{cls:'twSegs'},h('small',null,'從哪一層出發'),h('div',{cls:'seg'},...segs.map(i=>h('button',{type:'button',cls:i===twSel?'on':'',on:{click:()=>{twSel=i;re()}}},`${i*TW.floors+1}F`)))),
     lock?null:h('div',{cls:'meta'},h('span',null,src.name),h('span',null,'怪物 Lv ',h('b',null,st.lv)),twCycle(twSel)?h('span',{style:'color:#ffa53a'},towerDiff(twSel).n):null,

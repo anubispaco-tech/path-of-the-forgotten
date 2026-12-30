@@ -7,12 +7,12 @@ const wNew=()=>SAVE&&!SAVE.lookSet&&!SAVE.runs;
 const _wFlush=telFlush;telFlush=function(){if(!SAVE)return;if(SAVE.telOff){TEL.q.length=0;return}if(wNew())return;return _wFlush()};
 
 /* ---------- 名字 ---------- */
-const wName=()=>{const n=SAVE.tname&&!SAVE.dev?SAVE.tname:SAVE.tname||'';return SAVE.clear.c10?(n?'王 · '+n:'遺忘者之王'):n||'無名的被遺忘者'};
+const wName=()=>{const n=SAVE.tname&&!SAVE.dev?SAVE.tname:SAVE.tname||'';return SAVE.clear.c10?(n?'王　'+n:'遺忘者之王'):n||'無名的被遺忘者'};
 const _wHub=renderHub;renderHub=function(){_wHub();const n=document.querySelector('.acctName');if(n){n.textContent=wName();if(!n.dataset.w){n.dataset.w=1;n.addEventListener('click',()=>nameModal(false))}}};
 function nameModal(first,then){const inp=h('input',{type:'text',id:'wName',maxlength:'10',placeholder:'無名的被遺忘者',autocomplete:'off','aria-label':'名字'}),ck=h('input',{type:'checkbox',id:'wTel'});inp.value=SAVE.tname||'';ck.checked=!SAVE.telOff;
   const ok=()=>{const v=inp.value.trim().slice(0,10);if(v)SAVE.tname=v;else delete SAVE.tname;SAVE.telOff=!ck.checked;save();closeModal();if(first)then();else renderHub()};
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ok()});
-  showModal(h('div',{cls:'resHead'},h('small',null,first?'瘟疫的低語消失了':'營地'),h('h2',null,first?'還記得自己的名字嗎？':'名字與紀錄')),inp,
+  showModal(h('div',{cls:'resHead'},first?h('small',null,'瘟疫的低語消失了'):null,h('h2',null,first?'還記得自己的名字嗎？':'名字與紀錄')),inp,
     h('label',{cls:'wTel',for:'wTel'},ck,h('span',null,h('b',null,'把遊玩紀錄傳給作者'),h('small',null,'包含名字、關卡進度、技能選擇和倒下的地方，只用來調整難度。不想傳就取消勾選，照樣能玩。'))),
     h('div',{cls:'row'},first?null:h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn pri',on:{click:ok}},first?'踏上道路':'儲存')))}
 $('startBtn').addEventListener('click',e=>{if(!wNew())return;e.stopImmediatePropagation();nameModal(true,()=>{SAVE.lookSet=true;SAVE.coach=1;save();$('title').hidden=true;G.mode='hub';telFlush();startRun('c1',{})})},true);
@@ -35,7 +35,7 @@ const _wEnter=enterRoom;enterRoom=function(n){const r=_wEnter(n);Promise.resolve
 /* ---------- 第一次回營地 ---------- */
 const _wHub2=renderHub;renderHub=function(){_wHub2();if((SAVE.coach===0||SAVE.coach&&SAVE.runs)&&!SAVE.camp&&G.mode==='hub'&&$('modal').hidden){SAVE.camp=1;save();
   const li=(ic,t,d)=>{const e=h('div',{cls:'loot'},svg(ic),h('span',null,h('b',null,t),h('small',null,d)));return e};
-  showModal(h('div',{cls:'resHead'},h('small',null,'營地'),h('h2',null,'倒下不會白費')),h('div',{cls:'resLoot wCamp'},li('weapon','裝備','點「換上最強」就好；金幣拿來強化，換裝會繼承'),li('xp','天賦','升級拿到的點數，按一下就能分配'),li('scroll','任務','地圖上的 NPC 和每日任務會給魂晶，拿來召喚裝備')),h('p',{cls:'lkNote',style:'text-align:center'},'哪裡亮紅點，就點哪裡。'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'知道了')))}};
+  showModal(h('div',{cls:'resHead'},h('h2',null,'倒下不會白費')),h('div',{cls:'resLoot wCamp'},li('weapon','裝備','點「換上最強」就好；金幣拿來強化，換裝會繼承'),li('xp','天賦','升級拿到的點數，按一下就能分配'),li('scroll','任務','地圖上的 NPC 和每日任務會給魂晶，拿來召喚裝備')),h('p',{cls:'lkNote',style:'text-align:center'},'哪裡亮紅點，就點哪裡。'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'知道了')))}};
 
 /* 離開外觀頁時主角轉回正面 */
 const _wTab=switchTab;switchTab=function(t){const r=_wTab(t);if(t!=='tabLook'&&hubChar)hubChar.root.rotation.y=.35;return r};

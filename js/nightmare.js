@@ -25,7 +25,7 @@ enemyScale=function(d,sm){if(!RUN.nm||RUN.stage.type!=='main')return _nmScale(d,
 const _nmBegin=beginRun;
 beginRun=function(st,o){const snap=o&&o.resume,nm=st.type==='main'&&(snap?snap.diff==='m':o&&o.diff==='m'),t=nm?(snap&&snap.nm)||nmState().sel:0,r=_nmBegin(st,o);if(!RUN)return r;
   RUN.hurt=(snap&&snap.hurt)||0;
-  if(nm){RUN.nm=t;RUN.diff=nmDiff(t);$('hudStage').textContent=st.ch+' · '+st.name+' · 夢魘 '+t}
+  if(nm){RUN.nm=t;RUN.diff=nmDiff(t);$('hudStage').textContent=st.ch+'　'+st.name+'　夢魘 '+t}
   const n=headPicks(st);if(n&&(!snap||(snap.roomN===1&&!snap.picks&&!(snap.tw&&snap.tw.segs)))){RUN.head=n;for(let i=0;i<n;i++)RUN.cq.unshift('head')}
   if(nm)snapRun();return r};
 const _nmSnap=snapRun;
@@ -41,7 +41,7 @@ endRun=function(win){const go=RUN&&!RUN.ended&&RUN.nm&&win,t=RUN&&RUN.nm,hurt=RU
 /* 出征卡：階數選擇列 */
 const _nmCard=stageCardMain;
 stageCardMain=function(st,re){re=re||renderStages;const el=_nmCard(st,re);if(st.req&&!SAVE.clear[st.req])return el;
-  if(SAVE.clear[st.id+':m']){const c=el.querySelector('.clr');if(c)c.textContent+=' · 夢魘'}
+  if(SAVE.clear[st.id+':m']){const c=el.querySelector('.clr');if(c)c.textContent+='　夢魘'}
   if((SAVE.diffSel||{})[st.id]!=='m'||!SAVE.clear[st.id+':x'])return el;
   const S=nmState(),t=S.sel,set=v=>{S.sel=clamp(v,1,S.max);save();re()},b=(tx,v,off,lab)=>h('button',{type:'button',cls:'btn sm ghost',disabled:off,'aria-label':lab,on:{click:()=>set(v)}},tx),nt=el.querySelector('.dnote');
   const row=h('div',{cls:'nmRow'},b('−',t-1,t<=1,'降低一階'),h('b',null,'夢魘 '+t,h('small',null,`最高 ${S.max}`)),b('+',t+1,t>=S.max,'提高一階'),b('最高',S.max,t>=S.max,'選最高階'));
@@ -58,7 +58,7 @@ tel=function(ev,x){if(RUN&&x){if(ev==='room'){if(FPS.t>1500)x.fps=Math.round(FPS
 function headPicks(st){const H=D.RULES.tower.head;return st.type==='tower'&&H?clamp(Math.round((st.seg-H.from)*H.per),0,H.max):0}
 const _nmQueue=processQueue;
 processQueue=function(){if(RUN&&RUN.cq[0]==='head'&&!RUN.ended&&!RUN.choosing&&RUN.state!=='dead'&&$('pause').hidden){RUN.cq.shift();const left=RUN.cq.filter(k=>k==='head').length;
-    showChoice({kind:'lv',sub:`攀登者的遺產 · 還有 ${left+1} 個`,title:'選擇起步技能'});
+    showChoice({kind:'lv',sub:`攀登者的遺產，還有 ${left+1} 個`,title:'選擇起步技能'});
     if(RUN.choosing)$('perkFoot').append(h('button',{type:'button',cls:'btn ghost',on:{click:headAuto}},`剩下 ${left+1} 個自動選`));return}
   return _nmQueue()};
 function headAuto(){const n=1+RUN.cq.filter(k=>k==='head').length;RUN.cq=RUN.cq.filter(k=>k!=='head');

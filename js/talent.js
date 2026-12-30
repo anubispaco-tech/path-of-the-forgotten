@@ -37,7 +37,7 @@ renderTal=function(){const box=$('tabTal'),y=box.scrollTop;box.replaceChildren()
   const used=Math.min(SAVE.lvl-1,talMax())-pts;
   box.append(h('div',{cls:'ptsBox'},h('span',null,'可用天賦點',h('small',null,`已投入 ${used} / ${talMax()}`)),h('b',null,pts)));
   const wrap=h('div',{cls:'tkTree'});box.append(wrap);
-  D.TALENTS.forEach((tr,ti)=>{const p=treePts(ti),open=p>=KEY_NEED,col=h('div',{cls:'tkCol',style:'--tc:'+tr.col},h('h5',null,tr.tree,h('small',null,`${tr.desc} · ${p}`)));
+  D.TALENTS.forEach((tr,ti)=>{const p=treePts(ti),open=p>=KEY_NEED,col=h('div',{cls:'tkCol',style:'--tc:'+tr.col},h('h5',null,tr.tree,h('small',null,`${tr.desc}，${p}`)));
     tr.nodes.forEach((n,i)=>{const r=tal(n.id),full=r>=n.max;col.append(h('button',{type:'button','aria-label':n.n,cls:'tkN'+(r?' on':'')+(full?' max':'')+(talSelId===n.id?' sel':'')+(pts>0&&!full?' can':''),on:{click:()=>{talSelId=talSelId===n.id?null:n.id;renderTal()}}},
       h('i',{cls:'ln'}),h('span',{cls:'orb'},talIcon(n.id),h('em',null,`${r}/${n.max}`)),h('b',null,n.n)))});
     const cur=keySel(ti),K=D.KEYSTONES.filter(k=>k.t===ti);
@@ -59,7 +59,7 @@ function talDetail(pts){const none=()=>h('div',{cls:'tkInfo'},h('p',null,pts?'�
   if(!talSelId)return none();
   const K=D.KEYSTONES.find(k=>k.id===talSelId);
   if(K){const tr=D.TALENTS[K.t],p=treePts(K.t),open=p>=KEY_NEED,on=keySel(K.t)===K.id;
-    return h('div',{cls:'tkInfo',style:'--tc:'+tr.col},h('div',{cls:'big'},keyIcon(K)),h('div',{cls:'tx'},h('b',null,K.n,h('small',null,tr.tree+' · 本命天賦')),h('span',null,K.d),open?null:h('span',{cls:'lk'},`在「${tr.tree}」投入 ${KEY_NEED} 點解鎖（目前 ${p}）`)),
+    return h('div',{cls:'tkInfo',style:'--tc:'+tr.col},h('div',{cls:'big'},keyIcon(K)),h('div',{cls:'tx'},h('b',null,K.n,h('small',null,tr.tree+'，本命天賦')),h('span',null,K.d),open?null:h('span',{cls:'lk'},`在「${tr.tree}」投入 ${KEY_NEED} 點解鎖（目前 ${p}）`)),
       h('div',{cls:'bt'},h('button',{type:'button',cls:'btn sm '+(on?'ghost':'pri'),disabled:!open,on:{click:()=>{SAVE.key=Object.assign({},SAVE.key||{},{[K.t]:on?null:K.id});save();if(typeof sfx==='function')sfx('lvl');renderHub()}}},on?'卸下':open?'選用':'未解鎖')))}
   let n,tr;for(const t of D.TALENTS)for(const x of t.nodes)if(x.id===talSelId){n=x;tr=t}if(!n)return none();
   const r=tal(n.id),full=r>=n.max;

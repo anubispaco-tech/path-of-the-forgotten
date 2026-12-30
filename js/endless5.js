@@ -66,7 +66,7 @@ enBest=(f=>()=>{const k={lava:'enL',desert:'enD'}[rgKey()];return k?SAVE[k]||(SA
 const rgOpen=k=>k==='desert'?!!(SAVE.enL&&SAVE.enL.win||SAVE.trk&&SAVE.trk.far>=2):k==='lava'?!!(SAVE.en&&SAVE.en.win):true;
 const _5Ent=enEntry;enEntry=function(){if(!rgOpen(RG.sel))RG.sel='snow';_5Ent();const cl=document.querySelector('.enTr');if(!cl)return;const r=ED.regions[RG.sel],sheet=cl.parentNode;sheet.querySelector('.resHead h2').textContent=r.n;sheet.querySelector('.enNote').textContent=r.d+' 帳號等級與裝備不算，人人從零開始。';
   cl.before(h('div',{cls:'enRg'},...Object.keys(ED.regions).filter(k=>!ED.regions[k].hid).map(k=>{const q=ED.regions[k],o=rgOpen(k);return h('button',{type:'button',cls:'rg-'+k+(k===RG.sel?' on':''),disabled:!o,on:{click:()=>{RG.sel=k;enTr=0;closeModal();enEntry()}}},h('b',null,q.s),h('small',null,o?'':k==='lava'?'通關雪原解鎖':'通關火山解鎖'))})));
-  const go=sheet.querySelector('.btn.gold');if(go&&SAVE.enRun)go.textContent=`接著打：${ED.regions[SAVE.enRun.rg||'snow'].s} 第 ${SAVE.enRun.wave} 波 · Lv ${SAVE.enRun.lvl}`};
+  const go=sheet.querySelector('.btn.gold');if(go&&SAVE.enRun)go.textContent=`接著打：${ED.regions[SAVE.enRun.rg||'snow'].s} 第 ${SAVE.enRun.wave} 波，Lv ${SAVE.enRun.lvl}`};
 Object.assign(LOOK_SP,{vfrost:{sl:'weapon',n:'熔心法杖',how:'用法師通關熔岩火山'},vhammer:{sl:'weapon',n:'炎獄戰錘',how:'用聖騎士通關熔岩火山'},vscythe:{sl:'weapon',n:'焚魂鐮刀',how:'用死靈法師通關熔岩火山'},vbow:{sl:'weapon',n:'烈焰長弓',how:'用遊俠通關熔岩火山'}});
 Object.assign(LOOK_AR,{lv_mage:['vfrost'],lv_paladin:['vhammer'],lv_necro:['vscythe'],lv_ranger:['vbow']});
 if(PT.meta.doll)for(const k of['frost','hammer','scythe','bow']){PT.meta.doll.f['w_v'+k]=DOLL_EN['v'+k];PT.meta.doll.weap['v'+k]=Object.assign({h:1},DOLL_ENP['w'+k])}

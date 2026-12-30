@@ -34,7 +34,7 @@ function spawnEnemy(key,x,z,o){o=o||{};const d=D.ENEMIES[key];if(!d)return null;
   c.root.rotation.y=e.yaw;enemies.push(e);
   if(d.rise){once(c,'Skeletons_Awaken_Floor',1.4);emit(x,.2,z,'#8a8070',16,2.2,.8,{gr:4,up:2,flat:1});ringFx(x,z,1.4,d.eye||'#ff4a3a',.6)}
   else{c.root.scale.setScalar(.01);const col=glow(d.fly?'#c8b0ff':'#ffe9a0',3,null,.9);col.position.set(x,2,z);col.scale.set(1.2,5,1);e.beam=col;emit(x,.4,z,'#ffe9a0',20,2,.8,{up:2})}
-  if(el){e.aura=glow('#ffd04a',e.r*3.2,null,.35);e.aura.position.set(x,.15,z);later(.6,()=>{if(!e.dead&&!e.tag)floatTxt(e.x,2.6,e.z,'菁英'+(e.aff.length?' · '+e.aff.map(a=>D.AFFIXES[a].n).join('、'):''),'#ffd04a','big')})}
+  if(el){e.aura=glow('#ffd04a',e.r*3.2,null,.35);e.aura.position.set(x,.15,z);later(.6,()=>{if(!e.dead&&!e.tag)floatTxt(e.x,2.6,e.z,'菁英'+(e.aff.length?'，'+e.aff.map(a=>D.AFFIXES[a].n).join('、'):''),'#ffd04a','big')})}
   if(d.boss||el)updBoss();
   return e}
 function addAffix(e,a){if(e.aff.includes(a))return;e.aff.push(a);
@@ -204,7 +204,7 @@ function updEbolts(dt){for(let i=ebolts.length-1;i>=0;i--){const b=ebolts[i];b.l
   if(dead){scene.remove(b.m);ebolts.splice(i,1)}else{b.m.position.set(b.x,b.y,b.z);if(Math.random()<.4)emit(b.x,b.y,b.z,b.col,1,.3,.3)}}}
 function updBoss(){const list=enemies.filter(e=>(e.boss||e.elite)&&!e.dead);if(!list.length){$('bossBar').hidden=true;return}
   const bs=list.filter(e=>e.boss),use=bs.length?bs:list,hp=use.reduce((s,e)=>s+Math.max(0,e.hp),0),mx=use.reduce((s,e)=>s+e.max,0);$('bossBar').hidden=false;$('bossBar').classList.toggle('elite',!bs.length);
-  const e0=use[0];$('bossName').textContent=bs.length>1?bs.map(e=>e.d.n.split(' · ')[1]||e.d.n).join(' & '):(e0.elite?'菁英 · '+e0.d.n+(e0.aff.length?'（'+e0.aff.map(a=>D.AFFIXES[a].n).join('、')+'）':''):e0.d.n);$('bossFill').style.width=(clamp(hp/mx,0,1)*100)+'%'}
+  const e0=use[0];$('bossName').textContent=bs.length>1?bs.map(e=>e.d.n.split(' · ')[1]||e.d.n).join(' & '):(e0.elite?'菁英，'+e0.d.n+(e0.aff.length?'（'+e0.aff.map(a=>D.AFFIXES[a].n).join('、')+'）':''):e0.d.n);$('bossFill').style.width=(clamp(hp/mx,0,1)*100)+'%'}
 
 /* ================= 地面效果：毒雲（我方）、毒圈（敵方）、幽影 ================= */
 function updPuddles(dt){for(let i=puddles.length-1;i>=0;i--){const p=puddles[i];p.t+=dt;const k=1-p.t/p.dur;if(k<=0){scene.remove(p.g);puddles.splice(i,1);continue}

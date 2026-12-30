@@ -66,7 +66,7 @@ function autoUpPlan(){let gold=SAVE.gold,sh=SAVE.shards;const items=equipped().m
     const pick=c.find(o=>o.c.gold<=gold&&o.c.sh<=sh);if(!pick)break;gold-=pick.c.gold;sh-=pick.c.sh;pick.x.up++;n++}
   return{n,gold:SAVE.gold-gold,sh:SAVE.shards-sh,items:items.filter(x=>x.up>x.from)}}
 function autoUpModal(){const p=autoUpPlan();if(!p.n){toast('金幣或骨片不足，或裝備都已達強化上限');return}
-  showModal(h('div',{cls:'resHead'},h('small',null,'一鍵強化'),h('h2',null,`強化 ${p.n} 次`)),
+  showModal(h('div',{cls:'resHead'},h('h2',null,`強化 ${p.n} 次`)),
     h('div',{cls:'resLoot'},...p.items.map(x=>h('div',{cls:'loot'},svg(gearIc(x.it)),h('span',null,x.it.n),h('b',null,`+${x.from} → +${x.up}`)))),
     h('div',{cls:'lkNote'},h('p',null,`花費：金幣 ${fmt(p.gold)}、骨片 ${fmt(p.sh)}（剩 ${fmt(SAVE.gold-p.gold)} / ${fmt(SAVE.shards-p.sh)}）`),h('p',null,'優先強化等級最低的裝備，讓 5 件平均成長。')),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{
@@ -135,28 +135,28 @@ const curChip=(cur,v)=>{const c=D.CURRENCY[cur];const e=h('span',{cls:'cc'+(SAVE
 
 /* ---------- 出征 ---------- */
 function renderStages(){const box=$('tabStage');box.replaceChildren();
-  if(SAVE.run){const r=SAVE.run,st=stageFind(r.id);if(st)box.append(h('div',{cls:'resume'},h('div',null,h('small',null,'副本進行中'),h('b',null,`${st.ch} · ${st.name}`),h('span',null,st.type==='tower'?`第 ${st.seg*D.RULES.tower.floors+r.roomN} 層`:`第 ${r.roomN} / ${st.type==='arena'?D.RULES.arena.fights:st.type==='main'?(r.sh?stageRooms(st):D.RULES.rooms):D.RULES.matRooms} 間 · 局內等級 ${r.rlv} · 生命 ${Math.round(r.hpK*100)}%`)),
+  if(SAVE.run){const r=SAVE.run,st=stageFind(r.id);if(st)box.append(h('div',{cls:'resume'},h('div',null,h('small',null,'副本進行中'),h('b',null,`${st.ch}，${st.name}`),h('span',null,st.type==='tower'?`第 ${st.seg*D.RULES.tower.floors+r.roomN} 層`:`第 ${r.roomN} / ${st.type==='arena'?D.RULES.arena.fights:st.type==='main'?(r.sh?stageRooms(st):D.RULES.rooms):D.RULES.matRooms} 間，局內等級 ${r.rlv}，生命 ${Math.round(r.hpK*100)}%`)),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>{showModal(h('div',{cls:'resHead'},h('h2',null,'放棄這一局？')),h('p',{cls:'lkNote'},'這一局撿到的金幣、經驗與技能都不會保留。'),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn',on:{click:()=>{SAVE.run=null;save();closeModal();renderHub()}}},'放棄')))}}},'放棄'),
       h('button',{type:'button',cls:'btn pri',on:{click:()=>startRun(st.id,{resume:r})}},'繼續')))) }
   const ig=idleGain();box.append(h('div',{cls:'idle'},svg('sweep'),h('div',null,h('b',null,'營地挖掘'),h('span',null,`已累積 ${ig.hrs.toFixed(1)} / ${D.RULES.idleCapH} 小時：金幣 ${ig.gold}、骨片 ${ig.shards}`)),
     h('button',{type:'button',cls:'btn gold sm',disabled:ig.gold<1,on:{click:()=>{const g=idleGain();SAVE.gold+=g.gold;SAVE.shards+=g.shards;SAVE.idle.t=Date.now();save();toast(`領取金幣 ${g.gold}、骨片 ${g.shards}`);renderHub()}}},'領取')));
   const acts=D.ACTIVES.filter(a=>unlocked('act:'+a.id));
   if(acts.length){const slots=actSlots();SAVE.actEq=(SAVE.actEq||[]).filter(id=>acts.some(a=>a.id===id)).slice(0,slots);
-    box.append(title('主動技',`帶 ${slots} 個進副本 · 右下角按鈕施放`),h('div',{cls:'acts'},...acts.map(a=>{const on=SAVE.actEq.includes(a.id);return h('button',{type:'button',cls:'actc'+(on?' on':''),style:'--ac:'+a.col,on:{click:()=>{let L=SAVE.actEq.filter(x=>x!==a.id);if(!on){L.push(a.id);if(L.length>slots)L.shift()}SAVE.actEq=L;save();renderStages()}}},svg(a.icon),h('b',null,a.n),h('span',null,a.d+`（冷卻 ${a.cd} 秒）`))})))}
+    box.append(title('主動技',`帶 ${slots} 個進副本，右下角按鈕施放`),h('div',{cls:'acts'},...acts.map(a=>{const on=SAVE.actEq.includes(a.id);return h('button',{type:'button',cls:'actc'+(on?' on':''),style:'--ac:'+a.col,on:{click:()=>{let L=SAVE.actEq.filter(x=>x!==a.id);if(!on){L.push(a.id);if(L.length>slots)L.shift()}SAVE.actEq=L;save();renderStages()}}},svg(a.icon),h('b',null,a.n),h('span',null,a.d+`（冷卻 ${a.cd} 秒）`))})))}
   if(D.RULES.styleSwitch)box.append(h('div',{cls:'qrow',style:'margin-top:6px'},h('span',null,'美術風格'),h('div',{cls:'seg styleSeg'},h('button',{type:'button','data-s':'paint'},'手繪'),h('button',{type:'button','data-s':'model'},'3D'),h('button',{type:'button','data-s':'pixel'},'像素'))));
   renderWorld(box);
   syncStyleSeg()}
 function stageCardMain(st,re){re=re||renderStages;const lock=st.req&&!SAVE.clear[st.req],cl=SAVE.clear[st.id],c=D.THEMES[st.theme].card;
     const dOk=d=>d.id==='n'||(d.id==='h'&&SAVE.clear[st.id])||(d.id==='x'&&SAVE.clear[st.id+':h']&&unlocked('diff:x'))||(d.id==='m'&&SAVE.clear[st.id+':x']);const sel=(SAVE.diffSel||{})[st.id]||'n';const df=D.DIFFS.find(d=>d.id===sel&&dOk(d))||D.DIFFS[0];
     const boss=[].concat(st.boss).map(k=>D.ENEMIES[k].n.split(' · ')[0]).join(' & ');
-    return(h('div',{cls:'stg'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:${c[2]}`},cl?h('div',{cls:'clr'},'✓ 已通關'+(cl>1?' ×'+cl:'')+(SAVE.clear[st.id+':h']?' · 困難':'')+(SAVE.clear[st.id+':x']?' · 地獄':'')):null,
-      h('div',{cls:'ch'},st.ch+` · 建議等級 ${st.lv}`),h('h4',null,st.name),h('p',null,lock?'需要先通關「'+D.STAGES.find(s=>s.id===st.req).name+'」':st.desc),
+    return(h('div',{cls:'stg'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:${c[2]}`},cl?h('div',{cls:'clr'},'✓ 已通關'+(cl>1?' ×'+cl:'')+(SAVE.clear[st.id+':h']?'，困難':'')+(SAVE.clear[st.id+':x']?'，地獄':'')):null,
+      h('div',{cls:'ch'},st.ch+`，建議等級 ${st.lv}`),h('h4',null,st.name),h('p',null,lock?'需要先通關「'+D.STAGES.find(s=>s.id===st.req).name+'」':st.desc),
       lock?null:h('div',{cls:'meta'},h('span',null,h('b',null,stageRooms(st,df)),' 間'),h('span',null,'首領 ',h('b',null,boss)),h('span',null,'裝備 ×',h('b',null,st.reward.gear))),
       lock?null:h('div',{cls:'seg diffSeg'},...D.DIFFS.map(d=>h('button',{type:'button',cls:(d===df?'on':'')+(dOk(d)?'':' lk'),disabled:!dOk(d),style:'--dc:'+d.col,on:{click:()=>{SAVE.diffSel=Object.assign(SAVE.diffSel||{},{[st.id]:d.id});save();re()}}},d.n))),
       lock||df.id==='n'?null:h('div',{cls:'dnote'},`怪物生命 ×${df.hp}、傷害 ×${df.dmg}，獎勵 ×${df.loot}`+(df.mythic?'，可能掉落神話裝備':'')),
       h('button',{type:'button',cls:'btn '+(lock?'':'pri'),disabled:lock,on:{click:()=>dropThen(()=>startRun(st.id,{diff:df.id}))}},lock?'鎖定':'出征')))}
 function stageCardMat(st,re){re=re||renderStages;const lock=st.req&&!SAVE.clear[st.req],c=D.THEMES[st.theme].card,left=matLeft(st);const lootN={shards:'骨片',gold:'金幣',dust:'符文粉塵',crystals:'魂晶'}[st.loot];
-    return(h('div',{cls:'stg mat'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:${c[2]}`},h('div',{cls:'ch'},`素材 · 今日剩 ${left} / ${D.RULES.matDaily} 次`),h('h4',null,st.name),h('p',null,lock?'需要先通關「'+D.STAGES.find(s=>s.id===st.req).name+'」':st.desc),
+    return(h('div',{cls:'stg mat'+(lock?' lock':''),style:`--c1:${c[0]};--c2:${c[1]};--acc:${c[2]}`},h('div',{cls:'ch'},`素材，今日剩 ${left} / ${D.RULES.matDaily} 次`),h('h4',null,st.name),h('p',null,lock?'需要先通關「'+D.STAGES.find(s=>s.id===st.req).name+'」':st.desc),
       lock?null:h('div',{cls:'meta'},h('span',null,h('b',null,D.RULES.matRooms),' 間'),h('span',null,'主要掉落 ',h('b',null,lootN))),
       h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',disabled:lock||!SAVE.clear[st.id]||left<=0,on:{click:()=>sweep(st)}},SAVE.clear[st.id]?'掃蕩':'通關後可掃蕩'),
         h('button',{type:'button',cls:'btn '+(lock?'':'pri'),disabled:lock||left<=0,on:{click:()=>dropThen(()=>startRun(st.id))}},lock?'鎖定':left<=0?'明天再來':'出征'))))}
@@ -185,11 +185,11 @@ function renderGear(){const box=$('tabGear');box.replaceChildren();const runesOn
   else box.append(h('div',{cls:'inv'},...inv.map(it=>{const eq=SAVE.eq[it.slot]===it.id;return h('button',{type:'button',cls:'it'+(eq?' eq':''),style:'--rc:'+D.RARITY[it.r].col,on:{click:()=>itemModal(it)},title:it.n},svg(gearIc(it),'gi'),h('em',null,it.up?'+'+it.up:'Lv'+it.lv),deltaTag(dl.get(it)),it.sock.some(Boolean)?h('i',{cls:'rdot'}):null)})))}
 function itemModal(it){const r=D.RARITY[it.r],g=gearStats(it),eq=SAVE.eq[it.slot]===it.id,c=upCost(it),maxUp=it.up>=r.cap,can=!maxUp&&SAVE.gold>=c.gold&&SAVE.shards>=c.sh;
   const g2=gearStats(Object.assign({},it,{up:it.up+1})),same=SAVE.inv.filter(x=>mergeKey(x)===mergeKey(it)),canMerge=same.length>=3,fx=it.fx&&D.GEAR_FX.find(f=>f.id===it.fx);
-  const socks=unlocked('sys:runes')?h('div',{cls:'socks'},...it.sock.map((s,i)=>s?h('button',{type:'button',cls:'sock on',style:'--sc:'+D.RUNES[s.sys].col,title:runeName(s),on:{click:()=>{it.sock[i]=null;SAVE.runes.push(s);save();itemModal(it);renderHub()}}},svg('rune'),h('span',null,runeName(s)),h('small',null,runeLine(s)+' · 點擊取下'))
+  const socks=unlocked('sys:runes')?h('div',{cls:'socks'},...it.sock.map((s,i)=>s?h('button',{type:'button',cls:'sock on',style:'--sc:'+D.RUNES[s.sys].col,title:runeName(s),on:{click:()=>{it.sock[i]=null;SAVE.runes.push(s);save();itemModal(it);renderHub()}}},svg('rune'),h('span',null,runeName(s)),h('small',null,runeLine(s)+'，點擊取下'))
     :h('button',{type:'button',cls:'sock',on:{click:()=>runePicker(it,i)}},svg('rune'),h('span',null,'空的符文孔'),h('small',null,SAVE.runes.length?'點擊鑲嵌':'沒有可用的符文')))):h('div',{cls:'dnote'},`符文孔 ${it.sock.length} 個（首次通關第三章解鎖符文系統）`);
-  showModal(h('div',{cls:'itemCard',style:'--rc:'+r.col},svg(gearIc(it),'gi'),h('h2',null,it.n+(it.up?' +'+it.up:'')),h('div',{cls:'r'},`${r.n} · ${D.SLOTS[it.slot].n} · 物品等級 ${it.lv} · 強化上限 +${r.cap}`),
+  showModal(h('div',{cls:'itemCard',style:'--rc:'+r.col},svg(gearIc(it),'gi'),h('h2',null,it.n+(it.up?' +'+it.up:'')),h('div',{cls:'r'},`${r.n}，${D.SLOTS[it.slot].n}，物品等級 ${it.lv}，強化上限 +${r.cap}`),
     h('div',{cls:'st'},...statLine(g).map((s,i)=>h('div',null,s,!maxUp?h('b',null,'  →  '+(statLine(g2)[i]||'').split('+')[1]):null))),fx?h('div',{cls:'fx'},'✦ '+fx.d):null,cmpTable(it),socks,
-    h('div',{cls:'cost'},maxUp?'已強化至上限':'強化需要：',maxUp?null:h('span',{cls:SAVE.gold<c.gold?'no':''},`金幣 ${c.gold}`),maxUp?null:' · ',maxUp?null:h('span',{cls:SAVE.shards<c.sh?'no':''},`骨片 ${c.sh}`))),
+    h('div',{cls:'cost'},maxUp?'已強化至上限':'強化需要：',maxUp?null:h('span',{cls:SAVE.gold<c.gold?'no':''},`金幣 ${c.gold}`),maxUp?null:'，',maxUp?null:h('span',{cls:SAVE.shards<c.sh?'no':''},`骨片 ${c.sh}`))),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',disabled:!can,on:{click:()=>{SAVE.gold-=c.gold;SAVE.shards-=c.sh;it.up++;track('up');save();renderHub();itemModal(it);toast('強化成功')}}},'強化'),
       h('button',{type:'button',cls:'btn pri',disabled:eq,on:{click:()=>{const m=equipIt(it);save();closeModal();rebuildHero();renderHub();toast(m||'已裝備「'+it.n+'」')}}},eq?'裝備中':'裝備')),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn',disabled:!canMerge,on:{click:()=>{const b=mergeOne(same.includes(it)?[it,...same.filter(x=>x!==it)]:same);save();rebuildHero();renderHub();itemModal(b);toast(`合成成功：${D.RARITY[b.r].n} ${b.n}，裝等 ${b.lv}`)}}},(it.r>=5?'淬鍊':'合成')+`：3 件${mergeNeed(it.r)}（${same.length} / 3）`)),
@@ -199,9 +199,9 @@ function runePicker(it,idx){if(!SAVE.runes.length){toast('沒有可用的符文�
   showModal(h('div',{cls:'resHead'},h('small',null,it.n),h('h2',null,'選擇符文')),h('div',{cls:'runeList'},...list.map(r=>h('button',{type:'button',cls:'rn',style:'--sc:'+D.RUNES[r.sys].col,on:{click:()=>{SAVE.runes=SAVE.runes.filter(x=>x!==r);it.sock[idx]=r;save();renderHub();itemModal(it)}}},svg('rune'),h('b',null,runeName(r)),h('span',null,runeLine(r))))),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>itemModal(it)}},'返回')))}
 function renderRunes(box){box.append(title('符文','裝進裝備的符文孔；同系 2、4 個有套裝效果'));
-  box.append(h('div',{cls:'statGrid two'},...Object.keys(D.RUNES).map(k=>{const R=D.RUNES[k];return h('div',{style:'--sc:'+R.col},h('span',null,R.n+' · '+R.stat),h('small',null,'2 件：'+R.set2),h('small',null,'4 件：'+R.set4))})));
+  box.append(h('div',{cls:'statGrid two'},...Object.keys(D.RUNES).map(k=>{const R=D.RUNES[k];return h('div',{style:'--sc:'+R.col},h('span',null,R.n+'，'+R.stat),h('small',null,'2 件：'+R.set2),h('small',null,'4 件：'+R.set4))})));
   const g={};for(const r of SAVE.runes){const k=r.sys+'|'+r.t;(g[k]=g[k]||[]).push(r)}
-  box.append(h('div',{cls:'tabTitle'},h('h3',null,'持有'),h('small',null,`${SAVE.runes.length} 個 · 粉塵 ${SAVE.dust}`),h('button',{type:'button',cls:'btn gold sm',on:{click:()=>{const n=mergeRunes();toast(n?`合成了 ${n} 次`:'沒有可以合成的符文（需要 3 個同系同階）');renderHub()}}},svg('merge'),'一鍵合成')));
+  box.append(h('div',{cls:'tabTitle'},h('h3',null,'持有'),h('small',null,`${SAVE.runes.length} 個，粉塵 ${SAVE.dust}`),h('button',{type:'button',cls:'btn gold sm',on:{click:()=>{const n=mergeRunes();toast(n?`合成了 ${n} 次`:'沒有可以合成的符文（需要 3 個同系同階）');renderHub()}}},svg('merge'),'一鍵合成')));
   const keys=Object.keys(g).sort((a,b)=>+b.split('|')[1]-+a.split('|')[1]);
   if(!keys.length)box.append(h('div',{cls:'empty'},'打「符文祭壇」或開「符文箱」取得符文'));
   else box.append(h('div',{cls:'runeList'},...keys.map(k=>{const list=g[k],r=list[0],R=D.RUNES[r.sys];return h('button',{type:'button',cls:'rn',style:'--sc:'+R.col,on:{click:()=>{const gain=D.RUNE_COST.dismantle[r.t-1];showModal(h('div',{cls:'resHead'},h('small',null,runeLine(r)),h('h2',null,runeName(r))),h('p',{cls:'lkNote'},`持有 ${list.length} 個。到「裝備」點選一件裝備的符文孔就能鑲嵌。`),
@@ -210,7 +210,7 @@ function renderRunes(box){box.append(title('符文','裝進裝備的符文孔；
 
 /* ---------- 召喚（抽卡） ---------- */
 function renderGacha(){const box=$('tabGacha');box.replaceChildren();box.append(title('召喚','只用遊戲內貨幣；每個箱子都公開機率'));
-  for(const bx of D.BOXES){const lock=bx.unlock&&!unlocked(bx.unlock);const pity=bx.pity?bx.pity.map(([n,min])=>{const cnt=bx.id==='soul'&&min>=4?SAVE.pity.soulL:SAVE.pity[bx.id==='rune'?'rune':'soul'];return`${n} 抽保底${bx.kind==='gear'?D.RARITY[min].n:min+' 階'}（${cnt} / ${n}）`}).join(' · '):'';
+  for(const bx of D.BOXES){const lock=bx.unlock&&!unlocked(bx.unlock);const pity=bx.pity?bx.pity.map(([n,min])=>{const cnt=bx.id==='soul'&&min>=4?SAVE.pity.soulL:SAVE.pity[bx.id==='rune'?'rune':'soul'];return`${n} 抽保底${bx.kind==='gear'?D.RARITY[min].n:min+' 階'}（${cnt} / ${n}）`}).join('，'):'';
     box.append(h('div',{cls:'box b-'+bx.id+(lock?' lock':'')},h('div',{cls:'bxIc'},svg(bx.kind==='rune'?'rune':'box')),h('div',{cls:'bxM'},h('h4',null,bx.n),h('p',null,lock?'首次通關第三章解鎖':bx.d),pity?h('small',null,pity):null,
       h('button',{type:'button',cls:'link',on:{click:()=>rates(bx)}},'查看機率')),
       lock?null:h('div',{cls:'bxB'},h('button',{type:'button',cls:'btn',disabled:SAVE[bx.cur]<bx.cost,on:{click:()=>pull(bx,1)}},'抽 1 次 ',curChip(bx.cur,bx.cost)),h('button',{type:'button',cls:'btn pri',disabled:SAVE[bx.cur]<bx.cost10,on:{click:()=>pull(bx,10)}},'抽 10 次 ',curChip(bx.cur,bx.cost10)))))}
@@ -223,7 +223,7 @@ function pull(bx,n){const out=openBox(bx.id,n);if(!out)return;renderHub();
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn',disabled:SAVE[bx.cur]<(n>=10?bx.cost10:bx.cost),on:{click:()=>pull(bx,n)}},'再抽 '+n+' 次'),h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'收下')))}
 
 /* ---------- 任務 ---------- */
-function renderQuests(){ensureDaily();const box=$('tabQuest');box.replaceChildren();box.append(title('每日任務','每天 0 點刷新 · 每項 '+D.DAILY.reward+' 魂晶'));
+function renderQuests(){ensureDaily();const box=$('tabQuest');box.replaceChildren();box.append(title('每日任務','每天 0 點刷新，每項 '+D.DAILY.reward+' 魂晶'));
   for(const q of SAVE.daily.q){const def=D.DAILY.pool.find(x=>x.id===q.id),done=q.p>=def.t;
     box.append(h('div',{cls:'qst'+(q.c?' got':'')},h('div',null,h('b',null,def.n),h('div',{cls:'qbar'},h('i',{style:`width:${q.p/def.t*100}%`}),h('span',null,`${Math.floor(q.p)} / ${def.t}`))),
       h('button',{type:'button',cls:'btn sm '+(done&&!q.c?'pri':'ghost'),disabled:!done||q.c,on:{click:()=>{q.c=true;SAVE.crystals+=D.DAILY.reward;save();toast(`魂晶 +${D.DAILY.reward}`);renderHub()}}},q.c?'已領取':done?'領取':'未完成')))}

@@ -1,0 +1,142 @@
+/* 被遺忘者之路：介面外觀（v1.26）
+ * 原則：介面是墓園裡的東西。大面板＝石板、主要按鈕＝骨片（全畫面只有一種最亮的東西）、次要＝木板、第三級＝石條、標題＝紅布
+ * 不用：漸層色塊、金色細框、發光按鈕、標題上方的小字、中間點串接、字距拉開
+ * 素材 assets/paint/uk_*.webp（tools/build_ui.py）；標題字體 assets/fonts/title.woff2（tools/build_font.py） */
+@font-face{font-family:"POF Title";src:url(../assets/fonts/title.woff2) format("woff2");font-display:swap}
+:root{--fd:"POF Title","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--bone:#e2d5b0;--inkd:#2a2118;--ink:#e6decb;--mute:#a9ab9d;--dim:#7d8278;--gold:#d8b26a;--goldD:#7c6338;--fel:#a5cf74;--blood:#c4473c;--panel:#1a201e;--panel2:#232a27;--line:#39423d;--line2:#4c5750;
+  --slab:url(../assets/paint/uk_slab.webp);--b1:url(../assets/paint/uk_bone.webp);--b2:url(../assets/paint/uk_wood.webp);--b3:url(../assets/paint/uk_slate.webp);--b4:url(../assets/paint/uk_iron.webp);--b5:url(../assets/paint/uk_moss.webp);--cl:url(../assets/paint/uk_cloth.webp)}
+/* ---------- 按鈕 ---------- */
+.btn,.btn.pri,.btn.gold,.btn.ghost{border:1px solid transparent;background:none;box-shadow:none;border-radius:0;padding:12px 18px 13px;min-height:46px;font-family:var(--fd);font-weight:400;font-size:17px;line-height:1.2;border-image:var(--b3) 14 50 14 50 fill/8px 24px stretch;color:var(--ink);text-shadow:0 1px 0 #000a}
+.btn.pri{border-image-source:var(--b1);color:var(--inkd);text-shadow:0 1px 0 #fff7}
+.btn.gold{border-image-source:var(--b2);color:#f0e2c0}
+.btn.ghost{border-image-source:var(--b4);border-image-slice:12 40 12 40 fill;font-size:15px;color:#cfcab9;min-height:42px;padding:10px 16px 11px}
+.btn:disabled{opacity:1;filter:saturate(.35) brightness(.55)}
+.btn svg{vertical-align:-3px}
+.btn.pri svg{filter:drop-shadow(0 1px 0 #0006)}
+/* ---------- 石板視窗 ---------- */
+.ov{background:#080a09d9}
+.sheet{border:1px solid transparent;border-radius:0;background:none;box-shadow:none;border-image:var(--slab) 76 76 76 76 fill/52px 52px stretch;padding:30px 28px 30px;filter:drop-shadow(0 14px 18px #000b);scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+.resHead,.npcHead{margin-bottom:14px}
+.resHead{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.resHead h2{order:1;align-self:stretch;margin:0 -14px;padding:11px 34px 13px;border:1px solid transparent;border-image:var(--cl) 16 60 16 60 fill/12px 40px stretch;font-weight:400;font-size:25px;line-height:1.15;color:#f3e7cb!important;text-shadow:0 2px 0 #3a0f0f}
+.resHead small{order:2;font-family:var(--fb);font-size:13px;color:var(--mute);margin:0}
+.resHead p{order:3}
+.itemCard h2,.itemCard b{font-weight:400}
+h2,h3,h4,.tabTitle h3,.stg h4,.logo h1,.stageTag b,.slot b,.tal b,.ptsBox b,.msC strong,.npcBtn b,.pc b,#banner b{font-weight:400}
+/* ---------- 列：刻在石面上的橫槽，不是一張張卡片 ---------- */
+.qst,.idle,.npcBtn,.ptsBox,.wTel,.wNote,.msC,.tkInfo,.rkRow,.rates div,.loot,.enSc>div,.enBd>div,.tkM>div,.para,.afBook>div,.rkSet>div,.resStats div,.perkList .li,.npcSay,.cmpT,.arRule,.qkBox,.lkA{border-radius:0;background:#0b0f0d73;box-shadow:inset 0 2px 3px #0009,0 1px 0 #ffffff14}
+.qst.bonus,.npcBtn.ready{background:#3b2f1a80;box-shadow:inset 0 2px 3px #0009,0 1px 0 #d8b26a40}
+.qst b,.idle b,.loot b{font-family:var(--fd);font-weight:400;font-size:16px}
+.qst .btn,.idle .btn{min-width:86px}
+.qbar,.xpbar,.xpbar2,.qkBar{border-radius:0;background:#0a0d0b;box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff14}
+.qbar i,.xpbar i,.xpbar2 i,.qkBar i,body.paint .xpbar2 i{border-radius:0;background:#6f8a45}
+/* ---------- 營地 ---------- */
+.hubTop{background:linear-gradient(#0a0d0ce0,#0a0d0c00)}
+.lvBadge{width:52px;height:52px;border-radius:0;background:url(../assets/paint/uk_ring.webp) 50%/100% 100%;box-shadow:none}
+.lvBadge small{display:none}.lvBadge b{font-size:20px;font-weight:400;color:var(--bone);text-shadow:0 2px 0 #000}
+.c{background:none;box-shadow:none;padding:3px 0 3px 4px;font-family:var(--fd);font-weight:400;font-size:16px;text-shadow:0 1px 0 #000,0 0 4px #000}
+.iconBtn{border-radius:0;background:url(../assets/paint/uk_ring.webp) 50%/100% 100%;box-shadow:none;width:42px;height:42px;color:var(--bone)}
+.tab{background:linear-gradient(#0f131200,#121715f2 30px,#121715)}
+.tabTitle{margin:22px 0 10px;align-items:center}.tabTitle h3{font-size:22px;color:var(--bone);text-shadow:0 2px 0 #000}
+.hubNav{background:linear-gradient(#0d0a0799,#0d0a07d9),url(../assets/paint/uk_wood.webp) 50% 40%/112% 190%;box-shadow:0 -2px 0 #0a0806,0 -3px 0 #5b4630;border:0}
+.hubNav button{font-family:var(--fd);font-weight:400;font-size:14px;color:#a89a82}.hubNav button.on{color:#fff0cc}.hubNav button.on::before{display:none}
+body.paint .hubNav button svg{filter:saturate(.45) brightness(.72)}body.paint .hubNav button.on svg{filter:none;transform:translateY(-5px) scale(1.22)}
+.seg{border-radius:0;background:none;box-shadow:none;border:1px solid transparent;border-image:var(--b4) 12 40 12 40 fill/7px 22px stretch;padding:4px 8px}
+.seg button{white-space:nowrap;font-family:var(--fd);font-weight:400;font-size:15px;padding:6px 11px;border-radius:0;color:#a4a598}.seg button.on{background:var(--bone);color:var(--inkd);box-shadow:0 1px 0 #0008}
+.seg button:disabled{color:#5d625c}
+.chips{gap:2px 4px}.chips button{font-family:var(--fd);background:none;box-shadow:none;font-size:15px;padding:6px 9px 7px;border-radius:0;color:var(--mute)}.chips button.on{color:var(--bone);box-shadow:inset 0 -3px 0 #8c3230}
+.gsort button{border-radius:0;box-shadow:none;background:none;text-decoration:underline;text-underline-offset:4px}
+/* 四個玩法：四座墓碑 */
+.modeG{gap:4px}
+.modeG .mt,body .modeG .mt.go{min-height:108px;padding:16px 6px 14px;background:url(../assets/paint/uk_grave.webp) 50%/100% 100% no-repeat;box-shadow:none;border-radius:0}
+.modeG .mt b{font-family:var(--fd);font-weight:400;font-size:15px;color:#ece3ca;text-shadow:0 2px 0 #000}
+.modeG .mt.go::after{border-radius:0;top:-6px;background:none;border:1px solid transparent;border-image:var(--cl) 16 60 16 60 fill/8px 20px stretch;padding:4px 14px 5px;color:#f7ead0;font:400 13px var(--fd)}
+/* ---------- 裝備格：石龕 ---------- */
+.slot{border-radius:0;background:none;box-shadow:none;padding:0 1px;min-height:0;gap:3px}
+body.paint .slot .gi,body.paint .eqRow.five .slot .gi{width:min(100%,66px);height:auto;aspect-ratio:1;padding:9px;border-radius:0;background:url(../assets/paint/uk_slot.webp) 50%/100% 100%;box-shadow:none}
+.slot .gi svg{width:100%;height:100%}.slot b{font-size:14px}
+.it{border-radius:0;box-shadow:none;background:url(../assets/paint/uk_slot.webp) 50%/100% 100%}
+body.paint .it{padding:11%}body.paint .it svg{border-radius:0;box-shadow:0 0 0 2px var(--rc,#39423d)}
+.it em{right:12%;bottom:9%}.it.eq::after{left:13%;top:9%}
+.pl,.pl.r3,.pl.r4,.pl.r5,.mogC{border-radius:0;background:none;box-shadow:none;padding:2px 0;gap:4px}
+body.paint .pl svg,.mogC svg,.mogC i{width:100%;max-width:74px;height:auto;aspect-ratio:1;padding:9px;border-radius:0;background-color:transparent;background-image:url(../assets/paint/uk_slot.webp);background-size:100% 100%;background-position:50%;background-repeat:no-repeat}
+.pl b{font-family:var(--fd);font-weight:400;font-size:13px}
+.mogC i{border:1px solid transparent;border-image:url(../assets/paint/uk_slot.webp) 34 34 34 34/12px 12px stretch;padding:0;background-color:#151c1a;background-size:78% 78%!important;box-sizing:border-box;position:relative}
+.mogC.on svg,.mogC.on i{filter:brightness(1.1);outline:0}.mogC.on{box-shadow:none}.mogC.on svg{background-image:url(../assets/paint/uk_slotb.webp)}.mogC.on span{color:var(--bone)}
+.it .dl{border-radius:0}
+/* ---------- 石片卡：升級選擇、召喚箱、關卡 ---------- */
+.pc,.box,.box.b-soul,.box.b-rune{border:1px solid transparent;border-radius:0;box-shadow:none;background:none;border-image:var(--slab) 76 76 76 76 fill/30px 30px stretch;padding:20px 22px}
+.pc:hover,.pc:focus-visible{box-shadow:none;filter:brightness(1.15)}
+.pc.r-l,.pc.evo{border-image:url(../assets/paint/uk_slotb.webp) 42 42 42 42 fill/30px 30px stretch;background:none}
+.pc.evo::before{display:none}
+.pc b{font-size:20px;color:var(--bone)}
+body.paint .pc .ic svg,body.paint .bxIc svg,body.paint .itemCard .gi{border-radius:0;box-shadow:0 0 0 2px #0b0d0c,0 0 0 4px var(--pc,var(--rc,#5b4630))}
+.perkHead{display:flex;flex-direction:column;align-items:center}.perkHead h2{order:1;margin:0;padding:12px 46px 14px;border:1px solid transparent;border-image:var(--cl) 16 60 16 60 fill/12px 42px stretch;font-size:26px;line-height:1.15;color:#f3e7cb;text-shadow:0 2px 0 #3a0f0f}
+.perkHead small{order:2;color:var(--mute);margin-top:6px;font-size:13px}
+/* ---------- 戰鬥 ---------- */
+body.paint .hpbar{border-radius:0;height:20px;box-shadow:0 0 0 2px #131514,0 0 0 4px #4b504d,0 0 0 5px #0a0c0b}body.paint .hpbar span{line-height:20px;font-family:var(--fd);font-weight:400;font-size:14px}
+body.paint #hpFill,#enHp{background:linear-gradient(#cf5442 0 34%,#a93a2e 34% 82%,#7b2620 82%)!important}
+body.paint .xpbar2{box-shadow:0 0 0 2px #131514}
+.stageTag b{font-size:21px;color:var(--bone);text-shadow:0 2px 0 #000}.stageTag small{color:#c3c4b6}
+#toast{border-radius:0;background:none;box-shadow:none;border:1px solid transparent;border-image:url(../assets/paint/uk_parch.webp) 24 24 24 24 fill/14px 14px stretch;color:var(--inkd);padding:13px 20px;font-weight:700;text-shadow:none}
+#banner b{color:#f3e7cb;text-shadow:0 3px 0 #000,0 0 8px #000}
+.act,#enDash{box-shadow:none}
+/* ---------- 標題畫面 ---------- */
+.logo h1,.logo.big h1{background:none;color:#eadfbe;-webkit-text-fill-color:currentColor;filter:none;text-shadow:0 4px 0 #14100a,0 0 24px #000}body.paint #title .logo h1{filter:none}
+.logo .en{color:#b9ad8c;text-shadow:0 1px 0 #000}
+/* ---------- 其餘舊外框 ---------- */
+body.paint .ptBan{border-radius:0;box-shadow:inset 0 0 0 2px #0a0c0b,inset 0 0 26px #000;padding:16px 14px}
+.stg .ch{font-size:13px;color:#c9c4ac}.stg h4{font-size:23px;color:var(--bone)}
+.qm,.qm.ready,.ms,.ms.on{border-radius:0;background:#0b0f0d73;box-shadow:inset 0 2px 3px #0009,0 1px 0 #ffffff14}.qm.ready{background:#3b2f1a80}
+.qm b,.ms b,.ms strong{font-family:var(--fd);font-weight:400;font-size:16px}.qm em{border-radius:0;background:var(--bone)}
+.ptFace{border-radius:0;box-shadow:0 0 0 2px #0a0c0b,0 0 0 3px #59605a}
+body.paint .tkTree,.tkTree{border-radius:0;box-shadow:none}
+.tkInfo{background:#1b221f;box-shadow:0 -2px 0 #0a0c0b,0 -3px 0 #4b534e}
+.ptH{border-radius:0;background:none;box-shadow:none;font:400 15px var(--fd);color:var(--mute);filter:brightness(.62)}.ptH.on{box-shadow:none;color:var(--bone);filter:none}
+.ptH.on::after{content:"";width:34px;height:3px;background:#8c3230}
+.gsort button{border:0}
+.wldSeg .on,.seg.wldSeg button.on,.seg.mogSeg button.on,.seg.diffSeg button.on,.seg.subSeg button.on{background:var(--bone)!important;color:var(--inkd)!important;box-shadow:0 1px 0 #0008!important}
+.seg.wldSeg button,.seg.mogSeg button{background:none}
+.seg button:disabled,.seg button.lk{color:#777d74!important;opacity:1}
+.actc{border-radius:0;background:#0b0f0d73;box-shadow:inset 0 2px 3px #0009,0 1px 0 #ffffff14}.actc.on{background:#3b2f1a80;box-shadow:inset 0 2px 3px #0009,inset 3px 0 0 var(--bone)}
+.actc b{font-family:var(--fd);font-weight:400;font-size:16px}
+.worldWrap{border-radius:0}
+#tabGear .tabTitle:has(.btn+.btn){row-gap:8px}#tabGear .tabTitle:has(.btn.pri+.btn.gold)::before{content:"";flex:0 0 100%;order:1}#tabGear .tabTitle:has(.btn.pri+.btn.gold) .btn{order:2}#tabGear .tabTitle .btn.sm{margin-left:0;flex:1 1 40%;min-height:42px;padding:9px 12px 10px;font-size:16px}#tabGear .tabTitle .btn.ghost.sm{flex:0 1 26%}
+#tabGear .tabTitle small{margin-right:auto}
+.enCls button,.enRg button,.dgC button,.tkM>div,.enTr button{border-radius:0!important}
+.enCls b,.enRg b,.dgC b,.tkM b{font-family:var(--fd);font-weight:400}
+/* ---------- 暫停：技能格 ---------- */
+.skG{display:flex;flex-wrap:wrap;gap:4px;max-height:176px;overflow:auto;scrollbar-width:none}
+.skB{position:relative;width:54px;height:54px;padding:7px;border:0;background:url(../assets/paint/uk_slot.webp) 50%/100% 100%}
+.skB svg{display:block;width:100%!important;height:100%!important;border-radius:0!important}
+.skB.on{background-image:url(../assets/paint/uk_slotb.webp)}
+.skB em{position:absolute;right:7px;bottom:5px;font:400 14px/1 var(--fd);color:#fff3d2;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 2px #000}
+.skInfo{min-height:74px;margin:8px 0 0;padding:9px 12px;background:#0b0f0d73;box-shadow:inset 0 2px 3px #0009,0 1px 0 #ffffff14;text-align:left}
+.skInfo b{font:400 18px var(--fd);color:var(--bone)}.skInfo small{margin-left:9px;font-size:12px;color:var(--mute)}.skInfo p{margin:3px 0 0;font-size:14px;line-height:1.5}
+.skNone{color:var(--mute);font-size:14px;text-align:center}
+.skDmg{margin-top:12px;text-align:left}.skDmg summary{font-family:var(--fd);font-size:16px;color:var(--mute);cursor:pointer;padding:8px 0}
+.enBar i{border-radius:0}
+.qrow{margin-top:8px;font-size:14px}
+body{font-synthesis:none}
+.pc.r-r,.pc.r-e,.pc.r-l,.pc.evo,body.paint .pc.r-r,body.paint .pc.r-e,body.paint .pc.r-l{box-shadow:none;background:none}
+.pc em{right:24px;top:17px}
+.loot.lvup,.msC,.ms,.lg{box-shadow:inset 0 2px 3px #0009,0 1px 0 #ffffff14;background:#0b0f0d73}.loot.lvup{background:#3b2f1a80}
+.msC b,.loot.lvup{color:var(--bone)}
+.enCls button{box-shadow:0 0 0 2px #0a0c0b,0 0 0 3px #59605a!important}
+.enK{background:none;box-shadow:none;font-family:var(--fd)}
+.lore{font-weight:400;font-size:16px}
+#pause .qset{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+#pause .sheet{padding-top:26px}
+/* ---------- 電腦版 ---------- */
+body.desk .tab{border:1px solid transparent;border-radius:0;background:none;box-shadow:none;border-image:var(--slab) 76 76 76 76 fill/46px 46px stretch;padding:26px 34px 34px}
+body.desk .hubNav{gap:6px;right:calc((var(--pw) + 14px)/var(--dz,1))}
+body.desk .hubNav button,body.desk .hubNav button:hover{border-radius:0;border:1px solid transparent;box-shadow:none;background:none;border-image:url(../assets/paint/uk_plate.webp) 40 40 40 40 fill/14px 14px stretch;color:#b9b19c;filter:brightness(.8)}
+body.desk .hubNav button:hover{filter:brightness(1)}body.desk .hubNav button.on{border-image-source:url(../assets/paint/uk_slotb.webp);border-image-slice:44 44 44 44 fill;background:none;box-shadow:none;color:#fff0cc;filter:none}
+body.desk .hubNav button::after{color:#8f8a7a;left:12px;top:10px}
+body.desk .sheet{padding:34px 40px 36px}
+body.desk .perkCards>.pc::after,body.desk .act::after,body.desk #enDash::after{border-radius:0;background:var(--bone);color:var(--inkd);box-shadow:0 1px 0 #000;font-family:var(--fd);font-weight:400}
+body.desk .perkCards>.pc::after{left:22px;top:20px}
+body.desk .mt em,.mt i.tag{border-radius:0}
+.enStrip b i{background:none;color:var(--mute);padding:0;margin-left:8px;font:400 13px var(--fb)}
+.stg{grid-template-columns:minmax(0,1fr) auto}.stg .seg{max-width:100%}.stg .seg button{padding:6px 9px}.stg>*{min-width:0}

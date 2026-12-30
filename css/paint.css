@@ -1,52 +1,39 @@
 /* 手繪風格介面：只在 body.paint 生效（js/paint.js 開機時加上） */
-body.paint{--panel:#17121f;--panel2:#1c1626;--line:#4a3a2c;--line2:#7a5f3a;--goldD:#a47a34}
-body.paint #title{background:linear-gradient(#0c0b1100 42%,#0a0810d8 74%,#0a0810 100%),var(--ptT) 50% 0/cover no-repeat #0a0810}
+body.paint #title{background:linear-gradient(#0d0f0e00 42%,#0a0e0cd8 74%,#0a0e0c 100%),var(--ptT) 50% 0/cover no-repeat #0a0e0c}
 body.paint #title .logo h1{filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 26px #000) drop-shadow(0 0 18px #6fd64a66)}
-body.paint .vig{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 52%,#0000 55%,#05030a99 100%)}
+body.paint .vig{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 52%,#0000 55%,#05080699 100%)}
 /* 按鈕、面板：深皮革＋舊金邊 */
-body.paint .btn{border-radius:9px;border:1px solid #1a0f08;background:linear-gradient(#3a2c3e,#1f1726 55%,#17101d);box-shadow:inset 0 1px 0 #ffffff24,inset 0 -3px 0 #0006,0 0 0 1px #8a6a3a,0 0 0 2px #120b06,0 5px 12px #000a}
-body.paint .btn.pri{background:linear-gradient(#7fb84a,#3f7a2a 52%,#28521a);box-shadow:inset 0 1px 0 #eaffc88c,inset 0 -3px 0 #0005,0 0 0 1px #c9e88a,0 0 0 2.5px #1a2c0c,0 0 22px #8fe36a55,0 5px 12px #000a;text-shadow:0 1px 2px #1a2c0c}
-body.paint .btn.gold{background:linear-gradient(#e0ab48,#9a6a20 55%,#6a4512);box-shadow:inset 0 1px 0 #fff2c088,inset 0 -3px 0 #0005,0 0 0 1px #ffdf9a,0 0 0 2.5px #2c1c06,0 5px 12px #000a;text-shadow:0 1px 2px #3a2406}
-body.paint .btn.ghost{background:#120d1899;box-shadow:0 0 0 1px #7a5f3a}
-body.paint .sheet,body.paint .perkCards .pc,body.paint .box,body.paint .stg{border-radius:12px}
-body.paint .sheet{background:linear-gradient(var(--goldD),var(--goldD)) left 6px top 6px/14px 2px no-repeat,linear-gradient(var(--goldD),var(--goldD)) left 6px top 6px/2px 14px no-repeat,linear-gradient(var(--goldD),var(--goldD)) right 6px bottom 6px/14px 2px no-repeat,linear-gradient(var(--goldD),var(--goldD)) right 6px bottom 6px/2px 14px no-repeat,radial-gradient(ellipse at 50% 0,#33263c,#17101e 60%,#100b15);box-shadow:0 0 0 1px #000,0 0 0 3px #8a6a3a,0 0 0 4px #2a1a0a,0 0 0 5px #000,0 24px 60px #000c}
-body.paint .hubNav{background:linear-gradient(#241a2c,#0f0b14);box-shadow:0 -1px 0 #8a6a3a,0 -8px 20px #0009}
 body.paint .hubNav button svg{width:32px;height:32px;filter:grayscale(.35) brightness(.9)}
 body.paint .hubNav button.on svg{filter:none;transform:translateY(-3px) scale(1.12)}
-body.paint .hubNav button{color:#a99cb0;transition:color .15s}body.paint .hubNav button.on{color:#ffdf9a}
-body.paint .tab{background:linear-gradient(#0c0b1100,#0e0a14e0 34px,#0e0a14 120px)}
 /* 圖示磚：方形手繪圖，圓角裁切 */
 .pti{overflow:hidden;border-radius:18%}.pto{overflow:visible;border-radius:0}
 body.paint .pc .ic{background:none;box-shadow:none}
-body.paint .pc .ic svg{width:58px;height:58px;filter:none;border-radius:12px;box-shadow:0 0 0 2px #120b06,0 0 0 3px var(--pc),0 0 16px color-mix(in srgb,var(--pc) 45%,transparent)}
-body.paint .pc{background:linear-gradient(100deg,#33273c,#191220 70%);box-shadow:0 0 0 1px #000,0 0 0 2px #7a5f3a,0 8px 20px #000a}
-body.paint .pc.r-r{box-shadow:0 0 0 1px #000,0 0 0 2px #4a8ad0,0 8px 20px #000a}body.paint .pc.r-e{background:linear-gradient(100deg,#40285a,#1c1228 70%)}
-body.paint .pc.r-l{background:linear-gradient(100deg,#5a3812,#21140a 75%)}
-body.paint .perkRow .pk{width:26px;height:26px;background:none}body.paint .perkRow .pk svg{width:26px;height:26px;border-radius:6px}
-body.paint .act{background:#0c0a12;overflow:visible}body.paint .act svg{width:60px;height:60px;border-radius:50%}
-body.paint .slot .gi{border-radius:9px;box-shadow:0 0 0 1px #000,0 0 0 2px var(--rc,#4a3a2c);width:42px;height:42px}body.paint .eqRow.five .slot .gi{width:42px;height:42px}
+body.paint .pc .ic svg{width:58px;height:58px;filter:none;border-radius:3px;box-shadow:0 0 0 2px #120b06,0 0 0 3px var(--pc),0 0 16px color-mix(in srgb,var(--pc) 45%,transparent)}
+body.paint .perkRow .pk{width:26px;height:26px;background:none}body.paint .perkRow .pk svg{width:26px;height:26px;border-radius:2px}
+body.paint .act{background:#0c100e;overflow:visible}body.paint .act svg{width:60px;height:60px;border-radius:50%}
+body.paint .slot .gi{border-radius:3px;box-shadow:0 0 0 1px #000,0 0 0 2px var(--rc,#4a3a2c);width:42px;height:42px}body.paint .eqRow.five .slot .gi{width:42px;height:42px}
 body.paint .slot.lock .gi,body.paint .slot:not([style*="--rc"]) .gi{filter:grayscale(.8) brightness(.55)}
-body.paint .it{padding:0;overflow:hidden}body.paint .it svg{width:100%;height:100%;border-radius:8px}
+body.paint .it{padding:0;overflow:hidden}body.paint .it svg{width:100%;height:100%;border-radius:3px}
 body.paint .it em{text-shadow:0 0 3px #000,0 1px 2px #000}body.paint .it.eq::after{text-shadow:0 0 3px #000}
 body.paint .itemCard .gi{width:84px;height:84px;box-shadow:0 0 0 2px #000,0 0 0 4px var(--rc),0 0 28px color-mix(in srgb,var(--rc) 50%,transparent)}
 body.paint .bxIc{background:none}body.paint .bxIc svg{width:56px;height:56px;box-shadow:0 0 0 1px #000,0 0 0 2px #8a6a3a}
 body.paint .pl svg{width:40px;height:40px}body.paint .actc svg,body.paint .rn svg,body.paint .idle svg{width:30px;height:30px}
 body.paint .c svg{width:19px;height:19px}body.paint .cc svg,body.paint .rw svg{width:17px;height:17px}body.paint .loot svg{width:28px;height:28px}
 /* 副本卡：章節場景橫幅 */
-body.paint .ptBan{background:linear-gradient(90deg,#0c0812f2 0%,#0c0812c4 48%,#0c081240 100%),var(--ban) 100% 40%/cover;box-shadow:0 0 0 1px #000,0 0 0 2px #8a6a3a,0 8px 20px #000a;min-height:170px}
+body.paint .ptBan{background:linear-gradient(90deg,#0b0f0df2 0%,#0b0f0dc4 48%,#0b0f0d40 100%),var(--ban) 100% 40%/cover;box-shadow:0 0 0 1px #000,0 0 0 2px #8a6a3a,0 8px 20px #000a;min-height:170px}
 /* 血條 */
-body.paint .hpbar{height:18px;border-radius:9px;box-shadow:0 0 0 1px #000,0 0 0 2px #a47a34,0 0 0 3px #1a0f08}
+body.paint .hpbar{height:18px;border-radius:3px;box-shadow:0 0 0 1px #000,0 0 0 2px #a47a34,0 0 0 3px #1a0f08}
 body.paint .hpbar span{line-height:18px}body.paint #hpFill{background:linear-gradient(#ff8a72,#c4302e 45%,#7a1420)}
 body.paint .xpbar2{height:7px;box-shadow:0 0 0 1px #000,0 0 0 2px #5a7a2c}
 body.paint #bossBar{padding-left:58px;width:min(92vw,430px)}
-.ptBF{position:absolute;left:0;top:-13px;width:58px;height:58px;border-radius:50%;background:#120b14 50% 30%/cover;box-shadow:0 0 0 2px #1a0f08,0 0 0 4px #c07a34,0 0 18px #ff5a2a88}
-.ptBF[hidden]{display:none}body.paint #bossBar .bb{height:13px;border-radius:7px;box-shadow:0 0 0 1px #000,0 0 0 2px #c07a34}
+.ptBF{position:absolute;left:0;top:-13px;width:58px;height:58px;border-radius:50%;background:#0e1110 50% 30%/cover;box-shadow:0 0 0 2px #1a0f08,0 0 0 4px #c07a34,0 0 18px #ff5a2a88}
+.ptBF[hidden]{display:none}body.paint #bossBar .bb{height:13px;border-radius:3px;box-shadow:0 0 0 1px #000,0 0 0 2px #c07a34}
 body.paint #bossBar .bn{text-align:left;padding-left:12px}
 /* 立繪 */
-.ptFace{display:block;flex:none!important;width:46px;height:46px;border-radius:10px;background:50% 25%/cover;box-shadow:0 0 0 1px #000,0 0 0 2px var(--nc,#e2b84d)}
-.ptFace.big{width:108px;height:124px;border-radius:12px;box-shadow:0 0 0 1px #000,0 0 0 3px var(--nc),0 8px 22px #000b}
+.ptFace{display:block;flex:none!important;width:46px;height:46px;border-radius:3px;background:50% 25%/cover;box-shadow:0 0 0 1px #000,0 0 0 2px var(--nc,#e2b84d)}
+.ptFace.big{width:108px;height:124px;border-radius:3px;box-shadow:0 0 0 1px #000,0 0 0 3px var(--nc),0 8px 22px #000b}
 .ptPick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.ptH{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:0;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#3a2c46,#17101e);box-shadow:0 0 0 1px #000,0 0 0 2px #4a3a2c;color:inherit;font:700 13px var(--fd)}
+.ptH{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:0;border-radius:3px;background:radial-gradient(ellipse at 50% 30%,#343e39,#141a17);box-shadow:0 0 0 1px #000,0 0 0 2px #4a3a2c;color:inherit;font:700 13px var(--fd)}
 .ptH i{width:100%;height:128px;background:50% 100%/contain no-repeat}.ptH.on{box-shadow:0 0 0 1px #000,0 0 0 3px #8fe36a,0 0 20px #8fe36a44;color:#d8ffc0}
 /* 首領登場 */
 #ptCut{position:fixed;left:0;right:0;top:26%;z-index:32;height:250px;pointer-events:none;overflow:hidden;display:flex;justify-content:center;
@@ -54,7 +41,7 @@ body.paint #bossBar .bn{text-align:left;padding-left:12px}
 #ptCut[hidden]{display:none}
 #ptCut i{flex:1;max-width:430px;background:50% 25%/cover;opacity:.92}
 #ptCut b,#ptCut small{position:absolute;left:0;right:0;text-align:center;text-shadow:0 2px 0 #000,0 0 18px #000,0 0 30px #ff5a2a}
-#ptCut b{bottom:34px;font:900 clamp(34px,11vw,52px)/1 var(--fd);letter-spacing:.16em;color:#fff0d8}#ptCut small{bottom:88px;font-size:13px;font-weight:700;letter-spacing:.42em;color:#ffb48a}
+#ptCut b{bottom:34px;font:900 clamp(34px,11vw,52px)/1 var(--fd);color:#fff0d8}#ptCut small{bottom:88px;font-size:13px;font-weight:700;color:#ffb48a}
 #ptCut.go{animation:ptCut 1.9s both}#ptCut.go i{animation:ptCutI 1.9s both}#ptCut.go b{animation:ptCutB 1.9s both}
 @keyframes ptCut{0%{opacity:0;transform:scaleY(.1)}10%{opacity:1;transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:scaleY(.3)}}
 @keyframes ptCutI{0%{transform:scale(1.35)}100%{transform:scale(1.05)}}
@@ -62,4 +49,4 @@ body.paint #bossBar .bn{text-align:left;padding-left:12px}
 /* 主動技名稱不要壓到下一顆按鈕；首領頭像讓開技能列 */
 body.paint #actBtns{gap:24px}
 body.paint #bossBar{top:calc(152px + var(--st))}
-body.paint .tkTree{background:linear-gradient(#0b091266,#0b0912b0),url(../assets/paint/talbg.webp) 50% 0/cover;box-shadow:0 0 0 1px #000,0 0 0 2px #8a6a3a}
+body.paint .tkTree{background:linear-gradient(#0c0f0e66,#0c0f0eb0),url(../assets/paint/talbg.webp) 50% 0/cover;box-shadow:0 0 0 1px #000,0 0 0 2px #8a6a3a}

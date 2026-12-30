@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>被遺忘者之路 Path of the Forgotten</title>
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0d0f0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/paint.css">
 <link rel="stylesheet" href="css/desk.css">
+<link rel="stylesheet" href="css/skin.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -45,7 +46,7 @@
   <div class="logo big"><h1>被遺忘者之路</h1><div class="en">PATH OF THE FORGOTTEN</div></div>
   <p class="lore">瘟疫的低語終於從腦中消失。<br>你記不得生前的名字，只記得——<br>沒有人會為亡者開門。</p>
   <button type="button" class="btn pri wide" id="startBtn">踏上道路</button>
-  <div class="hint">手機直式最佳 · 進度存在此瀏覽器 · v1.25.0</div>
+  <div class="hint">手機直式最佳，進度存在此瀏覽器，v1.26.0</div>
 </section>
 
 <!-- 主城 -->
@@ -127,11 +128,11 @@
 <!-- 暫停 -->
 <section id="pause" class="ov" hidden>
   <div class="sheet">
-    <div class="resHead"><small>副本暫停</small><h2>喘口氣</h2><small id="pauseInfo"></small></div>
-    <div class="perkList" id="pausePerks"></div>
+    <div class="resHead"><h2>喘口氣</h2><small id="pauseInfo"></small></div>
+    <div id="pausePerks"></div>
+    <div class="row"><button type="button" class="btn pri" id="resumeBtn">繼續戰鬥</button></div>
     <div class="qrow"><span>美術風格</span><div class="seg styleSeg"><button type="button" data-s="paint">手繪</button><button type="button" data-s="model">3D</button><button type="button" data-s="pixel">像素</button></div></div>
     <div class="qrow"><span>畫質</span><div class="seg" id="qSeg"><button type="button" data-q="low">省電</button><button type="button" data-q="mid">標準</button><button type="button" data-q="high">精緻</button></div></div>
-    <div class="row"><button type="button" class="btn pri" id="resumeBtn">繼續戰鬥</button></div>
     <div class="row"><button type="button" class="btn gold" id="saveQuitBtn">先休息，下次繼續</button></div>
     <p class="saveNote">每進一間都會自動保存。直接關掉畫面也沒關係，回來從這一間接著打。</p>
     <button type="button" class="wLink" id="quitBtn">放棄這一局，領取目前的獎勵</button>
@@ -211,6 +212,7 @@
 <script src="data/look_meta.js"></script>
 <script src="data/rig_meta.js"></script>
 <script src="js/rig.js"></script>
+<script src="js/skillgrid.js"></script>
 <script src="js/desk.js"></script>
 <script src="js/main.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

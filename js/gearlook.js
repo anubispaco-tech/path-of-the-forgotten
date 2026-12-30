@@ -56,7 +56,7 @@ renderLook=function(){_glLook();if(!PT.on())return;const box=$('tabLook'),pk=box
 
 /* 幻化：每個欄位選「跟隨裝備」或任何收集過的造型 */
 const MOG_SL={weapon:'主手',head:'頭飾',armor:'護甲',neck:'背飾'};
-function mogList(sl){const o=[],G=D.GEAR[sl];G.forEach((g,b)=>{for(let t=sl==='neck'?1:0;t<3;t++)o.push({k:lookOf({slot:sl,base:b,r:[0,2,4][t]}),n:sl==='neck'?BACK_N[b][t-1]:['破舊的','','傳說 · '][t]+g.n,ic:sl==='neck'?null:gearIc({slot:sl,base:b,r:[0,2,4][t]}),how:['普通、優良','稀有、史詩','傳說、神話'][t]+'的「'+g.n+'」'})});for(const k in LOOK_SP)if(LOOK_SP[k].sl===sl)o.push({k,n:LOOK_SP[k].n,how:LOOK_SP[k].how});return o}
+function mogList(sl){const o=[],G=D.GEAR[sl];G.forEach((g,b)=>{for(let t=sl==='neck'?1:0;t<3;t++)o.push({k:lookOf({slot:sl,base:b,r:[0,2,4][t]}),n:sl==='neck'?BACK_N[b][t-1]:['破舊的','','傳說'][t]+g.n,ic:sl==='neck'?null:gearIc({slot:sl,base:b,r:[0,2,4][t]}),how:['普通、優良','稀有、史詩','傳說、神話'][t]+'的「'+g.n+'」'})});for(const k in LOOK_SP)if(LOOK_SP[k].sl===sl)o.push({k,n:LOOK_SP[k].n,how:LOOK_SP[k].how});return o}
 function partThumb(k){const f=PT.meta.doll.f[k.startsWith('back')?k:(k==='trident'||DOLL_EN[k]?'w_':'f_')+k];if(!f)return'';const cv=document.createElement('canvas');cv.width=cv.height=96;const r=Math.min(88/f[2],88/f[3]);cv.getContext('2d').drawImage(DOLL_EN[k]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image,f[0],f[1],f[2],f[3],48-f[2]*r/2,48-f[3]*r/2,f[2]*r,f[3]*r);return cv.toDataURL()}
 let mogTab='weapon';
 function mogUI(box,redo){const S=SAVE.looks||{},M=SAVE.mog||(SAVE.mog={}),L=mogList(mogTab),got=L.filter(x=>S[mogTab+':'+x.k]).length;
@@ -92,7 +92,7 @@ function bestPlan(){const s0=gearScore(baseStats()),cur={},pl={},L=Object.keys(D
 const gName=it=>it?it.n+(it.up?' +'+it.up:''):'空';
 function bestModal(){const p=bestPlan();if(!p.list.length){toast('身上已經是目前最強的組合');return}
   const fx=p.list.filter(x=>x.from&&x.from.fx&&x.from.fx!==x.to.fx).map(x=>'✦ '+D.GEAR_FX.find(f=>f.id===x.from.fx).d);
-  showModal(h('div',{cls:'resHead'},h('small',null,'一鍵換上最強'),h('h2',{style:'color:var(--fel)'},'戰力 '+pct(p.gain))),
+  showModal(h('div',{cls:'resHead'},h('h2',{style:'color:var(--fel)'},'戰力 '+pct(p.gain))),
     h('div',{cls:'resLoot'},...p.list.map(x=>h('div',{cls:'loot'},svg(gearIc(x.to)),h('span',null,h('small',{cls:'swF'},gName(x.from)+' → '),h('em',{style:'font-style:normal;color:'+D.RARITY[x.to.r].col},gName(x.to))),h('b',null,'Lv'+x.to.lv)))),
     ...(fx.length?[h('div',{cls:'lkNote'},h('p',null,'換下後會失去：'),...fx.map(t=>h('p',{style:'color:#ffcf7a'},t)))]:[]),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{for(const x of p.list)equipIt(x.to);save();closeModal();rebuildHero();renderHub();toast('戰力 '+pct(p.gain))}}},'全部換上')))}
@@ -111,6 +111,6 @@ setDots=function(){_glDots();if(SAVE&&$('gearDot')&&$('gearDot').hidden&&hasBett
 function lootGrid(gear,runes,base){if(!gear.length&&!(runes&&runes.length))return null;const b=base||gearScore(baseStats()),note=h('p',{cls:'lgN'},'點縮圖看名稱'),box=h('div',{cls:'lgG'});
   const tile=(ic,col,sub,tag,txt)=>{const e=h('button',{type:'button',cls:'it','aria-label':txt,style:'--rc:'+col,on:{click:()=>{for(const q of box.children)q.classList.toggle('on',q===e);note.textContent=txt;note.style.color=col}}},svg(ic),h('em',null,sub),tag);box.append(e)};
   const L=gear.map(g=>[g,SAVE.inv.includes(g)?gearDelta(g,b):null]).sort((x,y)=>(y[1]?y[1].now:-9)-(x[1]?x[1].now:-9)||y[0].r-x[0].r);
-  for(const[g,d]of L.slice(0,30)){const r=D.RARITY[g.r];tile(gearIc(g),r.col,'Lv'+g.lv,d?deltaTag(d):null,`${r.n} · ${g.n}　Lv ${g.lv}`)}
+  for(const[g,d]of L.slice(0,30)){const r=D.RARITY[g.r];tile(gearIc(g),r.col,'Lv'+g.lv,d?deltaTag(d):null,`${r.n}，${g.n}　Lv ${g.lv}`)}
   for(const r of runes||[])tile('rune',D.RUNES[r.sys].col,'T'+r.t,null,runeName(r));
   return h('div',{cls:'lg'},h('div',{cls:'lgH'},h('span',null,[gear.length?`裝備 ${gear.length} 件`:'',runes&&runes.length?`符文 ${runes.length} 顆`:''].filter(Boolean).join('、')),gear.length>30?h('small',null,`其餘 ${gear.length-30} 件在背包`):null),box,note)}

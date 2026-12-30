@@ -36,7 +36,7 @@ let qToastT=0;
 function qAdd(type,match,amount,setMax){if(!SAVE)return;const Q=qState();
   for(const q of activeQuests()){if(q.type!==type||qReady(q)||!match(q))continue;const before=Q.prog[q.id]||0;
     Q.prog[q.id]=setMax?Math.max(before,amount):before+(amount||1);const p=qProg(q);if(p===before)continue;
-    if(p>=q.n){banner('任務完成',`${q.t} · 回到地圖找${D.NPCS[q.npc].n.split(' ')[1]}領獎`,'#ffd04a');if(typeof sfx==='function')sfx('streak',5);tel('quest_ready',{q:q.id});save()}
+    if(p>=q.n){banner('任務完成',`${q.t}，回到地圖找${D.NPCS[q.npc].n.split(' ')[1]}領獎`,'#ffd04a');if(typeof sfx==='function')sfx('streak',5);tel('quest_ready',{q:q.id});save()}
     else{const now=performance.now();if(now-qToastT>1500||p===1){qToastT=now;toast(`任務「${q.t}」${p} / ${q.n}`)}}}}
 
 function claimQuest(q){if(!qReady(q))return;const Q=qState(),r=q.reward||{};Q.done[q.id]=true;
@@ -72,7 +72,7 @@ function npcFace(id,big){const n=D.NPCS[id],k=big?4:2,[x,y]=n.face;
   return h('i',{cls:'npcFace'+(big?' big':''),style:`--k:${k};background-position:${-x*k}px ${-y*k}px;--nc:${n.col}`})}
 function npcModal(id,back){const n=D.NPCS[id],q=curQuest(id),Q=qState();if(q)Q.seen[q.id]=true;save();
   const chain=npcChain(id),doneN=chain.filter(x=>Q.done[x.id]).length;
-  const kids=[h('div',{cls:'npcHead'},npcFace(id,true),h('div',null,h('small',null,stageById(n.where).name+` · 任務 ${doneN} / ${chain.length}`),h('h2',null,n.n)))];
+  const kids=[h('div',{cls:'npcHead'},npcFace(id,true),h('div',null,h('small',null,stageById(n.where).name+`，任務 ${doneN} / ${chain.length}`),h('h2',null,n.n)))];
   if(!q){kids.push(h('p',{cls:'npcSay'},'「'+chain[chain.length-1].done+'」'),h('div',{cls:'qDone'},'這一區的任務都完成了'))}
   else{const ready=qReady(q),p=qProg(q);
     kids.push(h('div',{cls:'qTitle'},h('b',null,q.t),h('span',null,ready?'可以領獎':'進行中')),

@@ -291,13 +291,13 @@ function camPlace(tz,dist){camera.position.set(0,Math.sin(camPitch)*dist,tz+Math
 function ndc(x,y,z){V3.set(x,y,z).project(camera);return V3}
 let camC=0,camMin=0,camMax=0;
 function camFit(){camera.clearViewOffset();camera.aspect=VW/VH;camera.fov=CAM.fov;camPitch=VW<VH?CAM.pitchPort:CAM.pitch;upK=.81/Math.cos(camPitch);camera.updateProjectionMatrix();
-  const top=1-2*((VW<VH?178:104)/VH),bot=-1+2*(18/VH),band=top-bot;
+  const dk=document.body.classList.contains('desk'),top=1-2*((VW<VH?178:dk?20:104)/VH),bot=-1+2*(18/VH),band=top-bot;
   const yT=()=>ndc(0,3.2,-HZ-.6).y,yB=()=>ndc(0,0,HZ+.8).y;
   const center=(dist)=>{let lo=-HZ-6,hi=HZ+6;for(let i=0;i<30;i++){const m=(lo+hi)/2;camPlace(m,dist);const c=(yT()+yB())/2;if(c>(top+bot)/2)hi=m;else lo=m}return(lo+hi)/2};
   const widthOk=(dist,tz)=>{camPlace(tz,dist);for(const z of[-HZ,0,HZ]){const v=ndc(HX+CAM.pad,0,z);if(Math.abs(v.x)>1)return false}return true};
   let lo=8,hi=320;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(widthOk(m,0))hi=m;else lo=m}let dist=Math.max(hi,CAM.min);
   let tz=center(dist);camPlace(tz,dist);let fits=yT()-yB()<=band;const fitsRaw=fits;
-  if(!fits){const cap=dist*CAM.landCap;let d2=dist;for(;d2<=cap;d2+=.5){tz=center(d2);camPlace(tz,d2);if(yT()-yB()<=band)break}dist=Math.min(d2,cap);tz=center(dist);camPlace(tz,dist);fits=yT()-yB()<=band}
+  if(!fits){const cap=dist*(dk?6:CAM.landCap);let d2=dist;for(;d2<=cap;d2+=.5){tz=center(d2);camPlace(tz,d2);if(yT()-yB()<=band)break}dist=Math.min(d2,cap);tz=center(dist);camPlace(tz,dist);fits=yT()-yB()<=band}
   camDist=dist;camC=tz;
   if(fits){camMin=camMax=tz}else{let l=-HZ-8,r=tz;for(let i=0;i<30;i++){const m=(l+r)/2;camPlace(m,dist);if(yT()>top)r=m;else l=m}camMin=r;l=tz;r=HZ+8;for(let i=0;i<30;i++){const m=(l+r)/2;camPlace(m,dist);if(yB()<bot)l=m;else r=m}camMax=l;if(camMin>camMax)camMin=camMax=tz}
   if(scene.fog&&G.mode==='run'){scene.fog.near=camDist*.8;scene.fog.far=camDist*2.2}return fitsRaw}

@@ -32,7 +32,7 @@ PH_ACT.bloom=function(e,dt){const a=e.ai.ph,T0=9;if(e.t<.6)return;if(!phCenter(e
   if(!a.go){a.go=1;a.st=e.t;a.core=[];const n=RUN.stage.type==='tower'?2:3;for(let i=0;i<n;i++){const g=i/n*TAU+Math.PI/2,x=clamp(Math.sin(g)*4.2,-HX+1,HX-1),z=clamp(-1+Math.cos(g)*5.5,-HZ+2,HZ-3),m=spawnEnemy('mushnub',x,z,{summoned:true});if(!m)continue;m.max=m.hp=Math.round(e.max*.05);m.spd=0;m.root=1;m.c.root.scale.setScalar(1.3);const l=glow('#b0ff3a',3,null,.45);l.position.set(x,1,z);m.coreFx=l;a.core.push(m)}
     $('hudTimer').hidden=false}
   const left=a.core.filter(m=>!m.dead),t=T0-(e.t-a.st);for(const m of a.core)if(m.dead&&m.coreFx){scene.remove(m.coreFx);m.coreFx=null}
-  $('hudTimer').textContent=`菌心 ${left.length} · ${Math.max(0,Math.ceil(t))} 秒`;
+  $('hudTimer').textContent=`菌心 ${left.length}，${Math.max(0,Math.ceil(t))} 秒`;
   for(const m of left)if(Math.random()<.35)emit(lerp(m.x,e.x,Math.random()),1,lerp(m.z,e.z,Math.random()),'#b0ff3a',1,.4,.5,{up:.6});
   if(!left.length||t<=0){$('hudTimer').hidden=true;for(const m of a.core)if(m.coreFx){scene.remove(m.coreFx);m.coreFx=null}
     if(left.length){const heal=e.max*.08*left.length;e.hp=Math.min(e.max,e.hp+heal);floatTxt(e.x,3.4,e.z,'回復 '+Math.round(heal),'#93d95e','big');for(const m of left)killEnemy(m,'boss');updBoss()}else{floatTxt(e.x,3.4,e.z,'菌環枯萎','#ffd04a','big');e.stunT=0;later(.05,()=>{if(!e.dead)e.stunT=2.5})}
