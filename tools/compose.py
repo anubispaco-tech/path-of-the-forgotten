@@ -10,7 +10,7 @@ Q={'':(0,4,7),'m':(0,3,7),'sus':(0,5,7),'dim':(0,3,6),'7':(0,4,7,10),'m7':(0,3,7
 def ch(s):
     m=re.match(r'([A-G][#b]?)(.*)',s);return p(m[1]+'0')%12,Q[m[2]]
 class S:
-    def __init__(s,bpm,bars,beats=4):s.b=bpm;s.n=bars;s.bt=beats;s.ev=[];s.L=bars*beats
+    def __init__(s,bpm,bars,beats=4):s.b=bpm;s.n=bars;s.bt=beats;s.ev=[];s.cc=[];s.L=bars*beats
     def note(s,c,n,t,d,v):s.ev.append((c,int(n),t,d,int(max(1,min(127,v)))))
     def mel(s,c,txt,v,at=0,oct=0,leg=1.03):   # 'E5:2 D5 C5 | …'，預設一拍，r 休止
         t=at*s.bt
@@ -40,13 +40,16 @@ def render(name,s,prog,vol,gain,rev=(.75,.9),rate=112):
     for k in range(3):
         for c,n,t,d,v in s.ev:
             a=int((t+k*s.L)*480);E+=[(a,3,mido.Message('note_on',channel=c,note=n,velocity=v)),(a+max(30,int(d*480)),2,mido.Message('note_off',channel=c,note=n,velocity=0))]
+    for k in range(3):
+        for c,n,t,v in getattr(s,'cc',[]):E.append((int((t+k*s.L)*480),2,mido.Message('control_change',channel=c,control=n,value=max(0,min(127,v)))))
     E.sort(key=lambda e:(e[0],e[1]));l=0
     for a,_,x in E:tr.append(x.copy(time=a-l));l=a
     m.save(T+name+'.mid');sec=s.L*60/s.b
     subprocess.run(['fluidsynth','-ni','-F',T+name+'.wav','-r','44100','-g',str(gain),'-o','synth.reverb.room-size=%s'%rev[0],'-o','synth.reverb.width=%s'%(rev[1]*10),'-o','synth.reverb.level=.7','-o','synth.reverb.damp=.35','/usr/share/sounds/sf2/FluidR3_GM.sf2',T+name+'.mid'],check=True,capture_output=True)
     f=f'atrim={sec-.3}:{2*sec+.3},asetpts=PTS-STARTPTS,highpass=f=32,equalizer=f=240:t=q:w=1:g=-2,equalizer=f=5200:t=q:w=1:g=1.5,acompressor=threshold=-20dB:ratio=2.2:attack=25:release=260,volume=VOLdB,alimiter=limit=.89:level=0'
+    if name.startswith('epic'):f=f.replace('equalizer=f=240:t=q:w=1:g=-2','bass=g=-2.2:f=85,equalizer=f=300:t=q:w=1:g=-1.5,equalizer=f=1100:t=q:w=1.2:g=1.5,treble=g=4:f=2800').replace('threshold=-20dB:ratio=2.2:attack=25','threshold=-14dB:ratio=1.6:attack=40')
     r=subprocess.run(['ffmpeg','-hide_banner','-i',T+name+'.wav','-af',f.replace('VOL','0')+',ebur128','-f','null','-'],capture_output=True,text=True).stderr;I=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',r)[-1])
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',T+name+'.wav','-af',f.replace('VOL',str(round(-17-I,2))),'-c:a','libmp3lame','-b:a',f'{rate}k',O+f'assets/audio/bgm_{name}.mp3'],check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',T+name+'.wav','-af',f.replace('VOL',str(round((-15.5 if name.startswith('epic') else -17)-I,2))),'-c:a','libmp3lame','-b:a',f'{rate}k',O+f'assets/audio/bgm_{name}.mp3'],check=True)
     return round(sec,4)
 R=lambda x:x*1
 def camp():
@@ -275,7 +278,112 @@ def check(n):   # 每小節第一拍與長音必須是和弦內音，抓寫錯�
             t+=d
         if (t-t0)%16:bad.append(('len',m[1],t-t0))
     return bad
+# ---------- v1.24.0 史詩首領曲：大編制管弦、合唱、管風琴、太鼓群 ----------
+def swell(s,c,b0,b1,v0,v1):   # 表情控制（CC11）漸強漸弱
+    n=max(2,int((b1-b0)*8))
+    for i in range(n+1):s.cc.append((c,11,(b0+(b1-b0)*i/n)*4,int(v0+(v1-v0)*i/n)))
+def dyn(s,L):   # 已寫好的節奏與低音照段落調整力度
+    def k(t):return [g for b,g in L if b*4<=t+.01][-1]
+    s.ev=[(c,n,t,d,int(max(1,min(127,v*k(t))))) for c,n,t,d,v in s.ev]
+def taiko(s,b,lv,fill=False):   # 太鼓群＋定音鼓感的低音撞擊
+    P={0:[(0,120)],1:[(0,120),(1.5,84),(2,104),(3.5,80)],2:[(0,124),(.75,80),(1.5,96),(2,112),(2.75,84),(3,96),(3.5,88)],3:[(0,127),(.5,78),(.75,84),(1.5,100),(2,118),(2.5,84),(2.75,88),(3,104),(3.25,84),(3.5,96)]}[lv]
+    for t,v in P:
+        s.note(7,41 if t in(0,2) else 48,b*4+t,.6,v);
+        if v>100:s.note(7,36,b*4+t,.8,v);s.note(9,36,b*4+t,.4,v-8);s.note(9,35,b*4+t,.5,v-20)
+    if lv>1:
+        s.note(9,38,b*4+2,.3,84)
+        for k in range(8):s.note(9,37 if lv<3 else 40,b*4+k*.5,.1,26+(12 if k%2 else 0))
+    if fill:   # 滾奏推到下一段
+        for k in range(16):s.note(7,(48,47,45,43)[k//4],b*4+k*.25,.25,58+k*4);s.note(9,38,b*4+k*.25,.12,40+k*5)
+        s.note(9,55,b*4+3,1,90)
+def low(s,b,q,v=100):   # 低音銅管＋低音提琴＋大號踏步
+    r=bass(q,26)
+    for c in(3,10):s.note(c,r+(12 if c==10 else 0),b*4,1.9,v);s.note(c,r+(12 if c==10 else 0),b*4+2,1.9,v-8)
+def stab(s,c,q,b,ts,lo,v,d=.35,n=4):
+    for t in ts:
+        for x in tones(q,lo,n):s.note(c,x,b*4+t,d,v)
+def crash(s,b,v=108):s.note(9,49,b*4,4,v);s.note(9,57,b*4,4,v-10);s.note(8,bass(s.C[b],36),b*4,3,118);s.note(7,36,b*4,1,127)
+EV={0:(80,46,95),1:(98,40,60),2:(92,88,60),3:(72,64,45),4:(116,64,110),5:(114,52,85),6:(106,80,85),7:(92,64,75),8:(88,64,75),9:(84,64,60),10:(80,60,60)}
+def epic1():   # 首領一：D 小調，半拍行進，法國號主題
+    s=S(92,32);s.C=C=('Dm Bb F C Gm Dm Bb A '+'Dm Bb F C Gm Bb C A '+'Bb C Dm F Gm Dm A A '+'Dm F C Gm Bb Dm A A').split()
+    for b,q in enumerate(C):
+        lv=1 if b<8 else 2 if b<16 else 3;taiko(s,b,lv,b%8==7);low(s,b,q,92+lv*6)
+        arp(s,1,q,b,[0,0,2,0,1,0,2,0,3,0,2,0,1,2,1,0],50,60+lv*5,.25,.18)
+        if b>=8:arp(s,2,q,b,[3,2,1,2,4,2,1,2],62,48+lv*6,.25,.18)
+        if b>=16:stab(s,11,q,b,(0,.75,1.5,3) if b%2 else (0,1.5,2.5),58,92)
+        if b in(0,8,16,24):crash(s,b)
+        elif b%4==0:s.note(9,49,b*4,3,82);s.note(8,bass(q,36),b*4,2,100)
+        if b>=24 and b%2==0:s.note(12,bass(q,60),b*4,6,92)
+    dyn(s,[(0,.66),(4,.72),(8,.84),(16,.94),(24,1.06)])
+    s.pad(0,C,66,50,n=5);s.pad(4,C[4:],78,55,at=4,n=5);s.pad(13,C[16:],70,48,at=16,n=5)
+    s.mel(5,'D4:3 E4 | F4:2 D4:2 | A4:3 G4 | E4:4 | D4:2 G4:2 | F4:3 A4 | Bb4:2 D5:2 | C#5:4',104)
+    s.mel(5,'A4:3 D5 | F5:2 D5:2 | C5:3 A4 | G4:2 C5:2 | Bb4:2 D5:2 | F5:3 D5 | E5:2 G5:2 | E5:4',104,at=8);s.mel(6,'D5:4 | F5:4 | A5:4 | G5:4 | G5:2 Bb5:2 | F5:4 | G5:4 | A5:4',88,at=8)
+    for c,o,v in((5,0,110),(6,1,100)):s.mel(c,'D4:2 F4:2 | E4:2 G4:2 | A4:3 F4 | C5:4 | Bb4:2 D5:2 | A4:2 D5:2 | C#5:3 E5 | A4:4',v,at=16,oct=o)
+    for c,o,v in((5,0,112),(6,1,106),(14,1,84)):s.mel(c,'D5:3 A4 | C5:2 F5:2 | E5:3 C5 | D5:2 Bb4:2 | F5:2 D5:2 | A4:2 F5:2 | E5:3 C#5 | E5:4',v,at=24,oct=o if c!=5 else 0)
+    s.mel(0,'A4:4 | A4:4 | G4:4 | G4:4 | D5:4 | D5:4 | C#5:4 | A4:4',84,at=24)
+    for a,z in((0,8),(8,16),(16,24)):swell(s,0,a,z,78,118);swell(s,4,a,z,82,122)
+    swell(s,0,24,32,120,127);swell(s,4,24,32,122,127)
+    return render('epic1',s,{0:48,1:45,2:48,3:43,4:52,5:60,6:56,7:116,8:47,9:48,10:58,11:61,12:14,13:19,14:48},{**EV,11:(84,72,65),12:(82,58,105),13:(58,64,95),14:(92,40,80)},.34,(.88,.95))
+def epic2():   # 首領二：C 小調，快速弦樂＋電吉他＋銅管
+    s=S(144,40);s.C=C=('Cm Cm Ab Bb Cm Cm Fm G '+'Cm Ab Eb Bb Fm Cm G G '+'Ab Bb Cm Eb Fm Ab G G '+'Fm Cm Bb Eb Ab Fm G G '+'Cm Eb Ab Bb Fm Ab G G').split()
+    for b,q in enumerate(C):
+        lv=1 if b<8 else 2 if b<24 else 3
+        if 24<=b<28:lv=0
+        taiko(s,b,lv,b%8==7);low(s,b,q,96);r=bass(q,36)
+        arp(s,1,q,b,[0,2,1,2,3,2,1,2],55,66+lv*5,.25,.16)
+        if b>=16 and lv:arp(s,2,q,b,[4,3,2,3,1,2,3,2],67,62,.25,.16)
+        if b>=8 and lv:
+            for t,d in((0,.7),(.75,.7),(1.5,.4),(2,.7),(2.75,.7),(3.5,.4)):
+                for k in(0,7,12):s.note(12,r+k,b*4+t,d,88)
+            for t in(1,3):s.note(9,40,b*4+t,.2,96)
+        if b>=16 and lv:stab(s,11,q,b,(0,.75,1.5,2.5,3.25),58,94,.28)
+        if b in(0,8,16,28,32):crash(s,b)
+        elif b%4==0:s.note(9,49,b*4,3,84);s.note(8,r,b*4,2,104)
+    dyn(s,[(0,.68),(8,.84),(16,.95),(24,.72),(28,.86),(32,1.08)])
+    s.pad(0,C,66,50,n=5);s.pad(4,C[8:],80,55,at=8,n=5);s.pad(13,C[24:],72,48,at=24,n=5)
+    s.mel(5,'C4:2 Eb4:2 | G4:4 | Ab4:2 Eb4:2 | F4:4 | G4:2 C5:2 | Eb5:4 | C5:2 Ab4:2 | B4:4',104)
+    for c,o in((5,0),(6,1)):s.mel(c,'C5:3 G4 | Ab4:2 C5:2 | Bb4:3 G4 | F4:2 Bb4:2 | Ab4:2 C5:2 | Eb5:3 C5 | D5:2 G4:2 | B4:4',104-o*6,at=8,oct=o)
+    for c,o in((5,0),(6,1),(14,1)):s.mel(c,'C5:2 Eb5:2 | D5:2 F5:2 | Eb5:3 C5 | G5:4 | F5:2 C5:2 | Eb5:2 Ab4:2 | D5:2 B4:2 | G4:4',108-o*6,at=16,oct=o if c!=5 else 0)
+    s.mel(4,'C5:4 | Eb5:4 | F5:4 | G5:4 | Ab5:4 | C5:2 F5:2 | D5:4 | B4:4',104,at=24);s.mel(5,'Ab4:4 | G4:4 | F4:4 | Bb4:4 | C5:2 Eb5:2 | F5:4 | D5:4 | G5:4',104,at=24)
+    for c,o in((5,0),(6,1),(14,1)):s.mel(c,'Eb5:3 C5 | Bb4:2 Eb5:2 | Eb5:2 C5:2 | D5:2 F5:2 | F5:3 Ab4 | C5:2 Eb5:2 | D5:3 G5 | G5:4',112-o*6,at=32,oct=o if c!=5 else 0)
+    swell(s,0,0,8,80,118);swell(s,4,8,24,86,122);swell(s,4,24,32,92,127);swell(s,0,24,40,92,127);swell(s,13,24,32,70,120)
+    return render('epic2',s,{0:48,1:45,2:48,3:43,4:52,5:60,6:56,7:116,8:47,9:48,10:58,11:61,12:30,13:19,14:48},{**EV,11:(86,72,60),12:(50,48,40),13:(58,64,95),14:(92,40,80)},.33,(.85,.95))
+def epicf():   # 最終王：管風琴與合唱起頭 → 行軍 → 鋼琴與獨唱 → 全編制高潮
+    s=S(104,48);s.C=C=('Em Em C B Em Am C B '+'Em G D Am C G B B '+'C D Em G Am Em B B '+'Em C G D Am Em C B '+'C D Em Em Am C B B '+'Em G D C Am C B B').split()
+    for b,q in enumerate(C):
+        sec=b//8;r=bass(q,36)
+        if sec==0:   # 鐘聲與管風琴
+            if b%2==0:s.note(12,bass(q,59),b*4,7,104);s.note(7,36,b*4,1,120);s.note(9,35,b*4,1,96)
+            s.note(3,r-12,b*4,3.9,84);s.note(10,r,b*4,3.9,70)
+            if b>=4:arp(s,1,q,b,[0,None,2,None,1,None,2,None],52,58,.25,.18)
+            if b==7:taiko(s,b,0,True)
+            continue
+        if sec==3:   # 靜下來：鋼琴與合唱
+            for k,x in enumerate((0,2,3,4,3,2,4,3)):s.note(15,tones(q,52,6)[x],b*4+k*.5,1.5,74)
+            s.note(3,r-12,b*4,3.9,78)
+            if b>=28:taiko(s,b,0 if b<30 else 1,b==31);arp(s,1,q,b,[0,2,1,2],52,56+(b-28)*8,.25,.18)
+            continue
+        lv={1:2,2:2,4:3,5:3}[sec];taiko(s,b,lv,b%8==7);low(s,b,q,96+lv*4)
+        arp(s,1,q,b,[0,2,1,2,3,2,1,2],52,64+lv*6,.25,.17)
+        if sec>1:arp(s,2,q,b,[4,3,2,3,1,2,3,2],64,56+lv*5,.25,.17);stab(s,11,q,b,(0,.75,1.5,3) if b%2 else (0,1.5,2.5),59,94)
+        if sec>3:
+            for t in(1,3):s.note(9,40,b*4+t,.2,92)
+            if b%2==0:s.note(12,bass(q,59),b*4,6,98)
+        if b%8==0:crash(s,b,114)
+        elif b%4==0:s.note(9,49,b*4,3,88);s.note(8,r,b*4,2,106)
+    dyn(s,[(0,.9),(8,.76),(16,.9),(24,.85),(32,1.02),(40,1.1)])
+    s.pad(13,C[:8],86,40,n=6);s.pad(4,C,82,52,n=5);s.pad(0,C[8:24],66,50,at=8,n=5);s.pad(0,C[28:],72,50,at=28,n=5);s.pad(13,C[32:],78,45,at=32,n=6)
+    s.mel(4,'B4:4 | E5:4 | G4:2 C5:2 | B4:4 | E5:2 G5:2 | E5:4 | C5:2 E5:2 | D#5:4',100)
+    for c,o in((5,0),(6,1)):s.mel(c,'E4:3 G4 | B4:2 D5:2 | A4:3 F#4 | E4:2 A4:2 | G4:2 C5:2 | B4:3 D5 | B4:2 F#4:2 | D#5:4',108-o*14,at=8,oct=o)
+    for c,o in((5,0),(6,1),(14,1)):s.mel(c,'E5:3 C5 | D5:2 F#5:2 | G5:3 E5 | D5:4 | C5:2 E5:2 | G5:2 E5:2 | D#5:2 F#5:2 | B4:4',108-o*8,at=16,oct=o if c!=5 else 0)
+    s.mel(15,'E6:3 B5 | G5:2 C6:2 | D6:3 B5 | A5:4 | C6:2 E6:2 | B5:3 G5 | G5:2 E5:2 | F#5:4',84,at=24);s.mel(4,'E5:4 | E5:4 | D5:4 | F#5:4 | E5:4 | G5:4 | E5:4 | D#5:4',98,at=24)
+    for c,o in((5,0),(6,1),(14,1)):s.mel(c,'G5:3 E5 | F#5:2 A5:2 | G5:2 B5:2 | E5:4 | E5:2 A5:2 | G5:2 C5:2 | F#5:3 D#5 | F#5:4',112-o*10,at=32,oct=0)
+    s.mel(4,'E5:4 | A5:4 | B5:4 | G5:4 | A5:4 | G5:4 | F#5:4 | D#5:4',112,at=32)
+    for c,o in((5,0),(6,0),(14,1)):s.mel(c,'E5:2 G5:2 | B5:3 G5 | A5:2 F#5:2 | G5:4 | A5:2 E5:2 | G5:2 E5:2 | F#5:2 B5:2 | B5:4',114,at=40,oct=o)
+    s.mel(4,'B5:4 | B5:4 | A5:4 | G5:4 | A5:4 | G5:4 | F#5:4 | F#5:4',118,at=40)
+    swell(s,4,0,8,76,124);swell(s,13,0,8,80,120);swell(s,0,8,24,86,122);swell(s,4,8,24,92,124);swell(s,4,24,32,80,124);swell(s,0,28,32,70,122);swell(s,4,32,48,118,127);swell(s,0,32,48,118,127)
+    return render('epicf',s,{0:48,1:45,2:48,3:43,4:52,5:60,6:56,7:116,8:47,9:48,10:58,11:61,12:14,13:19,14:48,15:0},{**EV,11:(86,72,65),12:(92,58,110),13:(66,64,100),14:(94,40,80),15:(104,64,85)},.32,(.92,.98))
 if __name__=='__main__':
     random.seed(7);F=O+'data/bgm_meta.js';old=open(F).read() if os.path.exists(F) else '';J=json.loads(re.search(r'\{.*\}',old)[0]) if old else {}
-    for n in sys.argv[1:] or ['camp','stage','snow','boss','lava','desert','camp2','stage2','dodge','boss2','final','tower']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
+    for n in sys.argv[1:] or ['camp','stage','snow','lava','desert','camp2','stage2','dodge','tower','epic1','epic2','epicf']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
     open(F,'w').write('/* tools/compose.py 自動產生：每首循環長度（秒） */\nconst BGM_L='+json.dumps(J)+';\n')

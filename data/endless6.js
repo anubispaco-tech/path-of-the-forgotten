@@ -23,7 +23,7 @@ Object.assign(E.regions,{
       w(['scarab',6],['mummy',3]),w(['jackal',5],['dustdevil',3],['sandpriest',2]),w(['blackscarab',1.4],['tombguard',2],['sunseer',1.8],['mummy',3],['sandgolem',.8]),w(['scarab',7],['jackal',4],['sandpriest',1.8]),w(['sandgolem',1.4],['mummy',4],['dustdevil',2.4],['sunseer',2]),
       w(['scarab',6],['jackal',4]),w(['blackscarab',3.4],['dustdevil',4],['sandpriest',2]),w(['mummy',3],['tombguard',2.4],['sandgolem',1.6],['sunseer',2.4]),w(['jackal',5],['blackscarab',3],['sandpriest',2.4],['scarab',4]),w(['sandgolem',2],['dustdevil',4],['mummy',4],['sunseer',2.4],['sandpriest',2]),w(['mummy',3],['tombguard',1.6],['scarab',5],['jackal',3],['sandgolem',1])],
     pool:['pharaoh','scarabqueen','sandwyrm'],last:'pharaoh',bg:'#0e0903'},
-  throne:{hid:1,n:'王之試煉',s:'王座',ic:'crown',d:'',tex:'thprops',floor:'floor_throne',bgm:'final',mid:'',win:'萬墓之主倒下',lose:'倒在王座前',won:'遠征完成！',sum:['bonehound','banshee','royalguard'],hunt:['royalguard'],k:[1.42,1.36],
+  throne:{hid:1,n:'王之試煉',s:'王座',ic:'crown',d:'',tex:'thprops',floor:'floor_throne',bgm:'epicf',mid:'',win:'萬墓之主倒下',lose:'倒在王座前',won:'遠征完成！',sum:['bonehound','banshee','royalguard'],hunt:['royalguard'],k:[1.42,1.36],
     chars:['bonehound','royalguard','banshee','courtnec','headsman','goblin'],
     deco:[['tpil',3],['tking',1.6],['tbanner',2.4],['tbraz',2.4],['tarmor',1.8],['tcoffin',2.2],['tthrone',.6],['tcrowns',1],['tbones',2.4]],
     waves:[w(['bonehound',4],['royalguard',2]),w(['banshee',4],['courtnec',1.4],['bonehound',3]),w(['royalguard',3],['headsman',.8],['banshee',3]),w(['royalguard',3],['headsman',1],['courtnec',1.6],['banshee',3])],
