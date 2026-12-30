@@ -1,7 +1,7 @@
 /* 被遺忘者之路 · 亡者沙漠與遠征（v1.20.0）。設定在 data/endless6.js */
 'use strict';
-Object.assign(PT.cfg.chars,{sandhound:{h:1.8},sunpriest:{h:2.5,run:'a'},scarabking:{h:4.3},sanddragon:{h:6.0},lastking:{h:6.8}});
-Object.assign(PT.cfg.bossFace,{scarabking:'scarabking',sanddragon:'sanddragon',lastking:'lastking'});Object.assign(BU.K,{scarabking:['void',0],sanddragon:['sand',5],lastking:['blood',1]});
+Object.assign(PT.cfg.chars,{jackal:{h:2.1},tombguard:{h:2.75},sunseer:{h:2.5,run:'a'},scarabqueen:{h:5.4},sandwyrm:{h:5.8},tombking:{h:6.9}});
+Object.assign(PT.cfg.bossFace,{scarabqueen:'scarabqueen',sandwyrm:'sandwyrm',tombking:'tombking'});Object.assign(BU.K,{scarabqueen:['sand',3],sandwyrm:['sand',5],tombking:['blood',1]});
 Object.assign(BU_COL,{sand:'#ffc060',void:'#c07aff',blood:'#ff4a4a'});
 const rgDes=()=>RG.k==='desert',TKR=ED.trek,tkOn=()=>!!(EN&&EN.tk);
 RG_TINT.desert=[[0,[1.16,1.04,.88],0],[5,[1.10,.94,.74],0],[9,[1.02,.80,.62],0],[13,[.86,.66,.66],0],[16,[.72,.60,.82],.05],[19,[.92,.58,.52],.4],[99,[.9,.52,.46],.6]];
@@ -36,7 +36,7 @@ const _6Haz=enHazard;enHazard=function(dt){if(!rgDes()&&RG.k!=='throne')return _
 Object.assign(__en,{sink:dsSink,storm:dsStorm});
 
 /* ================= 2. 首領招式 ================= */
-const _6Boss=enBossAI;enBossAI=function(e,dt,d,ux,uz,sp){if(e.id==='lastking'){const k=e.hp/e.max,p=k<ED.kingP[2][0]?2:k<ED.kingP[1][0]?1:0;if(p!==(e.kp||0)){e.kp=p;ED.moves.lastking=ED.kingP[p][1];if(e.st!=='go'){e.hide=0;e.st='go'}e.t=0;e.cd=1.5;e.k=0;banner('索爾維恩',p===1?'古王之力':'最後的怒吼','#ff4a5a');shake=.9;sfx('elite');EN.eb.length=0;EN.white=.3;for(const r of[4,7,10])ringFx(e.x,e.z,r,'#ff5a6a',.5);enWave2(e.x,e.z,6,'shadow');for(let i=0;i<4;i++)enSpawnAt(pick(rgNow().sum),e.x+Math.sin(i*1.57)*3.4,e.z+Math.cos(i*1.57)*3.4);return}}
+const _6Boss=enBossAI;enBossAI=function(e,dt,d,ux,uz,sp){if(e.id==='tombking'){const k=e.hp/e.max,p=k<ED.kingP[2][0]?2:k<ED.kingP[1][0]?1:0;if(p!==(e.kp||0)){e.kp=p;ED.moves.tombking=ED.kingP[p][1];if(e.st!=='go'){e.hide=0;e.st='go'}e.t=0;e.cd=1.5;e.k=0;banner('索爾維恩',p===1?'古王之力':'最後的怒吼','#ff4a5a');shake=.9;sfx('elite');EN.eb.length=0;EN.white=.3;for(const r of[4,7,10])ringFx(e.x,e.z,r,'#ff5a6a',.5);enWave2(e.x,e.z,6,'shadow');for(let i=0;i<4;i++)enSpawnAt(pick(rgNow().sum),e.x+Math.sin(i*1.57)*3.4,e.z+Math.cos(i*1.57)*3.4);return}}
   const m=e.st;if(!['sunspin','sinks','burrow','gale'].includes(m))return _6Boss(e,dt,d,ux,uz,sp);
   const rage=e.hp<e.max*.5,f=rage?.85:1,D0=e.dmg,K=BU.K[e.id]||['sand',5],B={pal:K[0],st:K[1]},go=c=>{e.st='go';e.t=0;e.hide=0;e.cd=c*(rage?.6:1)};e.run=0;
   if(m==='sunspin'){   // 日輪：四道光束一格一格轉，跟著空隙走
@@ -48,12 +48,12 @@ const _6Boss=enBossAI;enBossAI=function(e,dt,d,ux,uz,sp){if(e.id==='lastking'){c
     if(e.t>=T0&&e.k===1){e.k=2;e.hide=1;e.lx=P.x+(EN.mvx||0)*.25;e.lz=P.z+(EN.mvz||0)*.25;enCirc(e.lx,e.lz,2.9,.95*f,D0*1.25,e.id,{b:Object.assign({h:4.4},B),fn:()=>{e.x=e.lx;e.z=e.lz;e.hide=0;shake=.7;sfx('boom');emit(e.x,.3,e.z,'#e8c07a',34,7,.7,{up:6,gr:10});if(rage)for(let i=0;i<10;i++)enEbolt(e.x,e.z,i/10*TAU,4.6,D0*.7,2.2)}})}if(e.k===2&&e.t>T0+.95*f+.9)go(1.5)}
   else{   // 沙刃風暴：三波扇形風刃，每波留兩道缺口；風把你往牠那邊拉
     if(!e.k){e.k=1;e.k2=0;e.atkT=2.2}if(e.t<2.4&&EN.dashT<=0&&EN.state==='fight'&&d>2.4){P.x-=ux*1.5*dt;P.z-=uz*1.5*dt}const n=rage?4:3;if(e.k2<n&&e.t>=.5+e.k2*.62*f){e.k2++;const a=Math.atan2(P.x-e.x,P.z-e.z),g=ri(2,6),g2=ri(8,12);for(let i=0;i<15;i++){if(i===g||i===g+1||i===g2||i===g2+1)continue;enEbolt(e.x,e.z,a+(i-7)*.17,5.2,D0*.75,2.4)}sfx('shard')}if(e.t>.5+n*.62*f+1)go(1.5)}};
-{const f=enAdd;enAdd=function(id,x,z,o){const e=f(id,x,z,o);if(id==='lastking'){ED.moves.lastking=ED.kingP[0][1];e.hp=e.max=e.hp*1.55;e.sc*=1.06}if(EN.tk&&id!=='goblin'){const q=TKR.foe[EN.tk.s];e.hp=e.max=e.hp*q[0];e.dmg*=q[1];if(EN.tk.s===3&&e.boss&&EN.tk.bd)e.hp=e.max=Math.max(e.hp,Math.min(e.hp*8,EN.tk.bd*TKR.sec[EN.tk.w-1]))}return e};__en.add=(...a)=>enAdd(...a)}
+{const f=enAdd;enAdd=function(id,x,z,o){const e=f(id,x,z,o);if(id==='tombking'){ED.moves.tombking=ED.kingP[0][1];e.hp=e.max=e.hp*1.55;e.sc*=1.06}if(EN.tk&&id!=='goblin'){const q=TKR.foe[EN.tk.s];e.hp=e.max=e.hp*q[0];e.dmg*=q[1];if(EN.tk.s===3&&e.boss&&EN.tk.bd)e.hp=e.max=Math.max(e.hp,Math.min(e.hp*8,EN.tk.bd*TKR.sec[EN.tk.w-1]))}return e};__en.add=(...a)=>enAdd(...a)}
 
 /* ================= 3. 畫面 ================= */
 {const f=ENX.draw;ENX.draw=(sh,lit,uv0)=>{const U=EN.ground.material.uniforms;if(U.uT2)U.uT2.value=EN.t;if(EB.qs)for(const q of EN.qs){const k=Math.min(1,q.t/.9,(q.dur-q.t)*2),s=q.r*2.2*(.4+.6*k),w=q.a-EN.t*1.1;ebFlat(sh,q.x,.034,q.z,s*1.2,s*1.2,1,0,uv0,[.05,.02,0],.8*k);ebFlat(EB.qs,q.x,.04,q.z,s,s,Math.cos(w),Math.sin(w),uv0,lit,k);ebFlat(EB.qs,q.x,.045,q.z,s*.6,s*.6,Math.cos(w*1.7),Math.sin(w*1.7),uv0,[lit[0]*.8,lit[1]*.8,lit[2]*.8],k*.75)}
   for(const e of EN.en){if(e.boss&&e.hide&&e.st==='burrow'){const p=1+.15*Math.sin(EN.t*18);if(EB.qs)ebFlat(EB.qs,e.x,.05,e.z,3.4*p,3.4*p,Math.cos(EN.t*3),Math.sin(EN.t*3),uv0,lit,.95);if(Math.random()<.5)emit(e.x+rnd(-.8,.8),.2,e.z,'#e8c07a',2,3,.5,{up:4,gr:9})}
-    if(e.id==='lastking'&&!e.hide&&e.st!=='dead'){const n=8+2*(e.kp||0),R=3.1+(e.kp||0)*.35,y=2.9;for(let i=0;i<n;i++){const a=i/n*TAU+EN.t*(.5+.3*(e.kp||0)),x=e.x+Math.cos(a)*R,Y=y+Math.sin(a)*R;ebUp(EB.glow,x,Y-.6,e.z-.4,.55,1.5,uv0,[1,.22,.3],.8,0,a-Math.PI/2);ebUp(EB.glow,x,Y-.35,e.z-.39,.25,.9,uv0,[1,.8,.7],.9,0,a-Math.PI/2)}ebUp(EB.glow,e.x,y-R,e.z-.45,R*2.2,R*2.2,uv0,[.8,.08,.2],.4)}}
+    if(e.id==='tombking'&&!e.hide&&e.st!=='dead'){const n=8+2*(e.kp||0),R=3.1+(e.kp||0)*.35,y=2.9;for(let i=0;i<n;i++){const a=i/n*TAU+EN.t*(.5+.3*(e.kp||0)),x=e.x+Math.cos(a)*R,Y=y+Math.sin(a)*R;ebUp(EB.glow,x,Y-.6,e.z-.4,.55,1.5,uv0,[1,.22,.3],.8,0,a-Math.PI/2);ebUp(EB.glow,x,Y-.35,e.z-.39,.25,.9,uv0,[1,.8,.7],.9,0,a-Math.PI/2)}ebUp(EB.glow,e.x,y-R,e.z-.45,R*2.2,R*2.2,uv0,[.8,.08,.2],.4)}}
   f(sh,lit,uv0)}}
 {const f=enMob;enMob=function(e,sh,lit,uv0){if(e.lie&&e.st!=='dead'){if(e.st==='wind'){const k=e.t/e.wd;const s=e.sc;e.sc=s*(.35+.65*k);f(e,sh,lit,uv0);e.sc=s;return}}f(e,sh,lit,uv0)}}
 /* 專屬武器 */
@@ -65,7 +65,7 @@ const tkRec=()=>SAVE.trk||(SAVE.trk={n:0,win:0,far:0,best:0,t:0,c:{}}),tkPos=k=>
 function tkStart(cls){SAVE.enCls=cls;tkGo(cls,{s:0,w:1,hp:0,dm:0,rev:0,em:0,t:0,k:0,fb:TKR.fin.map(L=>pick(L))})}
 /* 進入一個場景：等級、技能、裝備從頭來，只留昇華拿到的 */
 function tkGo(cls,tk,keep){const o=Object.assign({rg:TKR.rg[tk.s],wave:1,tk,q0:tk.s>0&&!(keep&&keep.S)},keep||{});enStart(cls,o)}
-{const f=enStart;enStart=function(cls,sv){if(sv&&sv.tk)ED.regions.throne.pool=[...new Set(sv.tk.fb)];f(cls,sv)};__en.start=(...a)=>enStart(...a)}
+{const f=enStart;enStart=function(cls,sv){if(sv&&sv.tk){const o={lastking:'tombking',scarabking:'scarabqueen',sanddragon:'sandwyrm'};sv.tk.fb=sv.tk.fb.map(k=>o[k]||k)}if(sv&&sv.tk)ED.regions.throne.pool=[...new Set(sv.tk.fb)];f(cls,sv)};__en.start=(...a)=>enStart(...a)}
 {const f=enNew;enNew=function(c,sv){const o=f(c,sv);if(o.tk){o.tk=JSON.parse(JSON.stringify(o.tk));o.tk.w--;o.tr=0}return o}}
 {const f=enStats;enStats=function(){f();const k=EN.tk;if(!k)return;EN.atk*=1+k.dm+k.em;const m=EN.max;EN.max+=k.hp;if(EN._tm!==EN.max){if(!EN._tm)EN.hp=Math.min(EN.max,(EN.hp||0)+k.hp);EN._tm=EN.max}EN.xpK*=k.s<3?TKR.xp:1}}
 /* 橫幅文字換成遠征的波數 */
@@ -105,3 +105,4 @@ function tkEntry(){const B=tkRec(),sv=SAVE.tkRun,bd=h('div');let c=SAVE.enCls||'
 {const f=renderStages;renderStages=function(){f();const s=document.querySelector('.enStrip');if(!s)return;const o=rgOpen('lava'),B=tkRec(),sv=SAVE.tkRun;s.after(h('div',{cls:'idle enStrip tkStrip'},svg('crown'),h('div',null,h('b',null,'遠征',h('i',null,'長征')),h('span',null,sv?'進行中：'+tkPos(sv.tk):o?B.win?'完成 '+B.win+' 次 · 最快 '+dgMs(B.t):'三大場景＋四王連戰':'通關雪原一次解鎖')),h('button',{type:'button',cls:'btn gold sm',disabled:!o,on:{click:tkEntry}},sv?'繼續':'前往')))}}
 
 {const f=enPickSch;enPickSch=function(){f();if(!tkOn())return;const o=$('enCh'),n=o.querySelector('.enFoot .enNote');if(n)n.textContent='這個場景用這一派，昇華到下一個場景可以重選';o.querySelectorAll('.pc em').forEach(e=>{e.textContent='本場景'})}}
+{const f=ENX.hit;ENX.hit=(e,o,cr)=>{const m=f(e,o,cr);return e.d.block&&!o.dot&&!(e.fz>0)&&(e.x<P.x)===(e.face>0)?m*(1-e.d.block):m}}

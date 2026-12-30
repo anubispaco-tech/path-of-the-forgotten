@@ -1,4 +1,4 @@
-"""亡者沙漠與王之試煉的美術：全部用遊戲內既有圖片改色、重排，不需要原圖。用法：python3 tools/build_desert.py"""
+"""亡者沙漠與王之試煉的物件、流沙、專屬武器：用遊戲內既有圖片改色、重排。角色在 build_desert2.py。用法：python3 tools/build_desert.py"""
 import os,re,json,numpy as np,cv2
 from PIL import Image,ImageFilter
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';A=ROOT+'assets/paint/'
@@ -16,26 +16,6 @@ def char(new,src,f,scale=1):
         n=m['n'];w=round(m['w']*scale);hh=round(m['h']*scale);im=Image.fromarray(np.clip(a,0,255).astype(np.uint8)).resize((w*n,hh),Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6,90,2));a=np.array(im).astype(np.float32);m.update(w=w,h=hh,body=round(m['body']*scale),pad=round(m['pad']*scale))
     sv('c_'+new,a);META['c_'+new]=m
     if 'c_'+src in AL:ALN['c_'+new]=AL['c_'+src]
-# 沙丘獵犬：黑底金紋
-def hound(a):h,s,v=hsv(a);L=np.clip(v*1.05,0,1);o=mix(a,ramp(L,(18,12,16),(74,50,40),(196,142,74),(255,226,160)),np.full(L.shape,.86,np.float32));return mix(o,ramp(v,(20,80,90),(90,240,230)),rng(h,60,170)*(s>.35))
-char('sandhound','bonehound',hound)
-# 烈日祭司：白金長袍
-def sun(a):h,s,v=hsv(a);cl=np.clip((.34-v)/.12,0,1)*0+rng((h+60)%360,20,80)*(s>.16);return mix(a,ramp(np.clip(v*1.9,0,1),(52,26,12),(190,120,34),(255,220,130),(255,250,225)),np.clip(cl,0,1)*.92)
-char('sunpriest','sandpriest',sun)
-# 聖甲蟲女王：紫黑甲殼、金紋
-def queen(a):
-    h,s,v=hsv(a);o=mix(a,ramp(np.clip(v*1.08,0,1),(14,6,22),(58,22,78),(150,58,150),(255,190,235)),np.full(v.shape,.9,np.float32));b=cv2.GaussianBlur(v,(0,0),2.2);ed=np.clip((b-v)*13-.12,0,1)*(a[...,3]>200);return mix(o,ramp(np.clip(v*2.2,0,1),(120,64,10),(255,196,70),(255,240,170)),ed*.85)
-char('scarabking','blackscarab',queen,1.7)
-# 沙海骸龍：琥珀翼膜
-def sdr(a):h,s,v=hsv(a);return mix(a,ramp(np.clip(v*1.12,0,1),(34,14,8),(142,72,20),(240,170,62),(255,246,200)),rng(h,185,300)*np.clip((s-.18)/.2,0,1)*.95)
-char('sanddragon','stardragon',sdr)
-# 最終王：綠焰 → 緋紅，披風 → 暗紫，甲 → 黑金
-def last(a):
-    h,s,v=hsv(a);g=rng(h,70,200);o=mix(a,ramp(np.clip(v*1.15,0,1),(20,4,22),(108,10,46),(255,58,48),(255,214,150)),g*np.clip((s-.15)/.2,0,1));m=(1-g)*np.clip((.34-s)/.2,0,1);return mix(o,ramp(v,(8,6,14),(58,42,74),(168,128,150),(255,236,214)),m*.7)
-char('lastking','boneking',last)
-for n,src,f in(('sanddragon','stardragon',sdr),('lastking','boneking',last)):sv('f_'+n,f(rd('f_'+src)))
-q=Image.open(A+'c_scarabking.webp').convert('RGBA');w=META['c_scarabking']['w'];h=META['c_scarabking']['h'];c=q.crop((int(w*.42),int(h*.02),int(w*.99),int(h*.02+w*.57))).resize((256,256),Image.LANCZOS)
-yy,xx=np.mgrid[0:256,0:256]/255-.5;bg=ramp(np.clip(1.05-np.hypot(xx,yy)*1.5,0,1),(20,8,28),(150,70,60),(255,190,90));B=np.dstack([bg,np.full((256,256),255.)]).astype(np.uint8);B=Image.fromarray(B);B.alpha_composite(c);B.save(A+'f_scarabking.webp',quality=88)
 # 物件
 P=M['props'];im=Image.open(A+'props.webp').convert('RGBA')
 def warm(a,k=.62,c=((40,24,14),(150,104,58),(236,196,132),(255,240,205))):h,s,v=hsv(a);return mix(a,ramp(v,*c),np.full(v.shape,k,np.float32))
@@ -63,4 +43,4 @@ de=mix(base,ramp(np.clip(v*1.05,0,1),(40,20,8),(176,104,24),(255,206,92),(236,25
 p=ROOT+'data/en_meta.js';e=open(p).read();J=json.loads(re.search(r'const DOLL_EN=(\{.*?\});',e)[1]);J={k:x for k,x in J.items() if k[0] in 'wv'}
 for k in [k for k in J if k[0]=='w']:x=J[k];J['d'+k[1:]]=[x[0],x[1]+2*H,x[2],x[3]];J['t'+k[1:]]=[x[0],x[1]+3*H,x[2],x[3]]
 open(p,'w').write(re.sub(r'const DOLL_EN=\{.*?\};','const DOLL_EN='+json.dumps(J)+';',e))
-open(ROOT+'data/desert_meta.js','w').write('/* tools/build_desert.py 自動產生：沙漠（DS_M）與王之試煉（TH_M）的物件、角色格子與對齊 */\nconst DS_M='+json.dumps(DS)+',TH_M='+json.dumps(TH)+';\nObject.assign(window.POF_PAINT_META,'+json.dumps(META)+');\nObject.assign(window.POF_ALIGN,'+json.dumps(ALN)+');\n')
+open(ROOT+'data/desert_meta.js','w').write('/* tools/build_desert.py 自動產生：沙漠（DS_M）與王之試煉（TH_M）的物件、角色格子與對齊 */\nconst DS_M='+json.dumps(DS)+',TH_M='+json.dumps(TH)+';\n')
