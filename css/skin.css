@@ -189,19 +189,29 @@ body:not(.desk) .hubNav{position:relative;z-index:3}
 .scBg,.scFg{position:absolute;left:-7%;right:-7%;top:-16%;height:109%;background:var(--im) 50% 0/cover no-repeat;will-change:transform}
 .scBg{transform:translateX(calc(var(--p)*-32%));filter:brightness(1.12) saturate(1.05)}
 /* 近景只留四周，放大一點、移得比較快 */
-.scFg{transform:translateX(calc(var(--p)*16%)) scale(1.07);transform-origin:50% 55%;-webkit-mask-image:radial-gradient(ellipse 45% 47% at 50% 55%,#0000 70%,#000 100%);mask-image:radial-gradient(ellipse 45% 47% at 50% 55%,#0000 70%,#000 100%)}
-.scBoss{position:absolute;left:60%;bottom:49%;height:29%;transform:translateX(calc(-50% + var(--p)*-46cqw));display:flex;will-change:transform}
+.scFg{background-image:var(--if);transform:translateX(calc(var(--p)*18%)) scale(1.1);transform-origin:50% 55%}
+/* 面板後面換成失焦版 */
+.scLow{position:absolute;left:-7%;right:-7%;top:-16%;height:109%;background:var(--il) 50% 0/cover no-repeat;transform:translateX(calc(var(--p)*-32%));will-change:transform}
+/* 霧：兩層，首領前後各一，左右無縫循環 */
+.scS{--fc:#a9d6bd}.scS[data-t=abbey]{--fc:#e39a86}.scS[data-t=frost]{--fc:#e6f4ff}.scS[data-t=abyss]{--fc:#ff9a58}.scS[data-t=goblin]{--fc:#e0a36a}.scS[data-t=desert]{--fc:#ffd49a}.scS[data-t=sky]{--fc:#a9b8ff}.scS[data-t=grove],.scS[data-t=swamp]{--fc:#b9e59a}
+.scFog{position:absolute;left:0;width:300%;pointer-events:none;background:var(--fg) 0 0/33.333% 100% repeat-x;animation:scFog 34s linear infinite paused;will-change:transform}
+.scFog.a{bottom:calc(var(--bf,48%) + 1cqh);height:24cqh;opacity:.5}
+.scFog.b{bottom:calc(var(--pb,38%) - 4cqh);height:21cqh;opacity:.52;animation-duration:21s;animation-direction:reverse}
+.scS.scC .scFog{animation-play-state:running}
+@keyframes scFog{to{transform:translateX(-33.333%)}}
+/* 上方斜光 */
+.scRay{position:absolute;left:-20%;right:-20%;top:-10%;height:75%;pointer-events:none;background:var(--ry) 0 0/100% 100% no-repeat;opacity:.2;will-change:transform,opacity;animation:scRay 7s ease-in-out infinite alternate paused}.scS.scC .scRay{animation-play-state:running}
+@keyframes scRay{from{transform:translateX(-3%);opacity:.16}to{transform:translateX(4%);opacity:.42}}
+.scBoss{position:absolute;left:60%;bottom:var(--bf,49%);height:var(--bh,29%);transform:translateX(calc(-50% + var(--p)*-46cqw));display:flex;will-change:transform}
 .scX{container-type:size}
 .scBoss::before{content:"";position:absolute;left:4%;right:4%;bottom:-5%;height:15%;background:radial-gradient(closest-side,#000c,#0000)}
 .scBoss i{position:relative;height:100%;aspect-ratio:var(--ar);background:var(--u) 0 0/calc(var(--n)*100%) 100% no-repeat;transform-origin:50% 100%;animation:scBr 3.4s ease-in-out infinite paused;will-change:transform;filter:drop-shadow(0 0 9px #000b)}.scS.scC .scBoss i{animation-play-state:running}
-.scBoss.two{height:23%}.scBoss.two i+i{animation-delay:-1.6s;margin-left:-16%}
+.scBoss.two{height:calc(var(--bh,29%)*.86)}.scBoss.two i+i{animation-delay:-1.6s;margin-left:-16%}
 .scS.new .scBoss i{filter:drop-shadow(0 0 9px #000b) brightness(.74) saturate(.85)}
 .scS.lk .scBoss i{filter:brightness(0) drop-shadow(0 0 10px #9fb0a855)}.scS.lk .scBg,.scS.lk .scFg{filter:brightness(.42) saturate(.3)}
 @keyframes scBr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.022)}}
-.scMist{position:absolute;left:-30%;right:-30%;top:46%;height:14%;background:radial-gradient(closest-side,#c9d6cf26,#c9d6cf00) 0 0/50% 100%;animation:scMist 22s ease-in-out infinite alternate paused}.scS.scC .scMist{animation-play-state:running}
-@keyframes scMist{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
 .scShade{position:absolute;inset:0;background:linear-gradient(#050706d0,#05070600 25%,#05070600 52%,#060807d9 74%,#060807 93%);pointer-events:none}
-.scHero{position:absolute;left:27%;bottom:calc(41% - 3.3cqh);height:34cqh;aspect-ratio:850/670;transform:translateX(-52.9%);pointer-events:none;transition:transform .5s ease-in,opacity .45s .1s}
+.scHero{position:absolute;left:27%;bottom:calc(var(--hf,41%) - var(--hh,34cqh)*.097);height:var(--hh,34cqh);aspect-ratio:850/670;transform:translateX(-52.9%);pointer-events:none;transition:transform .5s ease-in,opacity .45s .1s,bottom .3s,height .3s}
 .scHero canvas{width:100%;height:100%;display:block}
 .scHero::before{content:"";position:absolute;left:41%;width:24%;bottom:6%;height:6%;background:radial-gradient(closest-side,#000d,#0000);z-index:-1}
 /* 往裡面走 */
@@ -267,7 +277,7 @@ body.desk .dkL>.scX .scS .stg{padding-bottom:26px}body.desk .dkL>.scX .scPips{bo
 body.desk .scX>.resume{bottom:26px}
 body.desk .scMap{inset:20px;padding:12px}body.desk .scMap .worldMap{max-width:520px;margin:8px auto}
 /* 矮螢幕 */
-@media (max-height:720px){.scS .qkCmp{display:none}.scX{--ht:calc(var(--st) + 86px)}.scS .scHd h4{font-size:27px}.scBoss{height:23%;bottom:52%}.scX>.modeG .mt,body .scX>.modeG .mt.go{min-height:76px;height:76px;padding-top:9px}.scPips{bottom:82px}.scS .stg{padding-bottom:98px}.scB{width:52px;height:54px}.scHero{bottom:calc(45% - 2.9cqh);height:30cqh}}
+@media (max-height:720px){.scS .qkCmp{display:none}.scX{--ht:calc(var(--st) + 86px)}.scS .scHd h4{font-size:27px}.scX>.modeG .mt,body .scX>.modeG .mt.go{min-height:76px;height:76px;padding-top:9px}.scPips{bottom:82px}.scS .stg{padding-bottom:98px}.scB{width:52px;height:54px}}
 /* ================= 動態回饋 ================= */
 .btn{transition:transform .08s,filter .08s;filter:drop-shadow(0 4px 0 #050403) drop-shadow(0 6px 5px #0008)}
 .btn:active:not(:disabled),.scB:active,.modeG .mt:active{transform:translateY(4px) scale(.985);filter:drop-shadow(0 0 0 #050403) brightness(.9)}
@@ -285,4 +295,13 @@ body.desk .scMap{inset:20px;padding:12px}body.desk .scMap .worldMap{max-width:52
 .pc.r-l::after,.pl.r4::after{background:linear-gradient(105deg,#fff0 44%,#ffd98a8c 50%,#fff0 56%)}.pc.r-m::after,.pl.r5::after{background:linear-gradient(105deg,#fff0 44%,#ff9a8a8c 50%,#fff0 56%)}
 @keyframes sheen{0%,55%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
 @media (prefers-reduced-motion:reduce){.chip8{display:none}}
-body.desk .scHero{display:none}body.desk .scBoss{left:50%;height:33%;bottom:44%}
+body.desk .scHero{display:none}body.desk .scBoss{left:50%}
+/* 首領從霧裡走出來；資訊面板微霧面 */
+.scBoss i{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--fc) 55%,#000))}
+.scS.scN .scBoss{animation:scIn .75s cubic-bezier(.2,.7,.3,1)}@keyframes scIn{0%{opacity:.35;scale:.93}100%{opacity:1;scale:1}}
+.scS.scN .scFog.b{animation-name:scFog,scPuff;animation-duration:21s,1.1s;animation-timing-function:linear,ease-out;animation-iteration-count:infinite,1;animation-direction:reverse,normal;animation-play-state:running}@keyframes scPuff{0%{opacity:1}100%{opacity:.52}}
+.scS .nmRow{justify-content:center;margin:0;gap:8px}.scS .nmRow .btn{min-width:44px;min-height:40px;padding:4px 10px;font-size:18px;border-image:url(../assets/paint/uk_plate.webp) 40 fill/12px stretch}
+.scS .qkBox{background:linear-gradient(90deg,#0000,#070a09c9 14%,#070a09c9 86%,#0000)}
+#modal,#perk,#pause{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);background:#080a09a8}
+body:not(.desk) .hubNav{padding-bottom:calc(6px + var(--sb)*.55)}
+.scX.drag :is(.scFog,.scRay,.scBoss i,.scFx i){animation-play-state:paused!important}
