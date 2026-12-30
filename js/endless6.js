@@ -106,3 +106,4 @@ function tkEntry(){const B=tkRec(),sv=SAVE.tkRun,bd=h('div');let c=SAVE.enCls||'
 
 {const f=enPickSch;enPickSch=function(){f();if(!tkOn())return;const o=$('enCh'),n=o.querySelector('.enFoot .enNote');if(n)n.textContent='這個場景用這一派，昇華到下一個場景可以重選';o.querySelectorAll('.pc em').forEach(e=>{e.textContent='本場景'})}}
 {const f=ENX.hit;ENX.hit=(e,o,cr)=>{const m=f(e,o,cr);return e.d.block&&!o.dot&&!(e.fz>0)&&(e.x<P.x)===(e.face>0)?m*(1-e.d.block):m}}
+{const f=bgmWant;bgmWant=function(){const w=f();return w&&G.mode==='endless'&&EN&&EN.rg==='throne'?'final':w}}

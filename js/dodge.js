@@ -70,7 +70,7 @@ function dgHud(){const r=$('enRow');if(!r||!dgOn())return;r.replaceChildren(...[
     for(const o of EN.dg.orbs){const y=.25+Math.sin(o.t*4)*.12,a=o.t>6?.5+.5*Math.sin(o.t*14):1;ebFlat(EB.glowF,o.x,.05,o.z,1.7,1.7,1,0,uv0,[1,.8,.3],.6*a);ebUp(EB.glow,o.x,y,o.z,1.3,1.3,uv0,[1,.78,.25],a);ebUp(EB.glow,o.x,y+.32,o.z+.02,.5,.6,uv0,[1,1,.9],a)}
     ebFlat(EB.glowF,P.x,.07,P.z,1.1,1.1,1,0,uv0,EN.inv>0?[1,.4,.3]:[.4,.9,1],.9)}
   f(sh,lit,uv0)}}
-{const f=bgmWant;bgmWant=function(){const w=f();return w&&dgOn()?(EN.dg.act.some(a=>DGP[a.k].b)||EN.t>120?'boss':'lava'):w}}
+{const f=bgmWant;bgmWant=function(){const w=f();return w&&dgOn()?'dodge':w}}
 function dgEntry(){const B=dgRec(),bd=h('div'),k=SAVE.enCls||'ranger';showModal(...[h('div',{cls:'resHead'},h('small',null,'考驗走位'),h('h2',null,'走位生存')),h('p',{cls:'enNote'},'不能攻擊，只能閃。3 顆心，每 20 秒換一種考驗，越後面疊越多。'),
     h('ul',{cls:'dgUl'},h('li',null,'撐越久分數越高，撿金珠 +50'),h('li',null,'危險貼著你過去沒打中算「擦身」，連續擦身倍率最高 ×8'),h('li',null,'不看等級與裝備，人人公平')),
     h('div',{cls:'dgM'},...DG.medal.map((m,i)=>h('div',{cls:i<B.m?'':'no',style:'--c:'+m[2]},h('b',null,m[1]),h('small',null,dgMs(m[0]))))),

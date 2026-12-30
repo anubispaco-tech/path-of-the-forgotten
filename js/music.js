@@ -4,18 +4,23 @@
 'use strict';
 const BGM={buf:{},ld:{},cur:null,k:'',use:[],vol:.5};
 const bgmOn=()=>!SAVE||SAVE.bgm!==false;
-function bgmWant(){if(!SAVE||!bgmOn()||document.hidden)return'';const m=G.mode;
-  if(m==='endless')return EN&&(EN.intro||EN.boss)?'boss':rgNow().bgm;
-  if(m==='run'&&RUN)return enemies.some(e=>e.boss&&!e.dead)?'boss':'stage';
-  return m==='hub'||m==='title'?'camp':BGM.k}
+function bgmWant(){if(!SAVE||!bgmOn()||document.hidden)return'';const m=G.mode;if(m==='run'||m==='endless')BGM.md=m;
+  if(m==='endless')return EN&&(EN.intro||EN.boss)?bgmBoss(EN,EN.t>0?EN.wave:0):rgNow().bgm;
+  if(m==='run'&&RUN){const st=RUN.stage,t=st.type;return enemies.some(e=>e.boss&&!e.dead)?(st.id==='c10'?'final':bgmBoss(RUN,RUN.roomN)):RUN.tw||t==='tower'||t==='arena'?'tower':/^c([6-9]|10)$/.test(st.id)?'stage2':'stage'}
+  return m==='hub'||m==='title'?bgmCamp():BGM.k}
+/* 首領曲兩首輪流：同一場戰鬥固定，下一場換另一首 */
+function bgmBoss(o,key){if(o._bk!==key){o._bk=key;BGM.bn=(BGM.bn||0)+1}return BGM.bn%2?'boss':'boss2'}
+const bgmNext=()=>RUN&&G.mode==='run'&&RUN.stage.id==='c10'?'final':((BGM.bn||0)+1)%2?'boss':'boss2';
+/* 營地兩首輪流：每次從戰鬥回來換一首 */
+function bgmCamp(){if(BGM.md!=='hub'){BGM.md='hub';BGM.cn=(BGM.cn==null?Math.random()*2|0:BGM.cn+1)}return BGM.cn%2?'camp2':'camp'}
 function bgmLoad(k){if(BGM.buf[k]||BGM.ld[k]||!SFX.ctx)return;BGM.ld[k]=1;fetch('assets/audio/bgm_'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>SFX.ctx.decodeAudioData(b,y,n))).then(b=>{BGM.buf[k]=b;BGM.ld[k]=0;BGM.use=BGM.use.filter(x=>x!==k).concat(k);while(BGM.use.length>2){const o=BGM.use.find(x=>x!==BGM.k&&x!==k);if(!o)break;delete BGM.buf[o];BGM.use=BGM.use.filter(x=>x!==o)}bgmTick()}).catch(()=>{setTimeout(()=>{BGM.ld[k]=0},15000)})}
 function bgmStop(f){const c=BGM.cur;if(!c)return;BGM.cur=null;BGM.k='';const t=SFX.ctx.currentTime;try{c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,f/3);c.s.stop(t+f*1.6)}catch(e){}}
 function bgmTick(){const c=SFX.ctx;if(!c||c.state!=='running')return;const k=bgmWant();
-  if(k!==BGM.k){if(!k){bgmStop(.5);return}if(!BGM.buf[k]){bgmLoad(k);if(BGM.cur&&k==='boss')BGM.cur.g.gain.setTargetAtTime(.25,c.currentTime,.4);return}
-    bgmStop(k==='boss'?.5:1.6);const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=BGM.buf[k];s.loop=true;s.loopStart=.15;s.loopEnd=.15+BGM_L[k];if(!BGM.out){BGM.lp=c.createBiquadFilter();BGM.lp.type='lowpass';BGM.lp.frequency.value=18000;BGM.out=c.createGain();BGM.out.gain.value=BGM.vol;BGM.lp.connect(BGM.out);BGM.out.connect(c.destination)}
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(k==='boss'?.12:1.8));s.connect(g);g.connect(BGM.lp);s.start(t,.15);BGM.cur={s,g};BGM.k=k;BGM.use=BGM.use.filter(x=>x!==k).concat(k)}
+  if(k!==BGM.k){if(!k){bgmStop(.5);return}if(!BGM.buf[k]){bgmLoad(k);if(BGM.cur&&/^boss|final/.test(k))BGM.cur.g.gain.setTargetAtTime(.25,c.currentTime,.4);return}
+    bgmStop(/^boss|final/.test(k)?.5:1.6);const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=BGM.buf[k];s.loop=true;s.loopStart=.15;s.loopEnd=.15+BGM_L[k];if(!BGM.out){BGM.lp=c.createBiquadFilter();BGM.lp.type='lowpass';BGM.lp.frequency.value=18000;BGM.out=c.createGain();BGM.out.gain.value=BGM.vol;BGM.lp.connect(BGM.out);BGM.out.connect(c.destination)}
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(/^boss|final/.test(k)?.12:1.8));s.connect(g);g.connect(BGM.lp);s.start(t,.15);BGM.cur={s,g};BGM.k=k;BGM.use=BGM.use.filter(x=>x!==k).concat(k)}
   if(BGM.lp){const p=(G.mode==='run'||G.mode==='endless')&&G.paused&&!(typeof EN!=='undefined'&&EN&&EN.intro);if(p!==BGM.p){BGM.p=p;BGM.lp.frequency.setTargetAtTime(p?700:18000,c.currentTime,.15);BGM.out.gain.setTargetAtTime(BGM.vol*(p?.7:1)*(G.mode==='hub'?1:.9),c.currentTime,.2)}}
-  /* 首領曲先備好，登場時才不會慢半拍 */if((k==='snow'||k==='stage'||k==='lava'||k==='desert')&&BGM.use.length<2)bgmLoad('boss')}
+  /* 首領曲先備好，登場時才不會慢半拍 */if(/^(snow|stage2?|lava|desert|tower)$/.test(k)&&!BGM.buf[bgmNext()])bgmLoad(bgmNext())}
 setInterval(bgmTick,200);
 function bgmSet(v){SAVE.bgm=v;save();bgmTick();bgmSync()}
 const bgmRow=()=>h('div',{cls:'qrow bgmRow'},h('span',null,'音樂'),h('div',{cls:'seg'},...[['1','開'],['0','關']].map(([v,n])=>h('button',{type:'button','data-v':v,on:{click:()=>bgmSet(v==='1')}},n))));

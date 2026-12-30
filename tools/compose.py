@@ -35,7 +35,7 @@ def tones(q,lo,n):
 def render(name,s,prog,vol,gain,rev=(.75,.9),rate=112):
     m=mido.MidiFile(ticks_per_beat=480);tr=mido.MidiTrack();m.tracks.append(tr);tr.append(mido.MetaMessage('set_tempo',tempo=mido.bpm2tempo(s.b)));E=[]
     for c,g in prog.items():
-        if c!=9:E.append((0,0,mido.Message('program_change',channel=c,program=g)))
+        if c!=9 or g:E.append((0,0,mido.Message('program_change',channel=c,program=g)))
         v,pan,rv=vol[c];E+=[(0,1,mido.Message('control_change',channel=c,control=k,value=x)) for k,x in((7,v),(10,pan),(91,rv))]
     for k in range(3):
         for c,n,t,d,v in s.ev:
@@ -146,7 +146,136 @@ def desert():   # 弗里吉亞調式：手鼓、烏德琴、雙簧管
     s.mel(6,'D6:3 C6 | Bb5:2 G5:2 | C6 Bb5 G5 Eb5 | D5:4 | F5:2 Bb5:2 | G5:2 Bb5:2 | A5:2 F#5:2 | D5:4',94,at=24);s.mel(5,'Bb4:4 | G4:2 Bb4:2 | Eb4:2 G4:2 | F4:4 | Bb4:4 | Bb4:4 | F#4:4 | A4:4',88,at=24)
     for b in(8,16,24):s.note(9,49,b*4,3,66)
     return render('desert',s,{0:48,1:24,2:52,3:43,5:42,6:68,7:116,8:47,9:0},{0:(68,60,78),1:(104,40,55),2:(82,76,92),3:(94,64,42),5:(92,50,72),6:(98,80,80),7:(98,64,55),8:(84,64,60),9:(80,64,45)},.45)
+# ---------- v1.23.0 新增：電子、弦樂、鋼琴 ----------
+def arp(s,c,q,b,pat,lo,v,step=.25,d=.2,n=6):   # 十六分音符琶音
+    t=tones(q,lo,n)
+    for k in range(int(4/step)):
+        x=pat[k%len(pat)]
+        if x is not None:s.note(c,t[x],b*4+k*step,d,v+(12 if k%4==0 else 0)+random.randint(-3,3))
+def ebeat(s,b,lv,fill=False):   # 電子鼓：四拍大鼓、反拍開鈸、二四拍小鼓
+    for t in range(4):s.note(9,36,b*4+t,.3,104 if lv else 84)
+    if lv>0:
+        for t in(1,3):s.note(9,39 if lv<2 else 38,b*4+t,.3,82);
+        for t in(.5,1.5,2.5,3.5):s.note(9,46,b*4+t,.3,52)
+    if lv>1:
+        for k in range(16):
+            if k%4!=2:s.note(9,42,b*4+k*.25,.1,36+(14 if k%4==0 else 0)+random.randint(-4,4))
+        s.note(9,36,b*4+2.75,.2,74)
+    if fill:
+        for k in range(8):s.note(9,38,b*4+2+k*.25,.2,50+k*7)
+def sbass(s,c,q,b,v,lo=28,off=False):   # 合成貝斯
+    r=bass(q,lo)
+    for k in range(8):
+        if off and k%2==0:continue
+        s.note(c,r+(12 if k in(3,6) and not off else 0),b*4+k*.5,.4,v+(8 if k%2==0 else 0))
+def camp2():   # 營地二：鋼琴獨奏＋弦樂
+    s=S(74,24);C=('Am F C G Am F Dm E '+'F G Em Am F Dm Bb E '+'Am Em F C Dm Am E Am').split()
+    for b,q in enumerate(C):
+        t=tones(q,45,6);r=bass(q,33)
+        for k,x in enumerate((r,t[1],t[2],t[3],t[4],t[3],t[2],t[1])):s.note(0,x,b*4+k*.5,1.6,50+(10 if k==0 else 0)+random.randint(-5,5))
+        s.note(3,r,b*4,3.9,50)
+    s.pad(1,C[8:],50,52,at=8,n=4);s.pad(2,C[16:],44,60,at=16,n=3)
+    s.mel(4,'E5:3 D5 | C5:2 A4:2 | G4:3 E5 | D5:4 | C5:2 E5:2 | F5:3 C5 | D5:2 F5:2 | E5:4',72)
+    s.mel(4,'A5:2 G5 F5 | G5:3 D5 | E5:2 G5 B4 | C5:4 | A5:2 C6 A5 | F5:3 D5 | D5:2 F5:2 | E5:2 G#5:2',76,at=8)
+    s.mel(5,'C4:4 | D4:4 | B3:4 | A3:2 C4:2 | C4:4 | D4:2 F4:2 | D4:4 | B3:4',70,at=8)
+    s.mel(4,'C6:3 B5 | G5:2 E5:2 | A5:2 F5 C5 | E5:4 | D5:2 F5 A5 | C6:2 A5:2 | B5:2 G#5:2 | A5:4',74,at=16);s.mel(5,'E4:4 | G4:4 | F4:2 A4:2 | G4:4 | F4:4 | E4:4 | E4:2 D4:2 | C4:4',76,at=16)
+    return render('camp2',s,{0:0,1:48,2:52,3:43,4:0,5:42},{0:(84,54,70),1:(74,70,95),2:(52,64,105),3:(74,60,60),4:(108,68,75),5:(96,48,85)},.5)
+def stage2():   # 瘴霧大陸：電子節拍＋弦樂
+    s=S(122,32);C=('Em Em C D Em Em C B '+'Em C G D Am C B B '+'C D Em G Am Em C B '+'Em C G D Am Em B Em').split()
+    for b,q in enumerate(C):
+        ebeat(s,b,0 if b<4 else 1 if b<16 else 2,b%8==7);sbass(s,3,q,b,88,28,b<8)
+        arp(s,1,q,b,[0,2,4,2,3,1,4,2] if b%2 else [0,1,2,4,3,2,1,2],52,56 if b<16 else 62)
+        if b>=8:ost(s,2,q,b,[0,0,2,1,3,2,1,2],55,66)
+        if b>=16:
+            for t in(0,1.5,3):
+                for x in tones(q,60,3):s.note(4,x,b*4+t,.9,72)
+    s.pad(0,C,48,52)
+    s.mel(5,'B4:3 G4 | E4:2 G4:2 | E4:2 C5:2 | A4:3 F#4 | G4:3 B4 | E5:2 B4:2 | C5:2 G4:2 | F#4:4',84)
+    s.mel(5,'E5:2 B4 E5 | G5:3 E5 | D5:2 B4:2 | F#5:3 A4 | E5:2 C5:2 | G5:2 E5:2 | F#5:3 D#5 | B4:4',92,at=8)
+    s.mel(6,'G5:2 E5:2 | A5:2 F#5:2 | B5:3 G5 | D6:4 | C6:2 A5:2 | B5:2 G5:2 | G5:2 E5:2 | F#5:2 D#5:2',88,at=16);s.mel(5,'E4:4 | F#4:4 | G4:2 B4:2 | B4:4 | A4:2 C5:2 | B4:4 | C5:4 | B4:4',84,at=16)
+    s.mel(6,'E6:3 B5 | C6:2 G5:2 | B5:2 D6:2 | A5:3 F#5 | C6:2 E6:2 | B5:3 G5 | F#5:2 D#5:2 | E5:4',92,at=24);s.mel(5,'G4:2 B4:2 | E4:2 G4:2 | D5:4 | D5:2 A4:2 | E5:4 | E5:2 B4:2 | D#5:4 | B4:4',90,at=24)
+    return render('stage2',s,{0:50,1:81,2:45,3:38,4:0,5:42,6:40,9:25},{0:(56,64,85),1:(42,84,60),2:(82,40,50),3:(92,64,10),4:(74,54,50),5:(98,50,70),6:(88,78,80),9:(92,64,25)},.42)
+def dodge():   # 走位生存：純電子、快節奏
+    s=S(140,32);C=('Fm Fm Db Eb Fm Fm Db C '+'Fm Ab Eb Bbm Db Ab Eb C '+'Db Eb Fm Ab Db Eb C C '+'Fm Db Ab Eb Fm Db C Fm').split()
+    for b,q in enumerate(C):
+        ebeat(s,b,1 if b<8 else 2,b%8==7);sbass(s,3,q,b,94,29)
+        arp(s,1,q,b,[0,1,2,3,4,3,2,1],53,62);
+        if b>=8:arp(s,2,q,b,[0,None,2,None,1,None,3,None,2,None,4,None,3,None,1,None],65,58,.25,.18)
+        if b%4==0:s.note(9,49,b*4,2,74)
+        if b>=16:
+            for t in(0,.75,1.5,2.5,3.25):
+                for x in tones(q,60,3):s.note(4,x,b*4+t,.4,76)
+    s.pad(0,C,48,53)
+    s.mel(5,'F5:1.5 Ab5:1.5 C6 | F5:2 C5:2 | F5:1.5 Ab5:1.5 Db6 | Bb5:2 G5:2 | C6:1.5 Ab5:1.5 F5 | C5:2 F5:2 | Ab5:2 F5:2 | E5:4',76,at=0)
+    s.mel(5,'C6:3 Ab5 | C6:2 Eb6:2 | Bb5:3 G5 | Db6:2 Bb5:2 | Ab5:2 Db6:2 | C6:3 Eb5 | G5:2 Bb5:2 | G5:2 E5:2',82,at=8)
+    s.mel(5,'F5:2 Ab5:2 | G5:2 Bb5:2 | C6:3 Ab5 | Eb6:4 | Db6:2 Ab5:2 | Bb5:2 Eb6:2 | E5:2 G5:2 | C6:4',86,at=16);s.mel(6,'Ab4:4 | Bb4:4 | C5:4 | C5:2 Eb5:2 | F5:4 | G5:4 | E5:4 | G5:4',80,at=16)
+    s.mel(5,'F6:1.5 C6:1.5 Ab5 | F6:2 Db6:2 | Eb6:1.5 C6:1.5 Ab5 | Eb6:2 Bb5:2 | C6:1.5 Ab5:1.5 F5 | Ab5:2 Db6:2 | C6:2 G5:2 | F5:4',88,at=24);s.mel(6,'C5:4 | Db5:4 | C5:4 | Bb4:4 | Ab4:4 | F5:4 | E5:4 | C5:4',84,at=24)
+    return render('dodge',s,{0:89,1:81,2:80,3:38,4:62,5:81,6:50,9:25},{0:(70,64,80),1:(50,38,45),2:(34,92,60),3:(100,64,5),4:(54,64,45),5:(60,64,65),6:(76,60,80),9:(100,64,20)},.4)
+def boss2():   # 首領二：電吉他＋弦樂快奏
+    s=S(152,32);C=('Dm Dm Bb C Dm Dm Bb A '+'Dm F C Gm Bb F A A '+'Gm Dm Bb F Gm Dm A A '+'Bb C Dm F Bb C A Dm').split()
+    for b,q in enumerate(C):
+        r=bass(q,38)
+        for k in range(8):
+            v=96 if k in(0,3,6) else 74;L=.42 if k in(0,3,6) else .22
+            s.note(1,r,b*4+k*.5,L,v);s.note(1,r+7,b*4+k*.5,L,v-8)
+            s.note(3,r-12,b*4+k*.5,.42,92)
+        ost(s,2,q,b,[0,2,1,2,3,2,1,2],62,70)
+        for t in(0,.5,1.5,2,2.5,3.5) if b%2 else (0,.75,2,2.75):s.note(9,36,b*4+t,.2,98)
+        for t in(1,3):s.note(9,38,b*4+t,.2,96)
+        for k in range(8):s.note(9,42 if b<16 else 51,b*4+k*.5,.2,54+(12 if k%2==0 else 0))
+        if b%4==0:s.note(9,49,b*4,2,90)
+        if b%8==7:
+            for k in range(8):s.note(9,(50,50,48,48,47,47,43,43)[k],b*4+2+k*.25,.2,84+k*3)
+    s.pad(0,C,52,52);s.pad(4,C[16:],60,57,at=16,n=3)
+    s.mel(5,'D5:1.5 F5:1.5 A5 | D5:4 | F5:2 D5:2 | E5:2 G5:2 | A5:1.5 F5:1.5 D5 | A4:4 | Bb4:2 D5:2 | C#5:4',86)
+    s.mel(5,'F5:2 A5:2 | C6:3 A5 | G5:2 E5:2 | D5:2 Bb5:2 | F5:2 D5:2 | A5:2 C6:2 | C#6:2 A5:2 | E5:4',92,at=8)
+    s.mel(5,'D6:3 Bb5 | A5:2 F5:2 | D6:2 Bb5:2 | C6:4 | Bb5:2 D6:2 | A5:2 D6:2 | E6:2 C#6:2 | A5:4',96,at=16);s.mel(6,'Bb4:4 | A4:4 | F4:2 Bb4:2 | A4:4 | G4:2 Bb4:2 | F4:2 A4:2 | A4:4 | C#5:4',92,at=16)
+    s.mel(5,'F6:2 D6:2 | E6:2 C6:2 | F6:3 D6 | C6:2 A5:2 | D6:2 F6:2 | E6:2 G5:2 | A5:2 C#6:2 | D6:4',98,at=24);s.mel(6,'D5:4 | E5:4 | F5:2 A4:2 | A4:4 | F5:4 | G5:4 | E5:4 | F5:4',92,at=24)
+    return render('boss2',s,{0:48,1:30,2:45,3:34,4:52,5:40,6:60,9:16},{0:(58,64,80),1:(54,40,35),2:(84,86,45),3:(94,64,10),4:(66,64,95),5:(96,54,65),6:(88,76,65),9:(98,64,30)},.38)
+def final():   # 王之試煉：鋼琴＋合唱＋管弦＋電子低音
+    s=S(132,32);C=('Cm Cm Ab G Cm Cm Fm G '+'Cm Eb Bb Fm Ab Eb G G '+'Fm Cm Ab Eb Fm Cm G G '+'Ab Bb Cm Eb Ab Bb G Cm').split()
+    for b,q in enumerate(C):
+        arp(s,0,q,b,[0,2,4,3,2,4,1,2],48,62+(8 if b>=16 else 0),.25,.3);r=bass(q,36)
+        for t in(0,1.5,3):s.note(10,r,b*4+t,1.4,80);s.note(10,r-12,b*4+t,1.4,80)
+        drums(s,b,1 if b<8 else 2 if b<16 else 3,b%8==7)
+        if b>=8:sbass(s,3,q,b,84,28)
+        if b>=16:ost(s,2,q,b,[0,1,2,3,2,1,2,3],60,72)
+        if b%2==0:s.note(8,bass(q,36),b*4,2,96)
+        if b%8==0:s.note(9,49,b*4,3,92)
+    s.pad(1,C,54,53);s.pad(4,C[4:],66,55,at=4,n=4)
+    s.mel(5,'C5:4 | Eb5:3 C5 | C5:2 Eb5:2 | D5:4 | G5:3 Eb5 | C5:4 | Ab4:2 C5:2 | B4:4',84)
+    s.mel(6,'G4:2 C5:2 | Eb5:3 Bb4 | D5:2 F5:2 | C5:3 Ab4 | C5:2 Eb5:2 | G5:4 | D5:2 G5:2 | B4:4',92,at=8);s.mel(5,'Eb5:4 | G5:4 | F5:2 D5:2 | Ab5:4 | Eb5:2 C5:2 | Bb5:4 | B5:4 | G5:4',84,at=8)
+    s.mel(5,'C6:2 Ab5:2 | G5:2 Eb5:2 | C6:2 Eb6:2 | Bb5:3 G5 | Ab5:2 C6:2 | Eb6:3 C6 | D6:2 B5:2 | G5:4',94,at=16);s.mel(6,'F4:2 Ab4:2 | G4:4 | Ab4:2 C5:2 | Bb4:4 | C5:2 F5:2 | Eb5:4 | D5:4 | B4:2 D5:2',94,at=16)
+    s.mel(5,'Eb6:3 C6 | D6:2 F6:2 | Eb6:2 G5:2 | Bb5:2 Eb6:2 | C6:2 Eb6:2 | F6:3 D6 | D6:2 B5:2 | C6:4',98,at=24);s.mel(6,'Ab4:2 C5:2 | Bb4:2 D5:2 | C5:2 Eb5:2 | G5:4 | Eb5:2 C5:2 | D5:2 F5:2 | G5:4 | Eb5:4',98,at=24)
+    return render('final',s,{0:1,1:48,2:45,3:38,4:52,5:48,6:60,7:116,8:47,9:0,10:0},{0:(80,48,60),1:(66,72,90),2:(78,82,50),3:(78,64,10),4:(100,64,100),5:(92,52,75),6:(94,78,70),7:(98,64,55),8:(94,64,60),9:(72,64,45),10:(84,56,50)},.36)
+def tower():   # 骨塔、競技場：鋼琴動機＋合成氛圍
+    s=S(100,24);C=('Bm Bm G G Em Em F# F# '+'Bm G D A Em G F# F# '+'G A Bm D Em Bm F# Bm').split()
+    for b,q in enumerate(C):
+        t=tones(q,59,5)
+        for k,x in((0,0),(.75,2),(1.5,3),(2.25,2),(3,4),(3.5,1)):s.note(0,t[x],b*4+k,1,64+(10 if k==0 else 0)+random.randint(-4,4))
+        s.note(3,bass(q,28),b*4,2.4,86);s.note(3,bass(q,28),b*4+2.5,1.2,78)
+        if b>=4:
+            for u in(0,2.5):s.note(9,36,b*4+u,.3,88)
+            s.note(9,39,b*4+2,.3,62)
+            for k in range(8):s.note(9,42,b*4+k*.5,.1,36+(12 if k%2 else 0))
+        if b>=8:arp(s,2,q,b,[0,2,1,3,2,4,3,1],59,42)
+        if b>=16:ost(s,4,q,b,[0,2,1,2,3,2,1,2],50,64)
+    s.pad(1,C,56,50);s.pad(6,C[8:],48,54,at=8,n=3)
+    s.mel(5,'F#4:4 | B4:3 D5 | D5:4 | B4:4 | G4:2 B4:2 | E5:4 | C#5:4 | A#4:4',74)
+    s.mel(5,'D5:3 B4 | B4:2 D5:2 | F#5:4 | E5:2 C#5:2 | B4:2 E5:2 | D5:2 G5:2 | F#5:3 C#5 | A#4:4',84,at=8)
+    s.mel(5,'G5:2 D5:2 | A5:2 E5:2 | F#5:3 D5 | A5:4 | G5:2 E5:2 | F#5:2 B5:2 | A#5:2 F#5:2 | B5:4',90,at=16)
+    return render('tower',s,{0:0,1:89,2:88,3:38,4:45,5:40,6:48,9:25},{0:(98,60,75),1:(82,64,85),2:(46,88,80),3:(88,64,10),4:(72,38,50),5:(90,72,85),6:(60,56,90),9:(80,64,35)},.46)
+def check(n):   # 每小節第一拍與長音必須是和弦內音，抓寫錯的音
+    import inspect;src=inspect.getsource(globals()[n]);C=re.search(r"C=\((.*?)\)\.split",src,re.S);C=''.join(re.findall(r"'([^']*)'",C[1])).split();bad=[]
+    for m in re.finditer(r"s\.mel\((\d+),'([^']*)',\d+(?:,at=(\d+))?",src):
+        t=int(m[3] or 0)*4;t0=t
+        for w in m[2].replace('|',' ').split():
+            a,_,d=w.partition(':');d=float(d or 1);b=int(t//4);r,iv=ch(C[b%len(C)])
+            if (t%4==0 or d>=2) and p(a)%12 not in [(r+k)%12 for k in iv]:bad.append((b+1,C[b],a))
+            t+=d
+        if (t-t0)%16:bad.append(('len',m[1],t-t0))
+    return bad
 if __name__=='__main__':
     random.seed(7);F=O+'data/bgm_meta.js';old=open(F).read() if os.path.exists(F) else '';J=json.loads(re.search(r'\{.*\}',old)[0]) if old else {}
-    for n in sys.argv[1:] or ['camp','stage','snow','boss','lava','desert']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
+    for n in sys.argv[1:] or ['camp','stage','snow','boss','lava','desert','camp2','stage2','dodge','boss2','final','tower']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
     open(F,'w').write('/* tools/compose.py 自動產生：每首循環長度（秒） */\nconst BGM_L='+json.dumps(J)+';\n')
