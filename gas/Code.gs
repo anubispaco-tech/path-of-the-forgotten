@@ -85,7 +85,7 @@ const json_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeTyp
 
 /* 無盡雪原排行榜：直接從 Events 的 en_end 算，每人每派別取最好一筆；快取 5 分鐘 */
 function board_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('board1');
+  const cache = CacheService.getScriptCache(), hit = cache.get('board2');
   if (hit) return JSON.parse(hit);
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Events');
   const v = sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, EVENT_HEADERS.length).getValues() : [];
@@ -97,9 +97,16 @@ function board_() {
     const k = r[1] + q.sch, o = best[k];
     if (!o || cmp_(q, o) < 0) best[k] = q;
   });
-  const out = { ok: true, rows: Object.values(best).sort(cmp_).slice(0, 30) };
-  cache.put('board1', JSON.stringify(out), 300);
+  const out = { ok: true, rows: top_(Object.values(best)) };
+  cache.put('board2', JSON.stringify(out), 300);
   return out;
 }
 // 先比有沒有通關，再比試煉階、波數，最後比時間（通關越快越好）
 const cmp_ = (a, b) => b.win - a.win || b.tr - a.tr || b.w - a.w || (a.win ? a.t - b.t : b.t - a.t);
+
+// 每個模式（走位生存、遠征）與地區各取前 20 名，互不擠掉
+function top_(L) {
+  const g = {};
+  L.sort(cmp_).forEach(r => { const m = /^(dodge|trek|lava|desert)/.exec(r.sch), k = m ? m[1] : 'snow'; (g[k] = g[k] || []).push(r); });
+  return [].concat.apply([], Object.keys(g).map(k => g[k].slice(0, 20)));
+}
