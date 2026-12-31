@@ -112,5 +112,5 @@ function lootGrid(gear,runes,base){if(!gear.length&&!(runes&&runes.length))retur
   const tile=(ic,col,sub,tag,txt)=>{const e=h('button',{type:'button',cls:'it q'+Math.max(0,D.RARITY.findIndex(r=>r.col===col)),'aria-label':txt,style:'--rc:'+col,on:{click:()=>{for(const q of box.children)q.classList.toggle('on',q===e);note.textContent=txt;note.style.color=col}}},svg(ic),h('em',null,sub),tag);box.append(e)};
   const L=gear.map(g=>[g,SAVE.inv.includes(g)?gearDelta(g,b):null]).sort((x,y)=>(y[1]?y[1].now:-9)-(x[1]?x[1].now:-9)||y[0].r-x[0].r);
   for(const[g,d]of L.slice(0,30)){const r=D.RARITY[g.r];tile(gearIc(g),r.col,'Lv'+g.lv,d?deltaTag(d):null,`${r.n}，${g.n}　Lv ${g.lv}`)}
-  for(const r of runes||[])tile('rune',D.RUNES[r.sys].col,'T'+r.t,null,runeName(r));
+  for(const r of runes||[])tile(ruIc(r),D.RUNES[r.sys].col,'T'+r.t,null,runeName(r));
   return h('div',{cls:'lg'},h('div',{cls:'lgH'},h('span',null,[gear.length?`裝備 ${gear.length} 件`:'',runes&&runes.length?`符文 ${runes.length} 顆`:''].filter(Boolean).join('、')),gear.length>30?h('small',null,`其餘 ${gear.length-30} 件在背包`):null),box,note)}

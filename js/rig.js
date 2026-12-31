@@ -74,7 +74,7 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   // 身體：腰以下分段擺動
   const s=bk?'b_':'f_';x.save();body();{const r=M[s+'body'],cut=Math.min(r[3],288-r[5]);x.drawImage(im,r[0],r[1],r[2],cut,r[4],r[5],r[2],cut);for(let y=cut;y<r[3];y+=5){const hh=Math.min(5,r[3]-y),z=Math.pow((y-cut)/80,1.4),dx=sg*z*(sway*(5*sin(ph-.8-y*.02+R.t*1.6)+run*6)-lean*.5);x.drawImage(im,r[0],r[1]+y,r[2],hh,r[4]+dx-z*run*2,r[5]+y,r[2]+z*run*4,hh+.7)}}x.restore();
   const armF=()=>{x.save();body();rot(bk?244:352,222,sg*af);part(s+'armf');x.restore()},armW=()=>{const px=bk?340:250,py=225,fx=bk?400:199,fy=228;
-      if(wc){const a=sg*aw,q=BT(px+(fx-px)*Math.cos(a)-(fy-py)*sin(a),py+(fx-px)*sin(a)+(fy-py)*Math.cos(a)),wa=sg*(tilt*.5+aw*.55-wi.a+st);x.save();x.translate(q[0],q[1]);x.rotate(wa);x.scale(sg*wsx,1);x.drawImage(wc,-wi.gx,-wi.gy,wi.w,wi.h);x.restore();R.tip=[q[0]+sin(wa)*wi.top*.82,q[1]-Math.cos(wa)*wi.top*.82];if(wi.kind!=='staff'&&wi.kind!=='bow'){const o=BT(px,py),T=R.tr||(R.tr=[]);if(R.trb!==bk){T.length=0;R.trb=bk}const na=[q[0]+sin(wa)*wi.top,q[1]-Math.cos(wa)*wi.top],la=T.length?T[T.length-1].a:null;if(p<1&&p>.12&&p<.42&&(!la||Math.hypot(na[0]-la[0],na[1]-la[1])>14))T.push({t:R.t,o,a:[q[0]+sin(wa)*wi.top,q[1]-Math.cos(wa)*wi.top],b:[q[0]+sin(wa)*wi.top*.3,q[1]-Math.cos(wa)*wi.top*.3]});if(T.length&&R.t-T[T.length-1].t>.2||p<.12)T.length=0}}
+      if(wc){const a=sg*aw,q=BT(px+(fx-px)*Math.cos(a)-(fy-py)*sin(a),py+(fx-px)*sin(a)+(fy-py)*Math.cos(a)),wa=sg*(tilt*.5+aw*.55-wi.a+st);R.wm=[q[0],q[1],wa,sg*wsx];x.save();x.translate(q[0],q[1]);x.rotate(wa);x.scale(sg*wsx,1);x.drawImage(wc,-wi.gx,-wi.gy,wi.w,wi.h);x.restore();R.tip=[q[0]+sin(wa)*wi.top*.82,q[1]-Math.cos(wa)*wi.top*.82];if(wi.kind!=='staff'&&wi.kind!=='bow'){const o=BT(px,py),T=R.tr||(R.tr=[]);if(R.trb!==bk){T.length=0;R.trb=bk}const na=[q[0]+sin(wa)*wi.top,q[1]-Math.cos(wa)*wi.top],la=T.length?T[T.length-1].a:null;if(p<1&&p>.12&&p<.42&&(!la||Math.hypot(na[0]-la[0],na[1]-la[1])>14))T.push({t:R.t,o,a:[q[0]+sin(wa)*wi.top,q[1]-Math.cos(wa)*wi.top],b:[q[0]+sin(wa)*wi.top*.3,q[1]-Math.cos(wa)*wi.top*.3]});if(T.length&&R.t-T[T.length-1].t>.2||p<.12)T.length=0}}
       x.save();body();rot(px,py,sg*aw);part(s+'armw');x.restore()},front=p<1&&p>.02||cheer;
   if(!bk||af<.6)armF();if(!front)armW();
   x.save();body();if(!front)part(s+'collar');x.restore();if(bk)back();
@@ -84,6 +84,7 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   // 描邊：剪影往四個方向各貼一次（比每格算陰影省）
   const o=R.sil,y=o.getContext('2d');y.globalCompositeOperation='copy';y.drawImage(cv,0,0);y.globalCompositeOperation='source-in';y.fillStyle=L.ag||'#a79cd8';y.fillRect(0,0,o.width,o.height);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-over';x.globalAlpha=.8;for(const[a,b]of[[1.7,0],[-1.7,0],[0,1.7],[0,-1.7]])x.drawImage(o,a,b);x.globalAlpha=1;x.globalCompositeOperation='source-over';
   if(R.tr&&R.tr.length>1&&SAVE.fxl!=='lo')rgSlash(x,R,L);
+  rgLive(x,R,L);
   R.tex.needsUpdate=true}
 /* 刀光：記住最近幾格的刀尖與刀身，沿著肩膀的弧線補間成一片光（畫在描邊之後，才不會被描到） */
 function rgSlash(x,R,L){const S=RG_S,Q=R.tr,pt=(o,p)=>{const a=p[0]-o[0],b=p[1]-o[1];return[Math.atan2(b,a),Math.hypot(a,b)]},P2=[];

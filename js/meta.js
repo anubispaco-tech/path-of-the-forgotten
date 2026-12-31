@@ -80,6 +80,7 @@ function mergeAll(){let n=0,guard=0;let g;while((g=mergeGroups()).length&&guard+
 function dismantleGain(it){return 1+it.r*3+it.up}
 /* ================= 符文 ================= */
 function genRune(t,sys){return{id:SAVE.uid++,sys:sys||pick(Object.keys(D.RUNES)),t:clamp(t||1,1,5)}}
+const ruIc=r=>'ru_'+r.sys+Math.min(5,Math.max(1,r.t));
 function runeName(r){return D.RUNE_TIERS[r.t-1]+D.RUNES[r.sys].n+'符文'}
 function runeLine(r){const R=D.RUNES[r.sys];return`${R.stat} +${R.per[r.t-1]}%`}
 function mergeRunes(){let n=0;for(;;){let done=false;for(const sys in D.RUNES)for(let t=1;t<5;t++){const g=SAVE.runes.filter(r=>r.sys===sys&&r.t===t);if(g.length>=3){const take=g.slice(0,3);SAVE.runes=SAVE.runes.filter(r=>!take.includes(r));SAVE.runes.push(genRune(t+1,sys));n++;done=true}}if(!done)break}save();return n}
@@ -111,7 +112,7 @@ function sweep(st){if(!SAVE.clear[st.id]||matLeft(st)<=0)return;tel('sweep',{ch:
   const g=Math.round((rw.gold||0)*lvK*b.goldM),s=Math.round((rw.shards||0)*lvK*b.lootM),du=Math.round((rw.dust||0)*lvK),cr=Math.round((rw.crystals||0)*lvK),xp=Math.round((rw.xp||0)*lvK);
   SAVE.gold+=g;SAVE.shards+=s;SAVE.dust+=du;SAVE.crystals+=cr;SAVE.xp+=xp;while(SAVE.xp>=xpNeed(SAVE.lvl)){SAVE.xp-=xpNeed(SAVE.lvl);SAVE.lvl++}
   if(g)out.push(['gold','#e2b84d','金幣 +'+g]);if(s)out.push(['shard','#bfe4ff','骨片 +'+s]);if(du)out.push(['dust','#8fa8ff','符文粉塵 +'+du]);if(cr)out.push(['crystal','#5affe6','魂晶 +'+cr]);out.push(['xp','#c38cff','帳號經驗 +'+xp]);
-  if(rw.rune){const r=genRune(wpick([[1,60],[2,30],[3,10]]));SAVE.runes.push(r);out.push(['rune',D.RUNES[r.sys].col,runeName(r)])}
+  if(rw.rune){const r=genRune(wpick([[1,60],[2,30],[3,10]]));SAVE.runes.push(r);out.push([ruIc(r),D.RUNES[r.sys].col,runeName(r)])}
   track('mat');ach('lv:'+SAVE.lvl);save();showModal(h('div',{cls:'resHead'},h('small',null,'掃蕩'),h('h2',null,st.name)),h('div',{cls:'resLoot'},...out.map(([i,c,t])=>{const e=h('div',{cls:'loot'},svg(i),h('span',null,t));e.firstChild.style.color=c;return e})),h('div',{cls:'row'},h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'好')));renderHub()}
 
 /* ================= 主角模型（外觀 + 裝備外觀） ================= */
@@ -185,7 +186,7 @@ function renderGear(){const box=$('tabGear');box.replaceChildren();const runesOn
   else box.append(h('div',{cls:'inv'},...inv.map(it=>{const eq=SAVE.eq[it.slot]===it.id;return h('button',{type:'button',cls:'it q'+it.r+(eq?' eq':''),style:'--rc:'+D.RARITY[it.r].col,on:{click:()=>itemModal(it)},title:it.n},svg(gearIc(it),'gi'),h('em',null,it.up?'+'+it.up:'Lv'+it.lv),deltaTag(dl.get(it)),it.sock.some(Boolean)?h('i',{cls:'rdot'}):null)})))}
 function itemModal(it){const r=D.RARITY[it.r],g=gearStats(it),eq=SAVE.eq[it.slot]===it.id,c=upCost(it),maxUp=it.up>=r.cap,can=!maxUp&&SAVE.gold>=c.gold&&SAVE.shards>=c.sh;
   const g2=gearStats(Object.assign({},it,{up:it.up+1})),same=SAVE.inv.filter(x=>mergeKey(x)===mergeKey(it)),canMerge=same.length>=3,fx=it.fx&&D.GEAR_FX.find(f=>f.id===it.fx);
-  const socks=unlocked('sys:runes')?h('div',{cls:'socks'},...it.sock.map((s,i)=>s?h('button',{type:'button',cls:'sock on',style:'--sc:'+D.RUNES[s.sys].col,title:runeName(s),on:{click:()=>{it.sock[i]=null;SAVE.runes.push(s);save();itemModal(it);renderHub()}}},svg('rune'),h('span',null,runeName(s)),h('small',null,runeLine(s)+'，點擊取下'))
+  const socks=unlocked('sys:runes')?h('div',{cls:'socks'},...it.sock.map((s,i)=>s?h('button',{type:'button',cls:'sock on',style:'--sc:'+D.RUNES[s.sys].col,title:runeName(s),on:{click:()=>{it.sock[i]=null;SAVE.runes.push(s);save();itemModal(it);renderHub()}}},svg(ruIc(s)),h('span',null,runeName(s)),h('small',null,runeLine(s)+'，點擊取下'))
     :h('button',{type:'button',cls:'sock',on:{click:()=>runePicker(it,i)}},svg('rune'),h('span',null,'空的符文孔'),h('small',null,SAVE.runes.length?'點擊鑲嵌':'沒有可用的符文')))):h('div',{cls:'dnote'},`符文孔 ${it.sock.length} 個（首次通關第三章解鎖符文系統）`);
   showModal(h('div',{cls:'itemCard',style:'--rc:'+r.col},svg(gearIc(it),'gi'),h('h2',null,it.n+(it.up?' +'+it.up:'')),h('div',{cls:'r'},`${r.n}，${D.SLOTS[it.slot].n}，物品等級 ${it.lv}，強化上限 +${r.cap}`),
     h('div',{cls:'st'},...statLine(g).map((s,i)=>h('div',null,s,!maxUp?h('b',null,'  →  '+(statLine(g2)[i]||'').split('+')[1]):null))),fx?h('div',{cls:'fx'},'✦ '+fx.d):null,cmpTable(it),socks,
@@ -196,7 +197,7 @@ function itemModal(it){const r=D.RARITY[it.r],g=gearStats(it),eq=SAVE.eq[it.slot
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',disabled:eq,on:{click:()=>{const gain=dismantleGain(it);for(const s of it.sock)if(s)SAVE.runes.push(s);SAVE.inv=SAVE.inv.filter(x=>x!==it);SAVE.shards+=gain;save();closeModal();renderHub();toast(`分解獲得骨片 ×${gain}`)}}},eq?'裝備中無法分解':`分解（骨片 +${dismantleGain(it)}）`),h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉')))}
 function runePicker(it,idx){if(!SAVE.runes.length){toast('沒有可用的符文：打符文祭壇或開符文箱');return}
   const list=SAVE.runes.slice().sort((a,b)=>b.t-a.t||a.sys.localeCompare(b.sys));
-  showModal(h('div',{cls:'resHead'},h('small',null,it.n),h('h2',null,'選擇符文')),h('div',{cls:'runeList'},...list.map(r=>h('button',{type:'button',cls:'rn',style:'--sc:'+D.RUNES[r.sys].col,on:{click:()=>{SAVE.runes=SAVE.runes.filter(x=>x!==r);it.sock[idx]=r;save();renderHub();itemModal(it)}}},svg('rune'),h('b',null,runeName(r)),h('span',null,runeLine(r))))),
+  showModal(h('div',{cls:'resHead'},h('small',null,it.n),h('h2',null,'選擇符文')),h('div',{cls:'runeList'},...list.map(r=>h('button',{type:'button',cls:'rn',style:'--sc:'+D.RUNES[r.sys].col,on:{click:()=>{SAVE.runes=SAVE.runes.filter(x=>x!==r);it.sock[idx]=r;save();renderHub();itemModal(it)}}},svg(ruIc(r)),h('b',null,runeName(r)),h('span',null,runeLine(r))))),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>itemModal(it)}},'返回')))}
 function renderRunes(box){box.append(title('符文','裝進裝備的符文孔；同系 2、4 個有套裝效果'));
   box.append(h('div',{cls:'statGrid two'},...Object.keys(D.RUNES).map(k=>{const R=D.RUNES[k];return h('div',{style:'--sc:'+R.col},h('span',null,R.n+'，'+R.stat),h('small',null,'2 件：'+R.set2),h('small',null,'4 件：'+R.set4))})));
@@ -205,8 +206,8 @@ function renderRunes(box){box.append(title('符文','裝進裝備的符文孔；
   const keys=Object.keys(g).sort((a,b)=>+b.split('|')[1]-+a.split('|')[1]);
   if(!keys.length)box.append(h('div',{cls:'empty'},'打「符文祭壇」或開「符文箱」取得符文'));
   else box.append(h('div',{cls:'runeList'},...keys.map(k=>{const list=g[k],r=list[0],R=D.RUNES[r.sys];return h('button',{type:'button',cls:'rn',style:'--sc:'+R.col,on:{click:()=>{const gain=D.RUNE_COST.dismantle[r.t-1];showModal(h('div',{cls:'resHead'},h('small',null,runeLine(r)),h('h2',null,runeName(r))),h('p',{cls:'lkNote'},`持有 ${list.length} 個。到「裝備」點選一件裝備的符文孔就能鑲嵌。`),
-    h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>{SAVE.runes=SAVE.runes.filter(x=>x!==r);SAVE.dust+=gain;save();closeModal();renderHub();toast(`分解獲得粉塵 ×${gain}`)}}},`分解 1 個（粉塵 +${gain}）`),h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'關閉')))}}},svg('rune'),h('b',null,runeName(r)),h('span',null,runeLine(r)),h('em',null,'×'+list.length))})));
-  box.append(title('打造',`花費 ${D.RUNE_COST.craft} 符文粉塵，打造指定系的 1 階符文`),h('div',{cls:'craft'},...Object.keys(D.RUNES).map(k=>{const R=D.RUNES[k];return h('button',{type:'button',cls:'btn',style:'--sc:'+R.col,disabled:SAVE.dust<D.RUNE_COST.craft,on:{click:()=>{SAVE.dust-=D.RUNE_COST.craft;const r=genRune(1,k);SAVE.runes.push(r);save();renderHub();toast('打造：'+runeName(r))}}},R.n)})))}
+    h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:()=>{SAVE.runes=SAVE.runes.filter(x=>x!==r);SAVE.dust+=gain;save();closeModal();renderHub();toast(`分解獲得粉塵 ×${gain}`)}}},`分解 1 個（粉塵 +${gain}）`),h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'關閉')))}}},svg(ruIc(r)),h('b',null,runeName(r)),h('span',null,runeLine(r)),h('em',null,'×'+list.length))})));
+  box.append(title('打造',`花費 ${D.RUNE_COST.craft} 符文粉塵，打造指定系的 1 階符文`),h('div',{cls:'craft'},...Object.keys(D.RUNES).map(k=>{const R=D.RUNES[k];return h('button',{type:'button',cls:'btn',style:'--sc:'+R.col,disabled:SAVE.dust<D.RUNE_COST.craft,on:{click:()=>{SAVE.dust-=D.RUNE_COST.craft;const r=genRune(1,k);SAVE.runes.push(r);save();renderHub();toast('打造：'+runeName(r))}}},svg('ru_'+k+'2'),R.n)})))}
 
 /* ---------- 召喚（抽卡） ---------- */
 function renderGacha(){const box=$('tabGacha');box.replaceChildren();box.append(title('召喚','只用遊戲內貨幣；每個箱子都公開機率'));
@@ -219,7 +220,7 @@ function rates(bx){const tot=bx.rates.reduce((s,r)=>s+r[1],0);showModal(h('div',
   bx.pity?h('p',{cls:'lkNote'},'保底：'+bx.pity.map(([n,m])=>`累積 ${n} 抽未出現${bx.kind==='gear'?D.RARITY[m].n:m+' 階'}以上，下一抽必出`).join('；')):null,h('div',{cls:'row'},h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'關閉')))}
 function pull(bx,n){const out=openBox(bx.id,n);if(!out)return;renderHub();
   showModal(h('div',{cls:'resHead'},h('small',null,bx.n),h('h2',null,'召喚結果')),h('div',{cls:'pulls'},...out.map((o,i)=>{if(o.gear){const r=D.RARITY[o.gear.r];return h('div',{cls:'pl r'+o.gear.r,style:`--rc:${r.col};animation-delay:${i*.06}s`},svg(gearIc(o.gear)),h('b',null,o.gear.n),h('span',null,r.n),deltaTag(gearDelta(o.gear)))}
-    const R=D.RUNES[o.rune.sys];return h('div',{cls:'pl r'+(o.rune.t+1),style:`--rc:${R.col};animation-delay:${i*.06}s`},svg('rune'),h('b',null,runeName(o.rune)),h('span',null,runeLine(o.rune)))})),
+    const R=D.RUNES[o.rune.sys];return h('div',{cls:'pl r'+(o.rune.t+1),style:`--rc:${R.col};animation-delay:${i*.06}s`},svg(ruIc(o.rune)),h('b',null,runeName(o.rune)),h('span',null,runeLine(o.rune)))})),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn',disabled:SAVE[bx.cur]<(n>=10?bx.cost10:bx.cost),on:{click:()=>pull(bx,n)}},'再抽 '+n+' 次'),h('button',{type:'button',cls:'btn pri',on:{click:closeModal}},'收下')))}
 
 /* ---------- 任務 ---------- */

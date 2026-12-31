@@ -59,16 +59,16 @@ body.paint .hubNav button svg{filter:saturate(.45) brightness(.72)}body.paint .h
 .modeG .mt.go::after{border-radius:0;top:-6px;background:none;border:1px solid transparent;border-image:var(--cl) 16 60 16 60 fill/8px 20px stretch;padding:4px 14px 5px;color:#f7ead0;font:400 13px var(--fd)}
 /* ---------- 裝備格：石龕 ---------- */
 .slot{border-radius:0;background:none;box-shadow:none;padding:0 1px;min-height:0;gap:3px}
-body.paint .slot .gi,body.paint .eqRow.five .slot .gi{width:min(100%,66px);height:auto;aspect-ratio:1;padding:9px;border-radius:0;background:url(../assets/paint/uk_slot.webp) 50%/100% 100%;box-shadow:none}
+body.paint .slot .gi,body.paint .eqRow.five .slot .gi{width:min(100%,66px);height:auto;aspect-ratio:1;padding:9px;border-radius:0;background:url(../assets/paint/us_slot.webp) 50%/100% 100%;box-shadow:none}
 .slot .gi svg{width:100%;height:100%}.slot b{font-size:14px}
-.it{border-radius:0;box-shadow:none;background:url(../assets/paint/uk_slot.webp) 50%/100% 100%}
+.it{border-radius:0;box-shadow:none;background:url(../assets/paint/us_slot.webp) 50%/100% 100%}
 body.paint .it{padding:11%}body.paint .it svg{border-radius:0;box-shadow:0 0 0 2px var(--rc,#39423d)}
 .it em{right:12%;bottom:9%}.it.eq::after{left:13%;top:9%}
 .pl,.pl.r3,.pl.r4,.pl.r5,.mogC{border-radius:0;background:none;box-shadow:none;padding:2px 0;gap:4px}
-body.paint .pl svg,.mogC svg,.mogC i{width:100%;max-width:74px;height:auto;aspect-ratio:1;padding:9px;border-radius:0;background-color:transparent;background-image:url(../assets/paint/uk_slot.webp);background-size:100% 100%;background-position:50%;background-repeat:no-repeat}
+body.paint .pl svg,.mogC svg,.mogC i{width:100%;max-width:74px;height:auto;aspect-ratio:1;padding:9px;border-radius:0;background-color:transparent;background-image:url(../assets/paint/us_slot.webp);background-size:100% 100%;background-position:50%;background-repeat:no-repeat}
 .pl b{font-family:var(--fd);font-weight:400;font-size:13px}
-.mogC i{border:1px solid transparent;border-image:url(../assets/paint/uk_slot.webp) 34 34 34 34/12px 12px stretch;padding:0;background-color:#151c1a;background-size:78% 78%!important;box-sizing:border-box;position:relative}
-.mogC.on svg,.mogC.on i{filter:brightness(1.1);outline:0}.mogC.on{box-shadow:none}.mogC.on svg{background-image:url(../assets/paint/uk_slotb.webp)}.mogC.on span{color:var(--bone)}
+.mogC i{border:1px solid transparent;border-image:url(../assets/paint/us_slot.webp) 20 20 20 20/8px 8px stretch;padding:0;background-color:#151c1a;background-size:78% 78%!important;box-sizing:border-box;position:relative}
+.mogC.on svg,.mogC.on i{filter:brightness(1.1);outline:0}.mogC.on{box-shadow:none}.mogC.on svg{background-image:url(../assets/paint/us_slotb.webp)}.mogC.on span{color:var(--bone)}
 .it .dl{border-radius:0}
 /* ---------- 石片卡：升級選擇、召喚箱、關卡 ---------- */
 .pc,.box,.box.b-soul,.box.b-rune{border:1px solid transparent;border-radius:0;box-shadow:none;background:none;border-image:var(--slab) 76 76 76 76 fill/30px 30px stretch;padding:20px 22px}
@@ -113,9 +113,9 @@ body.paint .tkTree,.tkTree{border-radius:0;box-shadow:none}
 .enCls b,.enRg b,.dgC b,.tkM b{font-family:var(--fd);font-weight:400}
 /* ---------- 暫停：技能格 ---------- */
 .skG{display:flex;flex-wrap:wrap;gap:4px;max-height:176px;overflow:auto;scrollbar-width:none}
-.skB{position:relative;width:54px;height:54px;padding:7px;border:0;background:url(../assets/paint/uk_slot.webp) 50%/100% 100%}
+.skB{position:relative;width:54px;height:54px;padding:7px;border:0;background:url(../assets/paint/us_slot.webp) 50%/100% 100%}
 .skB svg{display:block;width:100%!important;height:100%!important;border-radius:0!important}
-.skB.on{background-image:url(../assets/paint/uk_slotb.webp)}
+.skB.on{background-image:url(../assets/paint/us_slotb.webp)}
 .skB em{position:absolute;right:7px;bottom:5px;font:400 14px/1 var(--fd);color:#fff3d2;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 2px #000}
 .skInfo{min-height:74px;margin:8px 0 0;padding:9px 12px;background:#0b0f0d73;box-shadow:inset 0 2px 3px #0009,0 1px 0 #ffffff14;text-align:left}
 .skInfo b{font:400 18px var(--fd);color:var(--bone)}.skInfo small{margin-left:9px;font-size:12px;color:var(--mute)}.skInfo p{margin:3px 0 0;font-size:14px;line-height:1.5}
@@ -146,12 +146,12 @@ body.desk .mt em,.mt i.tag{border-radius:0}
 .enStrip b i{background:none;color:var(--mute);padding:0;margin-left:8px;font:400 13px var(--fb)}
 .stg{grid-template-columns:minmax(0,1fr) auto}.stg .seg{max-width:100%}.stg .seg button{padding:6px 9px}.stg>*{min-width:0}
 /* ========== v1.27：稀有度石框、場景圖框、收邊 ========== */
-.it.q1{background-image:url(../assets/paint/uk_slot1.webp)}.it.q2{background-image:url(../assets/paint/uk_slot2.webp)}.it.q3{background-image:url(../assets/paint/uk_slot3.webp)}.it.q4{background-image:url(../assets/paint/uk_slot4.webp)}.it.q5{background-image:url(../assets/paint/uk_slot5.webp)}
-body.paint .it{padding:15%}body.paint .it svg{box-shadow:0 0 0 1px #0a0c0b}
+.it.q1{background-image:url(../assets/paint/us_slot1.webp)}.it.q2{background-image:url(../assets/paint/us_slot2.webp)}.it.q3{background-image:url(../assets/paint/us_slot3.webp)}.it.q4{background-image:url(../assets/paint/us_slot4.webp)}.it.q5{background-image:url(../assets/paint/us_slot5.webp)}
+body.paint .it{padding:11%}body.paint .it svg{box-shadow:0 0 0 1px #0a0c0b}
 .it em{right:9%;bottom:7%;font-family:var(--fd);font-weight:400;font-size:14px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 4px #000}
 .it .dl{top:-3px;right:-2px;padding:1px 5px 2px;background:#0f1412f2;font-size:12px}.it.eq::after{left:9%;top:6%;font-family:var(--fd);font-weight:400;font-size:15px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
-body.paint .slot.q1 .gi{background-image:url(../assets/paint/uk_slot1.webp)!important}body.paint .slot.q2 .gi{background-image:url(../assets/paint/uk_slot2.webp)!important}body.paint .slot.q3 .gi{background-image:url(../assets/paint/uk_slot3.webp)!important}body.paint .slot.q4 .gi{background-image:url(../assets/paint/uk_slot4.webp)!important}body.paint .slot.q5 .gi{background-image:url(../assets/paint/uk_slot5.webp)!important}
-body.paint .pl.r1 svg{background-image:url(../assets/paint/uk_slot1.webp)}body.paint .pl.r2 svg{background-image:url(../assets/paint/uk_slot2.webp)}body.paint .pl.r3 svg{background-image:url(../assets/paint/uk_slot3.webp)}body.paint .pl.r4 svg{background-image:url(../assets/paint/uk_slot4.webp)}body.paint .pl.r5 svg{background-image:url(../assets/paint/uk_slot5.webp)}
+body.paint .slot.q1 .gi{background-image:url(../assets/paint/us_slot1.webp)!important}body.paint .slot.q2 .gi{background-image:url(../assets/paint/us_slot2.webp)!important}body.paint .slot.q3 .gi{background-image:url(../assets/paint/us_slot3.webp)!important}body.paint .slot.q4 .gi{background-image:url(../assets/paint/us_slot4.webp)!important}body.paint .slot.q5 .gi{background-image:url(../assets/paint/us_slot5.webp)!important}
+body.paint .pl.r1 svg{background-image:url(../assets/paint/us_slot1.webp)}body.paint .pl.r2 svg{background-image:url(../assets/paint/us_slot2.webp)}body.paint .pl.r3 svg{background-image:url(../assets/paint/us_slot3.webp)}body.paint .pl.r4 svg{background-image:url(../assets/paint/us_slot4.webp)}body.paint .pl.r5 svg{background-image:url(../assets/paint/us_slot5.webp)}
 /* 升級與選裝卡：框的石頭顏色就是稀有度 */
 .pc,#enCh .pc.gc,body.paint .pc.r-r,body.paint .pc.r-e,body.paint .pc.r-l,body.paint .pc.r-m{border:1px solid transparent;padding:26px 28px 24px;border-image:var(--slab) 76 76 76 76 fill/34px 34px stretch;background:none}
 body.paint .pc.r-r{border-image:url(../assets/paint/uk_card2.webp) 57 57 57 57 fill/34px 34px stretch}body.paint .pc.r-e{border-image:url(../assets/paint/uk_card3.webp) 57 57 57 57 fill/34px 34px stretch}body.paint .pc.r-l,body.paint .pc.evo{border-image:url(../assets/paint/uk_card4.webp) 57 57 57 57 fill/34px 34px stretch}body.paint .pc.r-m{border-image:url(../assets/paint/uk_card5.webp) 57 57 57 57 fill/34px 34px stretch}
@@ -409,14 +409,18 @@ body.paint #bossBar .bb i,#enBH{background:linear-gradient(#ffe0ae 0 8%,#ffffff2
 
 /* ================= v1.33.0 裝備特效（js/gleam.js） ================= */
 #gfx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}#gfx[hidden]{display:none}
-/* 傳說、神話：石框透出淡淡的光，慢慢呼吸（只動透明度，不重畫）。Yomi 覺得火焰突兀，v1.33.1 改掉 */
-.it.q4,.itemCard.q4,.slot.q4{--gl:255,178,64}.it.q5,.itemCard.q5,.slot.q5{--gl:255,84,58}
-body.paint .it.q4,body.paint .it.q5,body.paint .slot.q4 .gi,body.paint .slot.q5 .gi{box-shadow:0 0 9px rgba(var(--gl),.34)}
-.it.q4::before,.it.q5::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 11px rgba(var(--gl),.6);animation:gfGlow 3.4s ease-in-out infinite alternate}
-@keyframes gfGlow{from{opacity:.25}to{opacity:.9}}
+/* 傳說、神話：石框帶一圈柔光，光點從框裡浮出來（動圖 us_mote*，兩種節奏交錯，才不會整排同步） */
+.it.q4,.itemCard.q4,.slot.q4{--gl:255,178,64;--mo:url(../assets/paint/us_mote4a.webp)}.it.q5,.itemCard.q5,.slot.q5{--gl:255,84,58;--mo:url(../assets/paint/us_mote5a.webp)}
+.it.q4:nth-child(even){--mo:url(../assets/paint/us_mote4b.webp)}.it.q5:nth-child(even),.slot.q5:nth-child(even){--mo:url(../assets/paint/us_mote5b.webp)}
+body.paint .it.q4,body.paint .it.q5{overflow:visible}
+body.paint .it.q4,body.paint .it.q5,body.paint .slot.q4 .gi,body.paint .slot.q5 .gi{box-shadow:0 0 11px rgba(var(--gl),.42)}
+.it.q4::before,.it.q5::before,.itemCard.q4::before,.itemCard.q5::before,.slot.q4::before,.slot.q5::before{content:"";position:absolute;inset:-17%;z-index:1;pointer-events:none;background:var(--mo) 50%/100% 100% no-repeat}
+.it:nth-child(3n)::before{transform:scaleX(-1)}
+.slot.q4::before,.slot.q5::before{inset:auto;left:50%;top:14px;width:90px;height:90px;margin-left:-45px}
+.itemCard{position:relative}.itemCard.q4::before,.itemCard.q5::before{inset:auto;left:50%;top:-16px;width:116px;height:116px;margin-left:-58px}
 .it em,.it .dl,.it.eq::after,.it .rdot{z-index:2}
 body.paint .itemCard.q4 .gi,body.paint .itemCard.q5 .gi{box-shadow:0 0 0 2px #0b0d0c,0 0 0 4px var(--rc),0 0 20px rgba(var(--gl),.45)}
-body.fxlo .it::before{animation:none;opacity:.4}
+body.fxlo .it::before,body.fxlo .slot::before,body.fxlo .itemCard::before{display:none}
 /* 合成台 */
 .gfM{position:relative;height:210px;margin:2px 0 4px}.gfM .it{position:absolute;left:50%;top:50%;width:82px;height:82px;margin:-41px 0 0 -41px}
 .gfS{--a:calc(var(--i)*120deg - 90deg);transform:rotate(var(--a)) translateX(70px) rotate(calc(var(--a)*-1))}
@@ -429,5 +433,24 @@ body.fxlo .it::before{animation:none;opacity:.4}
 .gfA .loot svg{overflow:visible}.gfA .loot b{font-family:var(--fd);font-weight:400;font-size:19px;color:#f3e2b8}
 .gfBig{position:fixed;z-index:91;pointer-events:none;font:400 74px/1 var(--fd);color:#fff6d8;text-shadow:0 3px 0 #3a1c06,0 0 22px var(--c),0 0 46px var(--c);animation:gfBig 1.25s cubic-bezier(.2,.9,.3,1) both}
 @keyframes gfBig{0%{transform:translate(-50%,-50%) scale(2.6);opacity:0}16%{transform:translate(-50%,-50%) scale(.92);opacity:1}26%{transform:translate(-50%,-50%) scale(1.04)}70%{transform:translate(-50%,-62%);opacity:1}100%{transform:translate(-50%,-105%);opacity:0}}
-@media (prefers-reduced-motion:reduce){.it::before{animation:none!important;opacity:.5}}
+@media (prefers-reduced-motion:reduce){.it::before,.slot::before,.itemCard::before{display:none!important}}
 body.paint .gfM .it{padding:12px}body.paint .gfM .gfR{padding:18px}.gfM .it svg{width:100%!important;height:100%!important}
+
+/* ================= v1.34.0 細石框、頁籤、符石 ================= */
+body.paint .slot .gi,body.paint .eqRow.five .slot .gi{padding:7px}body.paint .pl svg{padding:7px!important}.mogC svg{padding:7px}
+body.paint .gfM .it{padding:9px}body.paint .gfM .gfR{padding:13px}.it em{right:7%;bottom:5%}.it.eq::after{left:8%;top:5%}
+/* 分段頁籤：選中的是一片骨片，不再是一塊平色 */
+.seg button.on,.wldSeg .on,.seg.wldSeg button.on,.seg.mogSeg button.on,.seg.diffSeg button.on,.seg.subSeg button.on{background:none!important;box-shadow:none!important;border:1px solid transparent;border-image:var(--b1) 16 44 18 44 fill/7px 18px stretch;color:var(--inkd)!important;text-shadow:0 1px 0 #fff9;filter:drop-shadow(0 2px 2px #000a) drop-shadow(0 0 7px #ffdf9a45)}
+.seg button{border:1px solid transparent}
+.subSeg{padding:3px 8px!important}.seg.subSeg button{min-height:42px;font-size:18px}.seg.subSeg button:not(.on){color:#a9a797}
+/* 符石 */
+.ruBig{display:grid;place-items:center;margin:2px 0 12px}.ruBig svg{width:104px;height:104px;filter:drop-shadow(0 6px 8px #000a)}
+.rkS{gap:5px}.rkS button,.rkS button.on{width:52px;height:58px;border:0;border-radius:0;background:none;padding:0;align-content:start}
+.rkS button.on svg{width:46px;height:46px;filter:drop-shadow(0 2px 3px #000c)}.rkS small{margin-top:0;font:400 12px/1 var(--fd);color:var(--sc)}
+.rkS button:not(.on){height:42px;width:42px;margin:3px 5px 0;border:0;background:url(../assets/paint/us_slot.webp) 50%/100% 100%;font:400 22px/42px var(--fd);color:#8f9288;align-content:center}
+.rkSet>div{position:relative;padding-left:56px!important;min-height:70px}.ruS{position:absolute;left:8px;top:9px;width:42px;height:42px}
+#tabGear .runeList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.modalGrid,.runeList .rn{border-radius:0;background:#0b0f0d73;box-shadow:inset 0 2px 3px #0009,0 1px 0 #ffffff14;grid-template-columns:46px 1fr auto;gap:0 9px;padding:6px 10px 6px 7px;min-height:58px}
+body.paint .rn svg{width:46px;height:46px}.rn b{font:400 15px/1.25 var(--fd);align-self:end}.rn span{align-self:start}.rn em{font:400 17px var(--fd);align-self:center;color:#e9dcb8}
+#tabGear .runeList .rn b{font-size:14px}
+body.paint .sock svg{width:38px;height:38px}.sock{grid-template-columns:40px 1fr;border-radius:0}.sock.on{border-color:color-mix(in srgb,var(--sc) 45%,#0000)}.sock:not(.on) svg{opacity:.35;filter:grayscale(1)}
+body.paint .craft .btn svg{width:34px;height:34px;margin:-6px 2px -6px 0}.craft .btn{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 6px!important}
