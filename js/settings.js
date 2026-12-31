@@ -13,6 +13,7 @@ function settingsModal(){const inp=h('input',{type:'text',id:'wName',cls:'stName
     h('h3',{cls:'stH'},'聲音'),stRow('音樂',stSeg(ON,bgmOn()?'1':'0',k=>bgmSet(k==='1'))),stRow('音效',stSeg(ON,sfxOn()?'1':'0',k=>{stHit('#sfxSeg [data-v="'+(k==='1'?'on':'off')+'"]')||(SAVE.sfx=k==='1',save())})),
     h('h3',{cls:'stH'},'畫面'),stRow(h('span',null,'特效',h('small',null,'覺得太花或會卡，選精簡')),stSeg([['lo','精簡'],['mid','標準'],['hi','華麗']],SAVE.fxl||'mid',k=>{stHit('#fxSeg [data-f="'+k+'"]')||(SAVE.fxl=k,save())})),
     stRow('畫質',stSeg([['low','省電'],['mid','標準'],['high','精緻']],SAVE.q||'mid',k=>{stHit('#qSeg [data-q="'+k+'"]')})),
+    DK.on?stRow(h('span',null,'電腦版營地',h('small',null,'走動：場景裡的地點就是功能')),stSeg([['1','走動'],['0','傳統']],CP.flag?'1':'0',k=>cpSet(k==='1'))):null,
     h('div',{cls:'row'},cbB('完成','pri',out)),h('button',{type:'button',cls:'wLink cbNo',on:{click:async e=>{const b=e.currentTarget;b.textContent='檢查中…';const r=await upCheck(1);if(b.isConnected)b.textContent=r==='new'?'有新版本，點這裡更新':r==='same'?'已經是最新版 v'+TEL_VER:'連不上網路';if(r==='new')b.onclick=upGo}}},'版本 v'+TEL_VER+'，檢查更新'));
   const t=()=>{if(!st.isConnected)return;const L=cbLoc();st.textContent=CB.ok===false?'只有長存檔碼':SAVE.cbs===1?(L.code===SAVE.cbc&&L.at?'自動，上次 '+cbWhen(L.at):'還沒備份成功'):'尚未開啟'};t();if(TEL_URL)cbPing().then(t)}
 /* 整塊等級、名字都能點 */

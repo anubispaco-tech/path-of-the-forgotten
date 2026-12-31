@@ -1,11 +1,11 @@
-/* 被遺忘者之路 · 可走動的營地（v1.39 試玩，只在電腦版，網址加 ?camp=1 開啟、?camp=0 關閉）
+/* 被遺忘者之路 · 可走動的營地（v1.39 試玩、v1.40 起為電腦版預設；手機不載入。設定頁或 ?camp=0 可換回傳統版面）
  * 起因：Yomi 覺得電腦版還是手機那套動線，想把功能變成場景裡的地點、角色縮小、場景圖做成能走的地圖
  * 作法：地面一張、建築與樹各自一張（tools/build_camp.py），依腳底位置排序，所以能走到建築前後
  * 打光：另一張小畫布疊燈光再相乘；會亮的部位從原圖自動挑出來另外疊，讓它呼吸
  * 舊的營地頁照常產生，走到地點就把那一頁當視窗打開，規則與按鈕不變 */
 'use strict';
 const CP={W:3000,H:1900,flag:false,ok:0,on:false,im:{},em:{},E:[],L:[],pt:[],x:1500,y:1120,cx:1500,cy:945,z:1,face:.35,mv:0,path:null,win:'',near:null,hov:null,t:0,rnd:null};
-try{const q=new URLSearchParams(location.search).get('camp');if(q!=null)localStorage.setItem('pof_camp',q==='0'?'0':'1');CP.flag=localStorage.getItem('pof_camp')==='1'}catch(e){}
+try{const q=new URLSearchParams(location.search).get('camp');if(q!=null)localStorage.setItem('pof_camp',q==='0'?'0':'1');CP.flag=localStorage.getItem('pof_camp')!=='0'}catch(e){CP.flag=true}
 /* 地點：x、y 是站著打開的位置；r 是靠近的距離 */
 const CP_S=[
   {id:'tabStage',n:'亡者之門',s:'出征與世界地圖',k:'m',im:'gate',x:1500,y:742,h:350},
@@ -124,4 +124,17 @@ function cpDraw(){const c=CP.c,d=CP.d,z=CP.z*d,W=CP.cv.width,H=CP.cv.height,ox=W
   // 名牌
   for(const s of CP_S){const e=CP.E.find(q=>q.n===s.im),x=(e.x-CP.cx)*CP.z+innerWidth/2,y0=(e.y-e.h-14-CP.cy)*CP.z+innerHeight/2,up=y0>(x<430||x>innerWidth-340?150:96),y=up?y0:(e.y+44-CP.cy)*CP.z+innerHeight/2,q=s.el;const vis=x>40&&x<innerWidth-40&&y>110&&y<innerHeight-150;q.style.visibility=vis?'':'hidden';if(vis)q.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;q.classList.toggle('on',hl===s)}}
 {const f=updWorld;let was=false;updWorld=function(dt){const on=CP.on&&campOn();if(!on){if(was){was=false;window.__scCover=false;cpSync()}return f(dt)}was=true;window.__scCover=true;if(CP.win)CP.dim=1;cpStep(dt);cpDraw()}}
-if(CP.flag)addEventListener('load',()=>setTimeout(cpSync,900));
+function cpSet(v){CP.flag=v;try{localStorage.setItem('pof_camp',v?'1':'0')}catch(e){}if(v&&CP.ok===1||!v){cpSync();if(G.mode==='hub')switchTab('tabStage')}else cpSync()}
+addEventListener('load',()=>setTimeout(cpSync,600))
+
+/* ================= 裝備視窗的滑鼠操作（電腦版共用）：移上去看比較，右鍵直接換上 ================= */
+const TP={el:null,id:null};
+const tpItem=b=>b&&b.dataset.id&&SAVE.inv.find(i=>String(i.id)===b.dataset.id);
+function tpCard(it,tag){const r=D.RARITY[it.r],fx=it.fx&&D.GEAR_FX.find(f=>f.id===it.fx),S=it.sock.filter(Boolean);return h('div',{cls:'tpC q'+it.r,style:'--rc:'+r.col},tag?h('small',{cls:'tg'},tag):null,h('div',{cls:'hd'},svg(gearIc(it),'gi'),h('div',null,h('b',null,it.n+(it.up?' +'+it.up:'')),h('span',null,r.n+D.SLOTS[it.slot].n+'　Lv'+it.lv))),...statLine(gearStats(it)).map(t=>h('div',{cls:'ln'},t)),fx?h('div',{cls:'fx'},'✦ '+fx.d):null,...S.map(s=>h('div',{cls:'rn2',style:'--sc:'+D.RUNES[s.sys].col},'◆ '+runeName(s)+'　'+runeLine(s))))}
+function tpShow(b){const it=tpItem(b);if(!it||!$('modal').hidden)return tpHide();if(TP.id===it.id&&TP.el)return;tpHide();TP.id=it.id;const eq=SAVE.eq[it.slot]===it.id,cur=SAVE.inv.find(i=>i.id===SAVE.eq[it.slot]),A=tpCard(it,eq?'裝備中':'');if(!eq){const t=cmpTable(it);if(t)A.append(t)}A.append(h('p',{cls:'ky'},eq?'左鍵：強化、符文':'右鍵：換上　左鍵：強化、符文、分解'));
+  const e=TP.el=h('div',{id:'gTip'},A,!eq&&cur?tpCard(cur,'身上這件'):null);document.body.append(e);const r=b.getBoundingClientRect(),w=e.offsetWidth,h2=e.offsetHeight,z=parseFloat(getComputedStyle(e).zoom)||1,W=w*(e.getBoundingClientRect().width/w>1.01?1:z),H=e.getBoundingClientRect().height;const ww=e.getBoundingClientRect().width;let x=r.right+12;if(x+ww>innerWidth-8)x=r.left-ww-12;x=clamp(x,8,Math.max(8,innerWidth-ww-8));const y=clamp(r.top-20,8,Math.max(8,innerHeight-H-8)),k=e.getBoundingClientRect().width/w||1;e.style.left=x/z+'px';e.style.top=y/z+'px';b.removeAttribute('title')}
+function tpHide(){if(TP.el)TP.el.remove();TP.el=null;TP.id=null}
+{const box=$('tabGear'),hit=e=>e.target.closest&&e.target.closest('.it[data-id],.slot[data-id]');
+  box.addEventListener('pointerover',e=>{if(!DK.on||e.pointerType!=='mouse')return;const b=hit(e);b?tpShow(b):tpHide()});box.addEventListener('pointerleave',tpHide);box.addEventListener('scroll',tpHide,{passive:true});box.addEventListener('pointerdown',e=>{if(e.button===0)tpHide()});
+  box.addEventListener('contextmenu',e=>{if(!DK.on)return;const b=hit(e),it=tpItem(b);if(!it)return;e.preventDefault();tpHide();if(SAVE.eq[it.slot]===it.id){toast('這件已經穿在身上');return}const y=box.scrollTop,m=equipIt(it);save();rebuildHero();renderHub();box.scrollTop=y;sfx('pick');toast(m||'已換上「'+it.n+'」');const s=box.querySelector('.slot[data-id="'+it.id+'"]');if(s){s.classList.add('eqIn');setTimeout(()=>s.classList.remove('eqIn'),700)}})}
+{const f=renderGear;renderGear=function(){tpHide();const r=f.apply(this,arguments);if(DK.on){const s=$('tabGear').querySelector('.gsort>span');if(s)s.replaceChildren('移上去看比較，右鍵直接換上　',h('u',{cls:'dl up'},'▲'),'變強　',h('u',{cls:'dl dn'},'▼'),'較弱')}return r}}

@@ -110,3 +110,9 @@ body.camp #cpMode{display:flex;position:absolute;left:50%;bottom:24px;transform:
 .cpM b,.cpM small{position:relative;z-index:1;display:block;padding:0 8px;text-shadow:0 1px 2px #000,0 0 5px #000}.cpM b{margin-top:22px;font:400 20px/1.1 var(--fd)}.cpM small{margin-top:3px;font:700 12px var(--fb);color:#d5cbaf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cpM:hover:not(:disabled){transform:translateY(-6px)}.cpM:hover:not(:disabled) i{transform:scale(1.12)}.cpM.off{filter:grayscale(.9) brightness(.6)}
 body.camp #cpTip{display:block;position:absolute;left:50%;bottom:calc(24px + 100px*var(--dz,1));transform:translateX(-50%);z-index:2;pointer-events:none;color:#efe5ca;font:700 15px var(--fb);text-shadow:0 1px 3px #000,0 0 6px #000;transition:opacity 1s}#cpTip.off{opacity:0}
+/* ---------- 裝備提示（電腦版） ---------- */
+#gTip{position:fixed;z-index:70;display:flex;gap:8px;align-items:flex-start;pointer-events:none;zoom:var(--dz,1);animation:tpI .1s ease-out}@keyframes tpI{from{opacity:0}}
+.tpC{position:relative;width:268px;padding:13px 14px 12px;background:#101513f7;border:2px solid color-mix(in srgb,var(--rc) 62%,#1a1f1d);box-shadow:0 0 0 2px #050706,0 10px 26px #000a;color:#e6dec8;font-size:14px;line-height:1.55}
+.tpC .tg{display:block;margin:-2px 0 5px;font-size:12px;color:#b8ae98}.tpC .hd{display:flex;gap:10px;align-items:center;margin-bottom:7px;padding-bottom:9px;border-bottom:1px solid #ffffff1c}.tpC .hd .gi{width:46px;height:46px;flex:none}.tpC .hd b{display:block;font:400 19px/1.2 var(--fd);color:var(--rc)}.tpC .hd span{font-size:12.5px;color:#b8ae98}
+.tpC .ln{font-weight:700}.tpC .fx{margin-top:5px;color:#ffcf7a}.tpC .rn2{font-size:13px;color:var(--sc)}.tpC .cmpT{margin:9px 0 0;background:#0007}.tpC .ky{margin:9px 0 0;font-size:12.5px;color:#a9a08a}
+.slot.eqIn{animation:eqI .6s ease-out}@keyframes eqI{0%{transform:scale(.8);filter:brightness(2.6)}60%{transform:scale(1.08)}}
