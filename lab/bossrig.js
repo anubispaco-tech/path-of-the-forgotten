@@ -8,9 +8,11 @@ const BRIG={
 warden:{cell:15,st(S){const t=S.t,b=Math.sin(t*2.2),w=S.ph,m=S.mv,q={};let up=0,ln=0,cr=0,ch=0;
     if(S.act==='swing'){if(S.p<.24){const k=brE(S.p/.24);up=k;ln=-.07*k;cr=5*Math.sin(S.p/.24*Math.PI)}else if(S.p>.78){const k=1-brB((S.p-.78)/.22,1.4);up=-.22*k;ln=.13*k;cr=7*k}}
     if(S.act==='cast'){if(S.p<.24){const k=brE(S.p/.24);up=.75*k;ln=-.05*k;ch=k}else if(S.p>.8){const k=1-brE((S.p-.8)/.2);up=.75*k;ch=k}}
-    q.b=b;q.dy=-Math.abs(Math.sin(w))*7*m+cr;q.dx=Math.sin(w)*3*m;q.ln=ln+Math.sin(w)*.028*m+S.hit*-.1+Math.sin(t*1.1)*.007;q.hd=Math.sin(t*1.1+.8)*.026-q.ln*.7+Math.sin(w+.6)*.03*m-S.hit*.12-ch*.1;
+    q.b=b;q.dy=-Math.abs(Math.cos(w))*7*m+cr;q.dx=Math.cos(w)*6*m;   // 重心移到踩地的那隻腳
+    q.ln=ln+Math.sin(w)*.028*m+S.hit*-.1+Math.sin(t*1.1)*.007;q.hd=Math.sin(t*1.1+.8)*.026-q.ln*.7+Math.sin(w+.6)*.03*m-S.hit*.12-ch*.1;
     q.ar=up*1.18+b*.022+Math.sin(w)*.1*m+S.hit*.12;q.wr=-up*.78-b*.014-Math.sin(w-.5)*.07*m;q.sh=-b*.012-Math.sin(w+.4)*.055*m-up*.07-ch*.12;q.shy=b*1.3-ch*8;
-    q.l1=Math.sin(w)*.2*m;q.l2=-Math.sin(w)*.2*m;q.u1=Math.max(0,Math.cos(w))*17*m;q.u2=Math.max(0,-Math.cos(w))*17*m;q.t=t;q.m=m;q.tr=ln*1.6;return q},
+    q.l1=(-.11-Math.sin(w)*.1)*m;q.l2=(.15+Math.sin(w)*.1)*m;q.u1=Math.max(0,Math.cos(w))*21*m;q.u2=Math.max(0,-Math.cos(w))*21*m;   // 抬起時往前、踩地時往後；兩腳往內收
+    q.t=t;q.m=m;q.tr=ln*1.6;return q},
   tor(P,q){const k=brC((312-P[1])/170,0,1);P[1]-=q.b*2.6*k;P[0]+=(P[0]-165)*q.b*.008*brS(P[1],270,190);brR(P,165,312,q.ln*brS(P[1],330,250));P[0]+=q.dx*brS(P[1],330,280);P[1]+=q.dy;return P},
   v(l,P,q){const x=P[0],y=P[1];
     if(l==='legL'||l==='legR'){const L=l==='legL',px=L?126:216,a=L?q.l1:q.l2,u=L?q.u1:q.u2;P[1]-=u*brS(y,300,350);brR(P,px,296,a*brS(y,290,340));P[1]+=q.dy*brS(y,390,300);P[0]+=q.dx*brS(y,340,290);return P}
@@ -26,7 +28,7 @@ wyrm:{cell:11,st(S){const t=S.t,b=Math.sin(t*1.8),w=S.ph,m=S.mv,q={};let rs=0,jw
     q.b=b;q.t=t;q.m=m;q.dy=-Math.abs(Math.sin(w))*5*m+cr;q.rk=Math.sin(w*2)*.012*m-rs*.1+S.hit*-.07;
     q.wg=(Math.sin(t*1.8-.7)*.085+Math.sin(w*1+.5)*.09*m)-fl*.3;q.wt=Math.sin(t*1.8-1.7)*.12+Math.sin(w-.6)*.12*m+fl*.2;
     q.hd=Math.sin(t*1.8-.5)*.028+Math.sin(w*1-.8)*.05*m-rs*.3-S.hit*.14;q.hx=-Math.sin(t*1.8-.5)*2-rs*9;q.jw=Math.max(-.02,.03+.045*Math.sin(t*1.8+.6)+jw*.3+S.hit*.2);
-    q.l=[Math.sin(w)*.24*m,-Math.sin(w)*.24*m,-Math.sin(w+.5)*.18*m];q.u=[Math.max(0,Math.cos(w)),Math.max(0,-Math.cos(w)),Math.max(0,-Math.cos(w+.5))].map(v=>v*16*m);return q},
+    q.l=[-Math.sin(w)*.24*m,Math.sin(w)*.24*m,Math.sin(w+.5)*.2*m];q.u=[Math.max(0,Math.cos(w)),Math.max(0,-Math.cos(w)),Math.max(0,-Math.cos(w+.5))].map(v=>v*16*m);return q},
   tor(P,q){const y=P[1],k=brS(y,330,230);P[1]-=q.b*2.8*k;P[0]+=(P[0]-250)*q.b*.007*k;brR(P,170,320,q.rk*brS(y,345,270));P[1]+=q.dy*brS(y,380,300);return P},
   v(l,P,q){const x=P[0],y=P[1];
     if(l==='wing'||l==='wingF'){const F=l==='wingF',px=F?286:228,py=F?196:204,d=Math.hypot(x-px,y-py),w=brS(d,20,F?90:120),tip=F?0:brS(d,95,215);brR(P,px,py,(F?-.8:1)*(-q.wg)*w);if(!F)brR(P,190,104,-q.wt*tip*1.1);return this.tor(P,q)}
