@@ -14,7 +14,7 @@ function nameModal(first,then){const inp=h('input',{type:'text',id:'wName',maxle
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ok()});
   showModal(h('div',{cls:'resHead'},first?h('small',null,'瘟疫的低語消失了'):null,h('h2',null,first?'還記得自己的名字嗎？':'名字與紀錄')),inp,
     h('label',{cls:'wTel',for:'wTel'},ck,h('span',null,h('b',null,'把遊玩紀錄傳給作者'),h('small',null,'包含名字、關卡進度、技能選擇和倒下的地方，只用來調整難度。不想傳就取消勾選，照樣能玩。'))),
-    h('div',{cls:'row'},first?null:h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn pri',on:{click:ok}},first?'踏上道路':'儲存')))}
+    h('div',{cls:'row'},first?null:h('button',{type:'button',cls:'btn ghost',on:{click:()=>backupModal()}},'存檔備份'),h('button',{type:'button',cls:'btn pri',on:{click:ok}},first?'踏上道路':'儲存')),first?null:h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消')))}
 $('startBtn').addEventListener('click',e=>{if(!wNew())return;e.stopImmediatePropagation();nameModal(true,()=>{SAVE.lookSet=true;SAVE.coach=1;save();$('title').hidden=true;G.mode='hub';telFlush();startRun('c1',{})})},true);
 
 /* ---------- 三步引導 ---------- */
@@ -45,13 +45,13 @@ const _wTab=switchTab;switchTab=function(t){const r=_wTab(t);if(t!=='tabLook'&&h
   const t=$('title'),hint=t.querySelector('.hint');
   const msg=app?'你正用 App 內建的瀏覽器，進度可能不會保留。請從選單改用 Safari 或 Chrome 開啟。':ios&&!pwa?'建議先按「分享 → 加入主畫面」，再從主畫面開始玩：全螢幕，進度也比較不會不見。':'';
   if(msg)t.insertBefore(h('div',{cls:'wNote'+(app?' warn':'')},msg),hint);
-  hint.after(h('button',{type:'button',cls:'wLink',on:{click:backupModal}},'備份／還原存檔'))})();
+  hint.after(h('button',{type:'button',cls:'wLink',on:{click:()=>backupModal()}},'備份／還原存檔'))})();
 function backupModal(){const code=btoa(unescape(encodeURIComponent(JSON.stringify(SAVE)))),ta=h('textarea',{id:'wCode',rows:'5','aria-label':'存檔碼',spellcheck:'false',placeholder:'要還原時，把存檔碼貼在這裡'});let arm=null;
   const msg=h('p',{cls:'lkNote'},'換手機或換瀏覽器時使用。存檔碼很長，複製後貼到備忘錄保存。');
   const cp=()=>{const done=()=>msg.textContent='已複製存檔碼。',man=()=>{ta.value=code;ta.focus();ta.select();msg.textContent='無法自動複製，請長按上面的文字全選複製。'};try{navigator.clipboard.writeText(code).then(done,man)}catch(e){man()}};
   const back=e=>{let o=null;try{o=JSON.parse(decodeURIComponent(escape(atob(ta.value.replace(/\s+/g,'')))))}catch(x){}
     if(!o||o.v!==2||!Array.isArray(o.inv)||!(o.lvl>=1)){msg.textContent='存檔碼不完整或不正確，現在的進度沒有變動。';return}
     if(arm!==ta.value){arm=ta.value;e.currentTarget.textContent='確定覆蓋';msg.textContent=`這份存檔是 Lv ${o.lvl}，會蓋掉現在的 Lv ${SAVE.lvl}。再按一次確定。`;return}
-    SAVE=Object.assign(newSave(),o);save();location.reload()};
+    if(typeof cbUndoKeep==='function')cbUndoKeep();SAVE=Object.assign(newSave(),o);save();location.reload()};
   ta.addEventListener('keydown',e=>e.stopPropagation());
   showModal(h('div',{cls:'resHead'},h('small',null,`目前 Lv ${SAVE.lvl}`),h('h2',null,'存檔備份')),ta,msg,h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:back}},'還原'),h('button',{type:'button',cls:'btn pri',on:{click:cp}},'複製存檔碼')),h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉')))}

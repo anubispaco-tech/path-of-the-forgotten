@@ -1,0 +1,11 @@
+/* 在本機跑真正的 gas/Code.gs：node gas_mock.js <port>。GET /_dump 看 Saves、POST /_set {off,day} 模擬斷線或跳天 */
+const fs=require('fs'),http=require('http'),vm=require('vm');const SH={};let off=0,old=0,skew=0;
+const mk=n=>{const R=[];let max=1000;const o={R,getLastRow:()=>R.length,getMaxRows:()=>max,insertRowsAfter:(a,b)=>{max+=b},setFrozenRows(){},appendRow:r=>R.push(r.slice()),getRange:(r,c,h=1,w=1)=>({getValues:()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>(R[r-1+i]||[])[c-1+j]??'')),getValue:()=>(R[r-1]||[])[c-1]??'',
+  setValues:v=>{if(r-1+h>max)throw Error('rows');v.forEach((x,i)=>x.forEach((y,j)=>{if(typeof y==='string'){if(y.length>50000)throw Error('cell 50000');if(/^[=+]/.test(y))throw Error('formula '+y.slice(0,9))}(R[r-1+i]=R[r-1+i]||[])[c-1+j]=y}));return{setFontWeight(){}}}})};return o};
+class D2 extends Date{constructor(...a){a.length?super(...a):super(Date.now()+skew)}static now(){return Date.now()+skew}}
+const cx={SpreadsheetApp:{getActiveSpreadsheet:()=>({getSheetByName:n=>SH[n]||null,insertSheet:n=>SH[n]=mk(n)})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},CacheService:{getScriptCache:()=>({get:()=>null,put(){}})},ContentService:{createTextOutput:t=>({t,setMimeType(){return this}}),MimeType:{JSON:1}},Utilities:{formatDate:t=>new Date(+t+288e5).toISOString().slice(0,10)},Date:D2,JSON,Object,Array,String,Number,Math,console};
+vm.createContext(cx);vm.runInContext(fs.readFileSync(__dirname+'/../../gas/Code.gs','utf8'),cx);
+http.createServer((q,s)=>{let b='';q.on('data',c=>b+=c);q.on('end',()=>{const u=new URL(q.url,'http://x'),J=o=>{s.writeHead(200,{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'});s.end(o)};
+  if(u.pathname==='/_dump')return J(JSON.stringify((SH.Saves&&SH.Saves.R||[]).slice(1).map(r=>[...r.slice(0,8),r.slice(8).map(x=>String(x||'').length)])));
+  if(u.pathname==='/_set'){const o=JSON.parse(b);if('off'in o)off=o.off;if('old'in o)old=o.old;if(o.day)skew+=o.day*864e5;return J('{}')}
+  if(off){s.destroy();return}try{const r=q.method==='POST'?(old&&JSON.parse(b).op?{t:'{"ok":false,"error":"pid"}'}:cx.doPost({postData:{contents:b}})):old?{t:'{"ok":true}'}:cx.doGet({parameter:Object.fromEntries(u.searchParams)});J(r.t)}catch(e){s.writeHead(500);s.end(String(e.stack))}})}).listen(+process.argv[2]);
