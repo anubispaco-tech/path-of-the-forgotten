@@ -47,14 +47,17 @@ function stxMob(e,H){const b=EB.stE;if(!b||e.st==='dead'||e.st==='spawn')return 
 
 /* ================= 走位生存：受擊點 ================= */
 /* 起因：Yomi 想到東方永夜抄的判定點。白點半徑＝真正的受擊半徑 .2，外圈淡環＝擦身範圍 */
-const HP_F=`precision highp float;varying vec2 vU;uniform float uT,uI;void main(){float r=length(vU-.5)*2.*.8,p=.5+.5*sin(uT*5.);
-  vec3 rim=mix(vec3(1.,.16,.2),vec3(.25,.9,1.),step(.5,uI));float c=smoothstep(.2,.165,r),k=smoothstep(.26,.24,r)*(1.-smoothstep(.2,.17,r)),d=smoothstep(.36,.24,r)*.55,g=smoothstep(.03,.0,abs(r-.62))*(.2+.12*p);
-  float a=max(max(c,k),max(d*(1.-c),g));vec3 col=c>0.?mix(rim,vec3(1.),smoothstep(.185,.11,r)):k>0.?rim*.9:r<.4?vec3(.05,0.,.02):rim*.6+.4;gl_FragColor=vec4(col,a*(uI>1.5?.55+.4*sin(uT*30.):1.));
+/* v1.48.1：Yomi 覺得純白太亮、突兀，改成骨白半透明，危險靠近（uD）才亮起來 */
+const HP_F=`precision highp float;varying vec2 vU;uniform float uT,uI,uD;void main(){float r=length(vU-.5)*2.*.8;
+  float ds=step(.5,uI)*step(uI,1.5);vec3 bone=mix(vec3(.46,.39,.27),vec3(.66,.56,.38),uD),core=mix(bone,vec3(.16,.48,.56),ds),rim=mix(vec3(.16,.025,.02),vec3(.02,.12,.17),ds);
+  float c=smoothstep(.2,.15,r),k=smoothstep(.255,.225,r)*(1.-c),d=smoothstep(.34,.22,r)*.3*(1.-c),g=smoothstep(.025,.0,abs(r-.62))*(.07+.13*uD);
+  float ca=c*mix(.55,.8,uD),ka=k*mix(.45,.75,uD),a=max(max(ca,ka),max(d,g));vec3 col=mix(mix(vec3(.05,.02,.02),bone*.8,step(.4,r)),mix(rim,core,c),clamp((c+k),0.,1.));
+  gl_FragColor=vec4(col,a*(uI>1.5?.6+.3*sin(uT*22.):1.));
   #include <encodings_fragment>
 }`;
 let hpM=null;
-function hpUpd(dt){const on=dgOn()&&EN.state==='fight';if(!on){if(hpM)hpM.visible=false;return}if(!hpM){hpM=new T.Mesh(new T.PlaneGeometry(1.6,1.6).rotateX(-Math.PI/2),new T.ShaderMaterial({vertexShader:TR_FV,fragmentShader:HP_F,transparent:true,depthTest:false,depthWrite:false,uniforms:{uT:{value:0},uI:{value:0}}}));hpM.renderOrder=901;hpM.frustumCulled=false;scene.add(hpM)}
-  hpM.visible=true;hpM.position.set(P.x,.13,P.z);const u=hpM.material.uniforms;u.uT.value+=dt;u.uI.value=EN.dashT>0?1:EN.inv>0?2:0}
+function hpUpd(dt){const on=dgOn()&&EN.state==='fight';if(!on){if(hpM)hpM.visible=false;return}if(!hpM){hpM=new T.Mesh(new T.PlaneGeometry(1.6,1.6).rotateX(-Math.PI/2),new T.ShaderMaterial({vertexShader:TR_FV,fragmentShader:HP_F,transparent:true,depthTest:false,depthWrite:false,uniforms:{uT:{value:0},uI:{value:0},uD:{value:0}}}));hpM.renderOrder=901;hpM.frustumCulled=false;scene.add(hpM)}
+  hpM.visible=true;hpM.position.set(P.x,.13,P.z);const u=hpM.material.uniforms;let m=9;for(const b of EN.eb)m=Math.min(m,Math.hypot(b.x-P.x,b.z-P.z));u.uD.value+=(clamp((2.4-m)/1.3,0,1)-u.uD.value)*Math.min(1,dt*9);u.uT.value+=dt;u.uI.value=EN.dashT>0?1:EN.inv>0?2:0}
 {const f=enFrame;enFrame=function(dt){f(dt);hpUpd(dt)}}
 {const f=enClean;enClean=function(){if(hpM)hpM.visible=false;return f.apply(this,arguments)}}
-{const f=dgEntry;dgEntry=function(){const r=f.apply(this,arguments);const u=document.querySelector('.dgUl');if(u)u.append(h('li',null,'腳下的白點是受擊點，只有它碰到子彈的白心才算中彈；淡圈是擦身範圍'));return r}}
+{const f=dgEntry;dgEntry=function(){const r=f.apply(this,arguments);const u=document.querySelector('.dgUl');if(u)u.append(h('li',null,'腳下的骨白圓點是受擊點，只有它碰到子彈的白心才算中彈；淡圈是擦身範圍'));return r}}
