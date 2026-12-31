@@ -39,7 +39,9 @@ function ltDraw(){
   if(!lo)for(const f of CP.fly){const x=f.x+Math.sin(t*.31+f.p)*90,y=f.y+Math.cos(t*.23+f.p*2)*50-f.z,a=Math.sin(t*1.1+f.p*5);if(a<=0||!see(x,y,24))continue;c.globalAlpha=a*.85;c.drawImage(cpDot(f.c),x-6,y-6,12,12);c.globalAlpha=a*.2;c.drawImage(cpDot(f.c),x-24,y-24,48,48)}
   c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(ltAir(W,H,vx0,vx1),0,0,W,H);
   for(const s of CP_S){const e=s.__e||(s.__e=CP.E.find(q=>q.n===s.im)),x=(e.x-CP.cx)*CP.z+innerWidth/2,y0=(e.y-e.h-14-CP.cy)*CP.z+innerHeight/2,up=y0>(x<430||x>innerWidth-340?150:96),y=up?y0:(e.y+44-CP.cy)*CP.z+innerHeight/2,q=s.el,vis=x>40&&x<innerWidth-40&&y>110&&y<innerHeight-150,k=vis?Math.round(x)+','+Math.round(y):'';if(s.__k!==k||s.__q!==q){s.__k=k;s.__q=q;q.style.visibility=vis?'':'hidden';if(vis)q.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`}const o=hl===s;if(s.__o!==o){s.__o=o;q.classList.toggle('on',o)}}}
-cpDraw=function(){if(SAVE.fxl==='hi')return _cpFull();ltDraw()};
+/* v1.42.1：「華麗」但跑不到 50 幀的電腦也改用省力畫法，依顯示卡記住（Yomi 公司電腦 Intel UHD 開華麗只有 42 幀） */
+cpDraw=function(){if(SAVE.fxl==='hi'&&!ltWeak())return _cpFull();ltDraw()};
+function ltWeak(){if(LT.weak==null){LT.weak=false;try{const v=localStorage.getItem('pof_lite');LT.weak=!!v&&v===aqGpu()}catch(e){}}return LT.weak}
 {const f=cpSync;cpSync=function(){const w=CP.on;f();if(CP.on&&!w)for(const s of CP_S)s.__k=s.__o=null}}
 
 /* ================= 自動降載：只在電腦版 ================= */
@@ -49,5 +51,6 @@ function aqSet(l){AQ.lv=l;const q=QUAL[SAVE.q]||QUAL.mid;renderer.setPixelRatio(
 {const f=applyQuality;applyQuality=function(){f();if(AQ.lv&&SAVE)aqSet(AQ.lv)}}
 (()=>{let last=0;const f=t=>{requestAnimationFrame(f);const d=t-last;last=t;if(!DK.on||!SAVE||d>400||document.hidden)return;const m=CP.on&&!CP.win&&$('modal').hidden?'camp':G.mode==='run'&&RUN&&!G.paused?'run':G.mode==='endless'&&EN&&!G.paused?'endless':'';if(m!==AQ.m){AQ.m=m;AQ.n=AQ.t=0;AQ.w=1500;return}if(!m)return;if(AQ.w>0){AQ.w-=d;return}
     if(m==='camp'&&CP.mv<.5)return;AQ.n++;AQ.t+=d;if(AQ.t<3500)return;const fps=AQ.n/AQ.t*1000;AQ.n=AQ.t=0;
-    if(!AQ.sent[m]){AQ.sent[m]=1;tel('perf',{m,fps:Math.round(fps),lv:AQ.lv,fx:SAVE.fxl||'mid',gpu:aqGpu()})}
+    if(!AQ.sent[m]){AQ.sent[m]=1;tel('perf',{m,fps:Math.round(fps),lv:AQ.lv,lite:m==='camp'?+(SAVE.fxl!=='hi'||ltWeak()):undefined,fx:SAVE.fxl||'mid',gpu:aqGpu()})}
+    if(m==='camp'&&SAVE.fxl==='hi'&&fps<50&&!ltWeak()){LT.weak=true;try{localStorage.setItem('pof_lite',aqGpu())}catch(e){}AQ.sent.camp=0}
     if(m==='camp'||AQ.off||window.__noRender)return;if(AQ.b){if(fps<AQ.b*1.06){aqSet(AQ.lv-1);AQ.off=1;AQ.b=0;return}AQ.b=0}if(fps<50&&AQ.lv<2){AQ.b=fps;aqSet(AQ.lv+1);AQ.w=800}};requestAnimationFrame(f)})();
