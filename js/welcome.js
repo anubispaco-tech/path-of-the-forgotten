@@ -8,7 +8,7 @@ const _wFlush=telFlush;telFlush=function(){if(!SAVE)return;if(SAVE.telOff){TEL.q
 
 /* ---------- 名字 ---------- */
 const wName=()=>{const n=SAVE.tname&&!SAVE.dev?SAVE.tname:SAVE.tname||'';return SAVE.clear.c10?(n?'王　'+n:'遺忘者之王'):n||'無名的被遺忘者'};
-const _wHub=renderHub;renderHub=function(){_wHub();const n=document.querySelector('.acctName');if(n){n.textContent=wName();if(!n.dataset.w){n.dataset.w=1;n.addEventListener('click',()=>nameModal(false))}}};
+const _wHub=renderHub;renderHub=function(){_wHub();const n=document.querySelector('.acctName');if(n){n.textContent=wName();}};
 function nameModal(first,then){const inp=h('input',{type:'text',id:'wName',maxlength:'10',placeholder:'無名的被遺忘者',autocomplete:'off','aria-label':'名字'}),ck=h('input',{type:'checkbox',id:'wTel'});inp.value=SAVE.tname||'';ck.checked=!SAVE.telOff;
   const ok=()=>{const v=inp.value.trim().slice(0,10);if(v)SAVE.tname=v;else delete SAVE.tname;SAVE.telOff=!ck.checked;save();closeModal();if(first)then();else renderHub()};
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ok()});

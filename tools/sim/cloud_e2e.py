@@ -28,10 +28,13 @@ try:
     def tap(g,t):g.locator('#modalBox button',has_text=t).first.click()
     def wm(g,t):g.wait_for_function("t=>!document.getElementById('modal').hidden&&document.getElementById('modalBox').innerText.includes(t)",arg=t,timeout=15000)
     A=dev(SV(20,9));go(A);wm(A,'幫你把進度收好');A.wait_for_timeout(400);A.screenshot(path='cb_ask.png');ok('同意前沒有上傳',P('/_dump')==[])
-    tap(A,'知道了');A.wait_for_timeout(1500);d=P('/_dump');code=A.evaluate('SAVE.cbc');ok('第一次備份 '+str(d),len(d)==1 and d[0][0]==code and d[0][4]==20)
+    ok('備份前不給碼','BONE' not in M(A));tap(A,'開始備份');wm(A,'備份完成');A.wait_for_timeout(300);A.screenshot(path='cb_done.png');ok('給碼時雲端已經有',P('/_dump')[0][0] in M(A));tap(A,'知道了');d=P('/_dump');code=A.evaluate('SAVE.cbc');ok('第一次備份 '+str(d),len(d)==1 and d[0][0]==code and d[0][4]==20)
     A.evaluate("()=>{SAVE.lvl=21;SAVE.runs=10;save()}");print(A.evaluate("()=>cbSave()"));ok('同一天覆蓋同一份',len(P('/_dump'))==1 and P('/_dump')[0][4]==21);ok('沒變動不傳',A.evaluate("()=>cbSave()")=='same')
     P('/_set',{'day':1});A.evaluate("()=>{for(let i=0;i<400;i++)SAVE.inv.push(genGear(40,'weapon',null,{r:i%6}));SAVE.lvl=22;save()}");print(A.evaluate("()=>cbSave()"),A.evaluate("JSON.stringify(SAVE).length"));ok('隔天新增',len(P('/_dump'))==2)
     A.evaluate("()=>backupModal()");wm(A,'上次備份');A.wait_for_timeout(400);A.screenshot(path='cb_main.png')
+    A.evaluate("()=>closeModal()");A.click('.hubTop .lvBadge');wm(A,'傳送遊玩紀錄');A.wait_for_timeout(500);A.screenshot(path='cb_set.png')
+    A.fill('#wName','小骨');A.locator('.stRow',has_text='音樂').locator('button',has_text='關').click();A.locator('.stRow',has_text='特效').locator('button',has_text='精簡').click();A.locator('.stRow',has_text='畫質').locator('button',has_text='省電').click();A.locator('.stRow',has_text='音效').locator('button',has_text='關').click();tap(A,'完成');r=A.evaluate("()=>[SAVE.tname,SAVE.bgm,SAVE.fxl,SAVE.q,SAVE.sfx,document.querySelector('.acctName').textContent,document.querySelector('#fxSeg .on').dataset.f]");ok('設定寫入 '+str(r),r==['小骨',False,'lo','low',False,'小骨','lo'])
+    ok('目前是最新版',A.evaluate("()=>upCheck(1)")=='same');A.route('**/sw.js?t=*',lambda r:r.fulfill(body="const CACHE='pof-v9.0.0'"));ok('偵測到新版',A.evaluate("()=>upCheck(1)")=='new');A.wait_for_timeout(300);A.screenshot(path='cb_up.png');A.unroute('**/sw.js?t=*');A.evaluate("()=>{upNew=0;upShow();SAVE.lvl=22;SAVE.fxl='mid';save();return cbSave({now:1})}")
     # 換手機：全新裝置從標題頁還原
     B=dev(None);go(B,False);B.wait_for_timeout(600);B.click('#title .wLink');wm(B,'輸入還原碼');B.screenshot(path='cb_new.png');tap(B,'輸入還原碼');B.fill('#wName','bad');tap(B,'尋找');wm(B,'請再檢查');B.fill('#wName','BONE-AAAA-BBBB');tap(B,'尋找');wm(B,'找不到')
     B.fill('#wName',code.lower().replace('-',' '));tap(B,'尋找');wm(B,'選一份進度');B.wait_for_timeout(300);B.screenshot(path='cb_pick.png');ok('列出兩份',B.locator('.cbCard').count()==2)
@@ -63,6 +66,6 @@ try:
     # 無壓縮備援、超大存檔
     print('大檔',A.evaluate("""async()=>{SAVE.cbs=1;const C=window.CompressionStream;window.CompressionStream=undefined;CB.cf=null;const r=await cbSave({now:1,force:1});window.CompressionStream=C;return[r,JSON.stringify(SAVE).length]}"""),[r[7:] for r in P('/_dump')])
     r=A.evaluate("async()=>{const L=(await cbCall({op:'list',code:SAVE.cbc})).list;const d=(await cbCall({op:'get',code:SAVE.cbc,rev:L[0].rev})).data;return[d[0],JSON.parse(await cbOpen(d)).inv.length]}");ok('多格拼回 '+str(r),r[0]=='j')
-    D=dev(SV(20,9),1440,900);go(D);wm(D,'幫你把進度收好');D.wait_for_timeout(500);D.screenshot(path='cb_desk.png')
+    D=dev(SV(20,9),1440,900);go(D);wm(D,'幫你把進度收好');D.wait_for_timeout(500);D.screenshot(path='cb_desk.png');D.evaluate("()=>{closeModal();document.querySelector('.hubTop .acct').click()}");D.wait_for_timeout(500);D.screenshot(path='cb_deskset.png')
     print('ERR',E)
 finally:a.kill();w.kill()
