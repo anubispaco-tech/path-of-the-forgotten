@@ -1,8 +1,8 @@
 /* 被遺忘者之路：介面外觀（v1.26）
  * 原則：介面是墓園裡的東西。大面板＝石板、主要按鈕＝骨片（全畫面只有一種最亮的東西）、次要＝木板、第三級＝石條、標題＝紅布
  * 不用：漸層色塊、金色細框、發光按鈕、標題上方的小字、中間點串接、字距拉開
- * 素材 assets/paint/uk_*.webp（tools/build_ui.py）；標題字體 assets/fonts/title4.woff2（tools/build_font.py） */
-@font-face{font-family:"POF Title";src:url(../assets/fonts/title4.woff2) format("woff2");font-display:swap}
+ * 素材 assets/paint/uk_*.webp（tools/build_ui.py）；標題字體 assets/fonts/title5.woff2（tools/build_font.py） */
+@font-face{font-family:"POF Title";src:url(../assets/fonts/title5.woff2) format("woff2");font-display:swap}
 :root{--fd:"POF Title","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--bone:#e2d5b0;--inkd:#2a2118;--ink:#e6decb;--mute:#a9ab9d;--dim:#7d8278;--gold:#d8b26a;--goldD:#7c6338;--fel:#a5cf74;--blood:#c4473c;--panel:#1a201e;--panel2:#232a27;--line:#39423d;--line2:#4c5750;
   --slab:url(../assets/paint/uk_slab.webp);--b1:url(../assets/paint/uk_bone.webp);--b2:url(../assets/paint/uk_wood.webp);--b3:url(../assets/paint/uk_slate.webp);--b4:url(../assets/paint/uk_iron.webp);--b5:url(../assets/paint/uk_moss.webp);--cl:url(../assets/paint/uk_cloth.webp)}
 /* ---------- 按鈕 ---------- */

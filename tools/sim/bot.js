@@ -19,11 +19,15 @@ window.BOT=(()=>{
   for(const b of ebolts){if(Math.hypot(b.x-P.x,b.z-P.z)>2+3*SK)continue;const bx=b.x+b.vx*t,bz=b.z+b.vz*t,d=Math.hypot(x-bx,z-bz);if(d<.95)c+=(.95-d)*5}
   for(const e of enemies){if(e.dead||e.phInv)continue;const d=Math.hypot(x-e.x,z-e.z)-e.r;if(d<1.4)c+=(1.4-d)*2.2;if(e.state==='charge'){const g=e.ai.ang,ex=e.x+Math.sin(g)*12*t,ez=e.z+Math.cos(g)*12*t;if(Math.hypot(x-ex,z-ez)<e.r+.9)c+=5}}
   if(typeof beams!=='undefined')for(const b of beams){const g=b.a+b.w*.95*t,dx=x-b.x,dz=z-b.z,al=dx*Math.sin(g)+dz*Math.cos(g),pe=Math.abs(dx*Math.cos(g)-dz*Math.sin(g));if(b.t+t>.7&&al>-.2&&al<BEAM_L+.3&&pe<1)c+=5*(1.2-pe)}
+  if(typeof TDW!=='undefined'){for(const w of TDW){const A=w.ax==='z'?z:x,B=w.ax==='z'?x:z,go=Math.max(0,w.t+t-w.warn),p=w.p+w.dir*w.sp*Math.min(t,go),eta=(A-p)*w.dir/w.sp+Math.max(0,w.warn-w.t);if(eta<-.15)continue;const o=Math.max(0,Math.abs(B-w.gap)-w.gw+.35);if(eta<1.8)c+=o*(eta<.7?3:1.2);if(Math.abs(A-p)<.75&&o>0)c+=8}
+   for(const v of WPL)if(v.t<v.dur){const d=Math.hypot(x-v.x,z-v.z);if(d<v.r+.5)c+=v.dur-v.t<1.6?6:2}
+   for(const v of TRR.V){if(Math.hypot(x-v.x,z-v.z)<v.r+.4&&(v.on||v.t+t>=TRV.per-TRV.on-.1))c+=6}}
   for(const p of puddles)if(p.kind==='toxic'){const d=Math.hypot(x-p.x,z-p.z)-p.r-.3;if(d<0)c+=1.5}
   return c}
  function think(){const F=fighting();if(F&&typeof decree!=='undefined'&&decree&&decree.warn-decree.t<.45&&Math.random()<.93){if(decree.kind==='stop'){ax=az=0;return}decGo=1}else decGo=0;if(F&&greed>0){greed--;ax=az=0;return}if(F&&Math.random()<.1*(1-SK)){greed=2+Math.floor(Math.random()*4);ax=az=0;return}
   if(!F){ax=az=0;let tx,tz;if(RUN.state==='door'){tx=0;tz=-HZ+.3}else if(RUN.state==='event'){tx=SHRINE.x;tz=SHRINE.z}else return;
-   let dx=tx-P.x,dz=tz-P.z,l=Math.hypot(dx,dz)||1;if(RUN.state==='door'&&Math.abs(P.x)>1&&P.z<-HZ+3){dx=-P.x;dz=.2;l=Math.hypot(dx,dz)}if((RUN._stk=(RUN._stk||0)+1)>40){const g=Math.random()*6.3;dx=Math.sin(g);dz=Math.cos(g);l=1;if(RUN._stk>48)RUN._stk=0}
+   if(typeof TRR!=='undefined'&&TRR.on&&RUN.state==='door'&&P.z>-HZ+3){trNav(true);const D=TRR.nav,{nx,nz}=TRR.gr;let i=Math.floor(HX/TN.s),j=2;for(let n=0;n<400;n++){const X=-HX+(i+.5)*TN.s,Z=-HZ+(j+.5)*TN.s;if(D[j*nx+i]<=2||trSeg(P.x,P.z,X,Z,.42,false)==null){tx=X;tz=Z;break}let b=null,bd=D[j*nx+i];for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const I=i+a,J=j+c;if(I<0||J<0||I>=nx||J>=nz)continue;const d=D[J*nx+I];if(d>=0&&d<bd){bd=d;b=[I,J]}}if(!b)break;[i,j]=b}}
+   let dx=tx-P.x,dz=tz-P.z,l=Math.hypot(dx,dz)||1;if(RUN.state==='door'&&Math.abs(P.x)>1&&P.z<-HZ+3&&!(typeof TRR!=='undefined'&&TRR.on)){dx=-P.x;dz=.2;l=Math.hypot(dx,dz)}if((RUN._stk=(RUN._stk||0)+1)>40){const g=Math.random()*6.3;dx=Math.sin(g);dz=Math.cos(g);l=1;if(RUN._stk>48)RUN._stk=0}
    ax=dx/l;az=dz/l;return}
   RUN._stk=0;const sp=RUN.st.spd;let best=1e9,bx=0,bz=0;const T=[.2,.45,.8];
   for(let i=decGo?0:-1;i<16;i++){const a=i/16*TAU,dx=i<0?0:Math.sin(a),dz=i<0?0:Math.cos(a);let c=i<0?0:.35;let x=P.x,z=P.z,bl=false;

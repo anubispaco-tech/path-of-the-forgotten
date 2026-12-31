@@ -116,7 +116,7 @@ buildRoom=function(key,seed,opts){if(!PT.on()||!PT.tex['floor_'+key])return _ptB
   for(const x of[-HX+1.5,HX-1.5])if(R()<.8)ptProp(g,pk(C.deco),x,-HZ+.55,rr(.6,.72),x>0);
   if(opts.event)ptEvent(g,th,opts.event);else{const spots=[];let tries=0;
     if(opts.boss)[[-3.6,-4.5],[3.6,-4.5],[-3.6,4],[3.6,4]].forEach(p=>spots.push(p));
-    else{const n=opts.elite?2:ri(2,4);while(spots.length<n&&tries++<200){const x=Math.round(rr(-HX+2,HX-2)*2)/2,z=Math.round(rr(-HZ+4,HZ-5.5)*2)/2;if(Math.abs(x)<1.3&&z<-HZ+5)continue;if(spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<3.4))continue;spots.push([x,z])}}
+    else{const n=C.open?0:opts.elite?2:ri(2,4);while(spots.length<n&&tries++<200){const x=Math.round(rr(-HX+2,HX-2)*2)/2,z=Math.round(rr(-HZ+4,HZ-5.5)*2)/2;if(Math.abs(x)<1.3&&z<-HZ+5)continue;if(spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<3.4))continue;spots.push([x,z])}}
     for(const[x,z]of spots){const k=opts.boss?C.boss:pk(C.ob);ptProp(g,k,x,z,1,R()<.5);addColl(x,z-.05,(PT.cfg.props[k]||{}).r||.65)}}
   seedMotes(0,0,HX,HZ,th.kit&&th.kit.snow)};
 function ptEvent(g,th,id){const{x,z}=SHRINE,ev=D.EVENTS.find(e=>e.id===id)||D.EVENTS[0],col=ev.col;
