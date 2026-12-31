@@ -86,3 +86,27 @@ body.desk #tabStage .dkR .idle{margin-top:7px;padding:7px 12px}body.desk #tabSta
 body.desk .pl span{font-size:12px}
 @media (max-height:720px){body.desk .perkBox{gap:8px;padding:4px 6px 6px}}
 @media (max-width:1180px){body.desk{--pw:66vw}body.desk .gaPn .bxB .btn{padding:6px 2px;font-size:15px;min-width:0}body.desk .gaPn .bxB .btn.pri{font-size:16px}body.desk #toast:not(.top){max-width:44vw;white-space:normal}}
+/* ---------- 可走動的營地（試玩，js/camp.js） ---------- */
+#camp,#cpLab,#cpMode,#cpBar,#cpTip{display:none}
+body.camp #camp{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;touch-action:none}
+body.camp #hubAtm,body.camp .hubNav{display:none!important}
+body.camp .hubTop .cur{flex:none;flex-wrap:nowrap}body.camp #bgmBtn{flex:none}body.camp .hubTop{position:relative;z-index:3;pointer-events:none;background:linear-gradient(#05080899,#0000)}body.camp .hubTop>*{pointer-events:auto}
+body.camp:not(.cpWin) .hubBody>*{display:none!important}
+body.camp .hubBody{z-index:4!important;align-items:center;padding:0 0 26px}
+body.camp.cpWin::before{content:"";position:fixed;inset:0;z-index:21;pointer-events:none}
+body.camp.cpWin #camp{filter:brightness(.42) saturate(.8)}
+body.camp.cpWin #cpLab,body.camp.cpWin #cpMode,body.camp.cpWin #cpTip{display:none}
+body.camp.cpWin .hubBody .tab{animation:cpIn .22s cubic-bezier(.2,1,.4,1)}@keyframes cpIn{from{opacity:0;transform:translateY(18px)}}
+body.camp.cpWin #cpBar{display:flex;align-items:center;justify-content:space-between;width:var(--pw);margin:0 0 8px;pointer-events:auto}#cpBar b{font:400 calc(30px*var(--dz,1)) var(--fd);color:#f3e6c4;text-shadow:0 2px 0 #000,0 0 14px #000}
+#cpBar button{border:1px solid transparent;border-image:var(--b1) 16 44 18 44 fill/8px 20px;background:none;color:var(--inkd);font:400 calc(17px*var(--dz,1)) var(--fd);padding:8px 16px}
+kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 0 0 7px;border-radius:2px;background:#1c211f;color:#f1e4c0;font:700 12px/16px var(--fb);text-align:center}
+body.camp #cpLab{display:block;position:absolute;left:0;top:0;width:0;height:0;z-index:2}
+.cpL{position:absolute;left:0;top:0;border:0;background:none;padding:6px 10px;color:#f3e8cc;text-align:center;white-space:nowrap;text-shadow:0 2px 3px #000,0 0 6px #000,0 0 2px #000}
+.cpL b{display:block;font:400 calc(21px*var(--dz,1)) var(--fd)}.cpL em{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;border-radius:50%;background:#b3281c;color:#fff2d8;font:700 14px var(--fb);text-shadow:none;vertical-align:2px}.cpL em[hidden]{display:none}
+.cpL small{display:block;margin-top:2px;font:700 calc(13px*var(--dz,1)) var(--fb);color:#e2d6b8;opacity:0;transform:translateY(-4px);transition:.16s}.cpL small kbd{margin:0 6px 0 0}.cpL.on small,.cpL:hover small{opacity:1;transform:none}.cpL.on b,.cpL:hover b{color:#ffdf9a}
+body.camp #cpMode{display:flex;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);gap:12px;z-index:3;zoom:var(--dz,1)}
+.cpM{position:relative;width:168px;height:86px;padding:0;overflow:hidden;border:9px solid #0000;border-image:url(../assets/paint/us_slot.webp) 30/11px;background:#0a0d0c;color:#f6ecd2;text-align:left;transition:transform .16s}
+.cpM i{position:absolute;inset:-3px;background-size:cover;background-position:50% 42%;transition:transform .5s}.cpM::after{content:"";position:absolute;inset:-3px;background:linear-gradient(#0000 20%,#050807e6 88%)}
+.cpM b,.cpM small{position:relative;z-index:1;display:block;padding:0 8px;text-shadow:0 1px 2px #000,0 0 5px #000}.cpM b{margin-top:22px;font:400 20px/1.1 var(--fd)}.cpM small{margin-top:3px;font:700 12px var(--fb);color:#d5cbaf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpM:hover:not(:disabled){transform:translateY(-6px)}.cpM:hover:not(:disabled) i{transform:scale(1.12)}.cpM.off{filter:grayscale(.9) brightness(.6)}
+body.camp #cpTip{display:block;position:absolute;left:50%;bottom:calc(24px + 100px*var(--dz,1));transform:translateX(-50%);z-index:2;pointer-events:none;color:#efe5ca;font:700 15px var(--fb);text-shadow:0 1px 3px #000,0 0 6px #000;transition:opacity 1s}#cpTip.off{opacity:0}
