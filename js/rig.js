@@ -79,12 +79,12 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   if(!bk||af<.6)armF();if(!front)armW();
   x.save();body();if(!front)part(s+'collar');x.restore();if(bk)back();
   // 頭與頭飾
-  x.save();body();rot(bk?290:292,186,sg*hd);const hm=(bk?D.headb:D.head)[L.head],hf=D.f[(bk?'b_':'f_')+L.head];part(s+'head');{const k=hw*hm.w/hf[2],w=hf[2]*k,hh=hf[3]*k,fl=hm.flip&&!bk?-1:1,lag=run*.03*sin(2*ph-1.6)+(p<1?.05*spread:0);x.translate(300+hm.x*hw*fl,60+hm.y*hw);rot(0,hh*.8,sg*lag);if(fl<0)x.scale(-1,1);x.drawImage(PT.tex.doll_parts.image,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh)}x.restore();
+  x.save();body();rot(bk?290:292,186,sg*hd);const hm=(bk?D.headb:D.head)[L.head],hf=D.f[(bk?'b_':'f_')+L.head];part(s+'head');R.em=bk?null:x.getTransform();{const k=hw*hm.w/hf[2],w=hf[2]*k,hh=hf[3]*k,fl=hm.flip&&!bk?-1:1,lag=run*.03*sin(2*ph-1.6)+(p<1?.05*spread:0);x.translate(300+hm.x*hw*fl,60+hm.y*hw);rot(0,hh*.8,sg*lag);if(fl<0)x.scale(-1,1);x.drawImage(PT.tex.doll_parts.image,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh)}x.restore();
   x.save();body();if(bk){}else if(front)part(s+'collar');x.restore();if(front)armW();
   // 描邊：剪影往四個方向各貼一次（比每格算陰影省）
   const o=R.sil,y=o.getContext('2d');y.globalCompositeOperation='copy';y.drawImage(cv,0,0);y.globalCompositeOperation='source-in';y.fillStyle=L.ag||'#a79cd8';y.fillRect(0,0,o.width,o.height);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-over';x.globalAlpha=.8;for(const[a,b]of[[1.7,0],[-1.7,0],[0,1.7],[0,-1.7]])x.drawImage(o,a,b);x.globalAlpha=1;x.globalCompositeOperation='source-over';
   if(R.tr&&R.tr.length>1&&SAVE.fxl!=='lo')rgSlash(x,R,L);
-  rgLive(x,R,L);
+  rgEyeGlow(x,R);rgLive(x,R,L);
   R.tex.needsUpdate=true}
 /* 刀光：記住最近幾格的刀尖與刀身，沿著肩膀的弧線補間成一片光（畫在描邊之後，才不會被描到） */
 function rgSlash(x,R,L){const S=RG_S,Q=R.tr,pt=(o,p)=>{const a=p[0]-o[0],b=p[1]-o[1];return[Math.atan2(b,a),Math.hypot(a,b)]},P2=[];

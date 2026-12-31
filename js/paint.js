@@ -25,10 +25,10 @@ const _ptRobe=robeTex;robeTex=function(i){return PT.on()?null:_ptRobe(i)};
 
 /* ================= 角色 ================= */
 const PT_VS='#include <fog_fragment>';
-function ptMat(tex){const u={uF:{value:0},uFc:{value:new T.Color('#fff')},uD:{value:0},uE:{value:new T.Color('#8fff6a')}};
+function ptMat(tex){const u={uF:{value:0},uFc:{value:new T.Color('#fff')},uD:{value:0},uE:{value:new T.Color('#8fff6a')},uGl:{value:new T.Vector4(0,0,9,9)},uGs:{value:0},uTm:{value:0}};
   const m=new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.4,side:T.DoubleSide,fog:false});m.userData.u=u;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.u);
-    sh.fragmentShader='uniform float uF,uD;uniform vec3 uFc,uE;\n'+sh.fragmentShader.replace(PT_VS,'float dn=fract(sin(dot(floor(vUv*vec2(200.,52.)),vec2(12.9898,78.233)))*43758.5453);if(dn<uD)discard;if(uD>0.&&dn<uD+.16)gl_FragColor.rgb=uE;gl_FragColor.rgb=mix(gl_FragColor.rgb,uFc,uF);\n'+PT_VS)};
+    sh.fragmentShader='uniform float uF,uD,uGs,uTm;uniform vec3 uFc,uE;uniform vec4 uGl;\n'+sh.fragmentShader.replace(PT_VS,'float dn=fract(sin(dot(floor(vUv*vec2(200.,52.)),vec2(12.9898,78.233)))*43758.5453);if(dn<uD)discard;if(uD>0.&&dn<uD+.16)gl_FragColor.rgb=uE;if(uGs>0.){vec3 q=gl_FragColor.rgb;float M=max(q.r,max(q.g,q.b)),c=M-min(q.r,min(q.g,q.b)),hu=c<.01?0.:(M==q.r?mod((q.g-q.b)/c+6.,6.):M==q.g?(q.b-q.r)/c+2.:(q.r-q.g)/c+4.)/6.;float o=uGl.x<=uGl.y?step(uGl.x,hu)*step(hu,uGl.y):max(step(uGl.x,hu),step(hu,uGl.y));gl_FragColor.rgb+=q*o*smoothstep(uGl.z,uGl.z+.18,c/max(M,.01))*smoothstep(uGl.w,uGl.w+.16,M)*uGs*(.75+.6*sin(uTm*3.2));}gl_FragColor.rgb=mix(gl_FragColor.rgb,uFc,uF);\n'+PT_VS)};
   return m}
 function ptCharId(pid){if(pid==='player'){const h=PT.cfg.heroes.find(x=>x.id===SAVE.ptHero)||PT.cfg.heroes[0];return'hero_'+h.id}return pid}
 function makePaint(id,o){const M0=PT.meta['c_'+id],C=PT.cfg.chars[id]||{h:2.3},tex=PT.tex['c_'+id],sc=(o&&o.pixScale)||1,H=C.h*sc,u=H/M0.body,w=M0.w*u,hh=M0.h*u;
