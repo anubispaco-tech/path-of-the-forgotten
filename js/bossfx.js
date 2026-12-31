@@ -6,7 +6,7 @@ const bfxOn=()=>PT.on()&&!!PT.tex.fxboss,BFXG={};let bfxM=null;
 const bfxMat=own=>own||!bfxM?(m=>own?m:bfxM=m)(new T.MeshBasicMaterial({map:PT.tex.fxboss,transparent:true,depthWrite:false,fog:false,side:T.DoubleSide})):bfxM;
 function bfxGeo(id,x,y,w,h,mode){if(BFXG[id])return BFXG[id];const g=new T.PlaneGeometry(1,1);if(mode===1)g.rotateX(-Math.PI/2);else if(!mode)g.translate(0,.5,0);const u=g.attributes.uv,a=(x+2)/1024,b=(x+w-2)/1024,t=1-(y+2)/1536,d=1-(y+h-2)/1536;u.setXY(0,a,t);u.setXY(1,b,t);u.setXY(2,a,d);u.setXY(3,b,d);return BFXG[id]=g}
 /* 直立爆發，共用小怪法術的播放器：row 0 爆炸、1 孢子、2 毒液 */
-const bfxUp=(row,x,z,size,o)=>bfxOn()?spUp(9,x,z,size,Object.assign({cell:n=>bfxGeo('u'+row+n,n*256,576+row*256,256,256,0),mat:bfxMat(true),by:.12},o)):null;
+const bfxUp=(row,x,z,size,o)=>bfxOn()?spUp(9,x,z,size,Object.assign({cell:n=>bfxGeo('u'+row+n,n*256,576+row*256,256,256,0),mat:bfxMat(true),by:.16},o)):null;
 const bfxBoom=(x,z,r)=>bfxUp(0,x,z,r*3.1,{dur:.6,fr:k=>k<.1?0:k<.42?1:k<.74?2:3});
 
 /* ================= 首領彈丸 ================= */

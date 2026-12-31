@@ -296,7 +296,7 @@ function enDraw(dt){ebReset();const[t,b]=enTint(EN.wave+Math.min(1,EN.wt/ER.wave
   if(EN.S.orbs){const n=1+EN.S.orbs,R=2.15*Math.sqrt(EN.area);for(let i=0;i<n;i++){const a=EN.spinA+i/n*TAU,x=P.x+Math.sin(a)*R,z=P.z+Math.cos(a)*R;const B=ENX.fireB();ebFlat(B[0],x,.8,z,2.1*B[2],2.1*B[2],Math.cos(a),-Math.sin(a),B[1],null,1);ebFlat(sh,x,.03,z,.8,.5,1,0,uv0,[0,0,0],.7)}}
   ENX.draw(sh,lit,uv0);
   for(const q of EN.bolts){const a=Math.min(1,q.life*8);if(q.it!=null){ENX.item(q,a,sh,uv0);continue}if(ENX.bolt(q,a,uv0))continue;ebFlat(EB.fx2,q.x-q.dx*q.sz*.22,.8,q.z-q.dz*q.sz*.22,q.sz,q.sz*.92,q.dx,q.dz,EFX[q.k][1],q.c||null,a)}
-  for(const q of EN.eb){ebFlat(sh,q.x,.04,q.z,.9,.9,1,0,uv0,[.25,0,0],1);ebFlat(EB.fx2,q.x-q.dx*q.sz*.2,.75,q.z-q.dz*q.sz*.2,q.sz,q.sz,q.dx,q.dz,EFX.bb[1],null,1)}
+  for(const q of EN.eb){if(stxBolt(q,sh,uv0))continue;ebFlat(sh,q.x,.04,q.z,.9,.9,1,0,uv0,[.25,0,0],1);ebFlat(EB.fx2,q.x-q.dx*q.sz*.2,.75,q.z-q.dz*q.sz*.2,q.sz,q.sz,q.dx,q.dz,EFX.bb[1],null,1)}
   for(const d of EN.drops){if(d.k==='soul')continue;if(d.k==='xp'){const k=d.v>=9?1.5:d.v>=4?1.2:.9,s=.85*k,b=.12+Math.sin(d.t*4+d.x)*.08,f=W.f.wisp;ebUp(pr,d.x,b,d.z,s*f[2]/f[3],s,pUV('wisp'),d.v>=9?[1.25,1.1,.5]:null,1);continue}
     const k=d.k==='chest'?'chest':'heart',f=W.f[k],hh=k==='chest'?1.7:.9,p=k==='chest'?1+Math.sin(d.t*5)*.03:1;ebFlat(sh,d.x,.03,d.z,hh*1.2,hh*.6,1,0,uv0,[0,0,0],1);if(k==='chest'){ebUp(EB.glow,d.x,-.2,d.z-.1,3.2,3.4,uv0,[1,.78,.3],.55);ebUp(EB.glow,d.x,0,d.z-.1,.9,8,uv0,[1,.8,.35],.45)}ebUp(pr,d.x,k==='heart'?.2+Math.sin(d.t*4)*.08:0,d.z,hh*f[2]/f[3]*p,hh*p,pUV(k),null,1)}
   for(const f of EN.fx){const A=ANIM[f.k];if(!A)continue;const k=f.t/f.dur,c=Math.min(3,Math.floor(k*4)),s=f.s*(.6+.5*(1-Math.pow(1-k,3)));ebUp(EB[A[0]],f.x,f.y-s/2,f.z+.2,s,s,enCell(c,A[1]),null,k<.6?1:(1-k)/.4,0)}
@@ -308,7 +308,7 @@ function enMob(e,sh,lit,uv0){const M0=PT.meta['c_'+e.id],b=EB['c_'+e.id];if(!M0|
   let c=lit;if(e.fz>0)c=[.45,.85,1.35];else if(e.burnT>0)c=[lit[0]*1.18,lit[1]*.86,lit[2]*.72];else if(e.slowT>0)c=[lit[0]*.74,lit[1]*.95,lit[2]*1.2];else if(e.id==='goblin')c=[1.25,1.1,.7];
   const q=.5/(M0.w*n);let ua=f/n+q,ub=(f+1)/n-q;if(e.face<0)[ua,ub]=[ub,ua];ebFlat(sh,e.x,.03,e.z,e.r*3.1,e.r*1.7,1,0,uv0,e.elite?[.35,.2,0]:[0,0,.03],dead?.4:1);ebUp(b,e.x+ox,y,e.z,w*sx,hh*sy,[ua,0,ub,1],c,a,fl,rot);if(e.boss&&!dead&&typeof glEnBoss==='function')glEnBoss(e,e.x+ox,y,w*sx,hh*sy,[ua,0,ub,1],rot);
   if(e.elite&&!dead){ebUp(EB.glow,e.x,0,e.z-.08,H*1.2,H*1.25,uv0,[1,.68,.2],.42)}if(e.id==='goblin'&&!dead)ebUp(EB.glow,e.x,-.2,e.z-.08,3,3.2,uv0,[1,.8,.3],.5);
-  if(e.fz>0){ebUp(EB.fx1,e.x,-.3,e.z+.12,H*1.05,H*.95,enCell(1,2),null,.5)}
+  if(!stxMob(e,H)&&e.fz>0){ebUp(EB.fx1,e.x,-.3,e.z+.12,H*1.05,H*.95,enCell(1,2),null,.5)}
   if((e.elite||e.id==='goblin')&&!dead&&e.st!=='spawn'){const k=Math.max(0,e.hp/e.max),bw=1.7;ebUp(EB.shadow,e.x,H+.25,e.z,bw+.7,.5,[.3,.3,.7,.7],[0,0,0],1);const x0=e.x-bw/2;ebUp(EB.glow,x0+bw*k/2,H+.38,e.z+.05,bw*k,.22,[.45,.45,.55,.55],[1,.66,.2],1)}}
 
 /* ================= 鏡頭 ================= */

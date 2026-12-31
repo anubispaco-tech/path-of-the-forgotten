@@ -4,7 +4,7 @@
  * 只負責畫面，傷害、範圍、時間不變；特效「精簡」時省略腳下法陣 */
 'use strict';
 const SPL={g:{},m:{},Q:[]},spOn=()=>PT.on()&&!!PT.tex.fxspell;
-const SP_C={skull:0,holy:1,frost:2,bone:3,vortex:4,lava:5,scream:6,blood:7,horn:8},SP_B={shadow:0,holy:1,frost:2,poison:3,fire:4,scarab:5,ghost:6,volt:7},SP_Y=[.06,.1,.07,.1];
+const SP_C={skull:0,holy:1,frost:2,bone:3,vortex:4,lava:5,scream:6,blood:7,horn:8},SP_B={shadow:0,holy:1,frost:2,poison:3,fire:4,scarab:5,ghost:6,volt:7},SP_Y=[.13,.15,.1,.15];
 function spGeo(id,x,y,w,h,mode){if(SPL.g[id])return SPL.g[id];const g=new T.PlaneGeometry(1,1);if(mode)g.rotateX(-Math.PI/2);else g.translate(0,.5,0);const u=g.attributes.uv,a=x/2048,b=(x+w)/2048,t=1-y/1024,d=1-(y+h)/1024;u.setXY(0,a,t);u.setXY(1,b,t);u.setXY(2,a,d);u.setXY(3,b,d);return SPL.g[id]=g}
 const spCell=(r,c)=>spGeo('u'+r+c,c*256+2,r*256+2,252,252,0),spCirc=k=>{const i=SP_C[k];return spGeo('c'+k,1024+(i%3)*256+2,Math.floor(i/3)*256+2,252,252,1)},spOrb=k=>{const i=SP_B[k];return i<6?spGeo('b'+k,1794,i*128+2,252,124,1):spGeo('b'+k,1026+(i-6)*256,770,252,124,1)};
 const spMat=(col,own)=>{const mk=()=>new T.MeshBasicMaterial({map:PT.tex.fxspell,color:col||'#fff',transparent:true,depthWrite:false,fog:false,side:T.DoubleSide});return own?mk():SPL.m.w||(SPL.m.w=mk())};
@@ -13,7 +13,7 @@ const spDrop=q=>{scene.remove(q.m);q.m.material.dispose()};
 /* 直立爆發：row 0 冰刺、1 熔岩、2 落雷、3 魂火 */
 function spUp(row,x,z,size,o){if(!spOn())return null;o=o||{};const m=new T.Mesh(o.cell?o.cell(0):spCell(row,o.f0||0),o.mat||spMat(o.tint,true));m.renderOrder=3;return spAdd({up:1,row,x,z,size,o,m,dur:o.dur||.55})}
 /* 貼地法陣：w 轉速、s0→1 展開、at 跟著誰、stop() 回傳真就收掉 */
-function spFlat(k,x,z,size,o){if(!spOn())return null;o=o||{};const m=new T.Mesh(spCirc(k),spMat(o.tint,true));m.renderOrder=o.ro==null?.8:o.ro;m.rotation.y=Math.random()*TAU;return spAdd({k,x,z,size,o,m,dur:o.dur||.6})}
+function spFlat(k,x,z,size,o){if(!spOn())return null;o=o||{};const m=new T.Mesh(o.geo||spCirc(k),o.mat||spMat(o.tint,true));m.renderOrder=o.ro==null?.8:o.ro;m.rotation.y=Math.random()*TAU;return spAdd({k,x,z,size,o,m,dur:o.dur||.6})}
 function spStep(q,dt){const o=q.o,k=Math.min(1,q.t/q.dur),x=o.at?o.at.x:q.x,z=o.at?o.at.z:q.z;
   if(q.up){const n=o.fr?o.fr(k):k<.13?0:k<.3?1:k<.7?2:3,s=q.size*(o.sc?o.sc(k):1);if(n!==q.n){q.n=n;q.m.geometry=o.cell?o.cell(n):spCell(q.row,n)}q.m.position.set(x,.03,z+(o.by||SP_Y[q.row]||0)*s*1.45);q.m.scale.set(s,s*upK,1);q.m.material.opacity=k>.75?(1-k)/.25:1}
   else{const e=1-Math.pow(1-Math.min(1,k/(o.grow||.35)),3),s=q.size*((o.s0==null?.4:o.s0)+(1-(o.s0==null?.4:o.s0))*e);q.m.position.set(x,o.y||.07,z);q.m.scale.set(s,1,s);q.m.rotation.y+=dt*(o.w==null?1.6:o.w);q.m.material.opacity=(o.al||.95)*Math.min(1,q.t*9)*(k>.68?(1-k)/.32:1)}}

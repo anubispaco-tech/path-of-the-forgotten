@@ -131,7 +131,7 @@ function pickLoot(l){if(l.kind==='gold'){RUN.gold+=l.v}else if(l.kind==='shard')
 function updEnemies(dt){for(const e of enemies){const c=e.c;e.t+=dt;
   if(e.flashT>0){e.flashT-=dt;flash(c,[1,1,1],e.flashT>0?.9:0)}
   if(e.dead){if(e.t>1.4){c.root.position.y-=dt*.8}e.sh.visible=false;continue}
-  e.slowT=Math.max(0,e.slowT-dt);if(e.burnT>0){e.burnT-=dt;e.burnTick=(e.burnTick||0)+dt;if(e.burnTick>=.5){e.burnTick=0;hitEnemy(e,e.burnD*.5,0,'#ff7a3a',{noCrit:true,src:'dot'})}if(Math.random()<.3)emit(e.x,1,e.z,'#9dff6a',1,1,.4,{up:1.5})}
+  e.slowT=Math.max(0,e.slowT-dt);if(e.burnT>0){e.burnT-=dt;e.burnTick=(e.burnTick||0)+dt;if(e.burnTick>=.5){e.burnTick=0;hitEnemy(e,e.burnD*.5,0,'#ff7a3a',{noCrit:true,src:'dot'})}if(Math.random()<.3)emit(e.x,1,e.z,'#ff9a4a',1,1,.4,{up:1.5})}
   if(e.dead)continue;
   if(e.toxT!=null){e.toxT-=dt;if(e.toxT<=0&&e.state!=='rise'){e.toxT=1.3;puddle(e.x,e.z,.95,'#b0ff3a',3.2,{kind:'toxic',dmg:e.dmg*.3})}}
   const slow=e.slowT>0?.6:1,dx=P.x-e.x,dz=P.z-e.z,dist=Math.hypot(dx,dz)||1,face=Math.atan2(dx,dz);
@@ -176,7 +176,7 @@ function aiCaster(e,dt,slow,dist,dx,dz,face){const a=e.ai;e.cd-=dt;e.yaw=face;
 function aiSlammer(e,dt,slow,dist,dx,dz,face){const a=e.ai;e.cd-=dt;const R=1.9*(e.elite?1.3:1);
   if(e.state==='act'){e.yaw=face;if(dist<2.1+(e.elite?.4:0)&&e.cd<=0){e.state='wind';e.t=0;a.x=e.x+Math.sin(face)*1.1;a.z=e.z+Math.cos(face)*1.1;play(e.c,'Idle_Combat');tele('circle',a.x,a.z,{r:R},.8)}
     else if(dist>1.5)walkTo(e,dx,dz,dist,e.spd*slow,dt);else play(e.c,'Idle_Combat')}
-  else if(e.state==='wind'){if(e.t>.45&&!a.sw){a.sw=1;once(e.c,'1H_Melee_Attack_Chop',1.3)}if(e.t>=.8){a.sw=0;e.state='act';e.cd=rnd(1.6,2.4);ringFx(a.x,a.z,R+.1,'#ffb35a',.35);emit(a.x,.3,a.z,'#c9b090',14,3,.5,{up:2,gr:6,flat:1});shake=Math.max(shake,.15);
+  else if(e.state==='wind'){if(e.t>.45&&!a.sw){a.sw=1;once(e.c,'1H_Melee_Attack_Chop',1.3)}if(e.t>=.8){a.sw=0;e.state='act';e.cd=rnd(1.6,2.4);ringFx(a.x,a.z,R+.1,'#ffb35a',.35);stxSlam(a.x,a.z,R);emit(a.x,.3,a.z,'#c9b090',14,3,.5,{up:2,gr:6,flat:1});shake=Math.max(shake,.15);
     if(Math.hypot(P.x-a.x,P.z-a.z)<R+.3)hurtP(e.dmg*1.4,e)}}}
 function aiBoss(e,dt,slow,dist,dx,dz,face){const a=e.ai,rage=e.rage||e.hp<e.max*.4,moves=e.d.moves||['nova','slam','charge','summon'];e.cd-=dt;a.sum=(a.sum==null?10:a.sum)-dt;
   if(e.state==='act'){e.yaw=face;if(dist>2.6)walkTo(e,dx,dz,dist,e.spd*(rage?1.25:1)*slow,dt);else play(e.c,'Idle_Combat');touch(e,dt,dist,1.2);
@@ -189,7 +189,7 @@ function aiBoss(e,dt,slow,dist,dx,dz,face){const a=e.ai,rage=e.rage||e.hp<e.max*
     if(e.t>.6+waves*.55){e.state='act';e.cd=rage?1.4:2}}
   else if(e.state==='spores'){const n=rage?5:4;if(a.k<n&&e.t>=.4+a.k*.25){const px=clamp(P.x+rnd(-2.5,2.5),-HX+1,HX-1),pz=clamp(P.z+rnd(-2.5,2.5),-HZ+1,HZ-1),dmg=e.dmg;tele('circle',px,pz,{r:1.3,col:'#b0ff3a'},.9,()=>{puddle(px,pz,1.3,'#b0ff3a',4,{kind:'toxic',dmg:dmg*.45});bfxSpore(px,pz,1.3)||burst({circ:[[px,pz,1.3]],pal:'toxic',st:4,h:2.4,cr:.5});emit(px,.4,pz,'#b0ff3a',14,2,.6,{up:1})});a.k++}
     if(e.t>.6+n*.25+.6){e.state='act';e.cd=rage?1.3:1.9}}
-  else if(e.state==='slam'){const n=a.pts.length;if(a.k<n&&e.t>=a.k*.42){const px=P.x,pz=P.z;a.pts[a.k]={x:px,z:pz};tele('circle',px,pz,{r:2.3},.85,()=>{buBoss(e,{circ:[[px,pz,2.3]],h:3,cr:.62});emit(px,.3,pz,'#ffb35a',8,4,.5,{up:2,gr:6,flat:1});shake=Math.max(shake,.2);lightFlash(px,pz,'#ff8a4a',2.5);if(Math.hypot(P.x-px,P.z-pz)<2.5)hurtP(e.dmg*1.5,e)});once(e.c,'2H_Melee_Attack_Chop',1.2);a.k++}
+  else if(e.state==='slam'){const n=a.pts.length;if(a.k<n&&e.t>=a.k*.42){const px=P.x,pz=P.z;a.pts[a.k]={x:px,z:pz};tele('circle',px,pz,{r:2.3},.85,()=>{buBoss(e,{circ:[[px,pz,2.3]],h:3,cr:.62});stxSlam(px,pz,2.3,1);emit(px,.3,pz,'#ffb35a',8,4,.5,{up:2,gr:6,flat:1});shake=Math.max(shake,.2);lightFlash(px,pz,'#ff8a4a',2.5);if(Math.hypot(P.x-px,P.z-pz)<2.5)hurtP(e.dmg*1.5,e)});once(e.c,'2H_Melee_Attack_Chop',1.2);a.k++}
     if(e.t>n*.42+.9){e.state='act';e.cd=rage?1.2:1.8}}
   else if(e.state==='charge'){if(e.t<.9)return;if(!a.go){a.go=1;a.hit=false;once(e.c,'2H_Melee_Attack_Chop',1)}const sp=14,ox=e.x,oz=e.z;moveEnt(e,Math.sin(a.ang)*sp*dt,Math.cos(a.ang)*sp*dt,e.r);emit(e.x,.3,e.z,'#c9b090',3,1.5,.4,{up:1});
     if(!a.hit&&Math.hypot(P.x-e.x,P.z-e.z)<e.r+.6){a.hit=true;hurtP(e.dmg*1.6,e)}if(e.t>1.75||(ox===e.x&&oz===e.z)){a.go=0;e.state='act';e.cd=1.3;shake=.25;emit(e.x,.5,e.z,'#c9b090',18,4,.5,{gr:5})}}
