@@ -84,7 +84,7 @@ function cpStep(dt){CP.t+=dt;let dx=0,dy=0;const busy=CP.win||!$('modal').hidden
       if(CP.x===x0&&CP.y===y0&&!cpHit(x0,y0,0)){for(const s of[1,-1]){const a=Math.atan2(vy,vx)+s*1.1,ax=Math.cos(a)*v,ay=Math.sin(a)*v;if(!cpHit(x0+ax,y0+ay,0)){CP.x+=ax;CP.y+=ay;break}}}else if(cpHit(CP.x,CP.y,0)){CP.x+=vx;CP.y+=vy}
       if(Math.abs(dx)>.12||Math.abs(dy)>.12)CP.face=Math.atan2(Math.abs(dx)<.2?.25*(Math.sin(CP.face)<0?-1:1):dx,dy||.35);if((CP.stp=(CP.stp||0)-dt)<=0){CP.stp=.27;CP.pt.push({x:CP.x+rnd(-8,8),y:CP.y,vx:-dx*14,vy:-6,t:0,l:.5,s:16,c:'120,120,105',m:0,a:.28})}}
   CP.near=null;let b=125;for(const s of CP_S){const d=Math.hypot(s.x-CP.x,(s.y-CP.y)*1.2);if(d<b){b=d;CP.near=s}}
-  const vw=innerWidth/CP.z/2,vh=innerHeight/CP.z/2,tx=clamp(CP.x,vw+130,CP.W-vw-130),ty=clamp(CP.y-175,vh+170,CP.H-vh-40),q=1-Math.exp(-dt*(CP.boot?4.2:99));CP.boot=1;CP.cx+=(tx-CP.cx)*q;CP.cy+=(ty-CP.cy)*q;
+  const vw=innerWidth/CP.z/2,vh=innerHeight/CP.z/2,tx=clamp(CP.x,vw+130,CP.W-vw-130),ty=clamp(CP.y-175,vh+170,CP.H-vh-40),q=1-Math.exp(-dt*(CP.boot?7:99));CP.boot=1;CP.cx+=(tx-CP.cx)*q;CP.cy+=(ty-CP.cy)*q;
   if(hubChar){hubChar.root.rotation.y=CP.face;if(hubChar.one==='Cheer')hubChar.one=null;const w=l>0?'Running_A':'Idle';if(hubChar.cur!==w)play(hubChar,w,.12);hubChar.mixer.update(dt)}
   // 粒子：營火、鐵匠鋪煙囪與火星、火盆、祭壇
   const lo=SAVE.fxl==='lo',P0=(o)=>{if(CP.pt.length<(lo?90:260))CP.pt.push(Object.assign({t:0,vx:0,vy:0,m:1,a:1},o))},ch=(r)=>Math.random()<r*dt*(lo?.45:1);
