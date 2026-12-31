@@ -5,7 +5,7 @@
 'use strict';
 const DH={m:null,hp:1,gh:1,xp:0,s:[{a:0,v:0},{a:0,v:0}],t:0,b:[],fl:0,H:112};
 const dhOn=()=>DK.on&&PT.on();
-function dhMake(){const orb=(k)=>h('div',{cls:'dhO '+k},h('canvas',{width:248,height:248}),h('i'),h('div',{cls:'tx'},h('b'),h('small')));return h('div',{cls:'dkH'},orb('hp'),h('div',{cls:'dhM'},h('div',{cls:'dhR'}),h('div',{cls:'dhP'})),orb('xp'))}
+function dhMake(){const orb=(k)=>h('div',{cls:'dhO '+k},h('canvas',{width:DH_W,height:DH_W}),h('i'),h('div',{cls:'tx'},h('b'),h('small')));return h('div',{cls:'dkH'},orb('hp'),h('div',{cls:'dhM'},h('div',{cls:'dhR'}),h('div',{cls:'dhP'})),orb('xp'))}
 /* 搬進操作台／搬回原位 */
 function dhPut(){const run=$('hud'),en=$('enHud');document.body.classList.toggle('dkhud',dhOn());for(const[root,ids,row]of[[run,['actBtns'],'perkRow'],[en,['enUlt','enDash'],'enRow']]){if(!root)continue;let d=root.querySelector(':scope>.dkH');
     if(dhOn()){if(!d){d=dhMake();root.append(d)}const p=d.querySelector('.dhP'),r=d.querySelector('.dhR');const R=$(row);if(R&&R.parentNode!==r){R.__home=R.__home||[R.parentNode,R.nextSibling];r.append(R)}for(const k of ids){const e=$(k);if(e&&e.parentNode!==p){e.__home=e.__home||[e.parentNode,e.nextSibling];p.append(e)}}d.classList.toggle('dg',!!(root===en&&EN&&EN.dg))}
@@ -16,23 +16,26 @@ function dhPut(){const run=$('hud'),en=$('enHud');document.body.classList.toggle
 
 /* ================= 兩顆球 ================= */
 function dhVal(){if(G.mode==='run'&&RUN)return{hp:RUN.hp,max:RUN.maxHp,xp:RUN.xp/RUN.need,lv:RUN.rlv,sh:RUN.shield||0};if(G.mode==='endless'&&EN&&!EN.dg)return{hp:EN.hp,max:EN.max,xp:EN.xp/EN.need,lv:EN.lvl};return null}
-function dhLiq(c,k,gh,C,s,t,warn){const W=248,R=W/2-3,x=c.getContext('2d');x.clearRect(0,0,W,W);x.save();x.beginPath();x.arc(W/2,W/2,R,0,TAU);x.clip();let g=x.createRadialGradient(W/2,W*.42,8,W/2,W/2,R);g.addColorStop(0,'#1b1f1e');g.addColorStop(1,'#050706');x.fillStyle=g;x.fillRect(0,0,W,W);
-  const Y=q=>W-3-(W-6)*q,surf=(q,ph,am)=>{const y=Y(q);x.beginPath();x.moveTo(0,W);for(let i=0;i<=W;i+=8)x.lineTo(i,y+Math.sin(i*.034+t*2.1+ph)*am+Math.sin(i*.071-t*3.1+ph)*am*.45+(i-W/2)*s.a*.5);x.lineTo(W,W);x.closePath()};
-  if(gh>k+.004){surf(gh,1,3);x.fillStyle=C[3];x.fill()}
-  if(k>.002){surf(k,2.2,5);x.fillStyle=C[2];x.fill();surf(k-.012,0,5);g=x.createLinearGradient(0,Y(k),0,W);g.addColorStop(0,C[0]);g.addColorStop(.45,C[1]);g.addColorStop(1,C[2]);x.fillStyle=g;x.fill();
-    x.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const p=(t*(.1+i*.017)+i*.37)%1,yy=W-p*(W*k),r=2+i%3*1.6;if(yy<Y(k)+8)continue;x.globalAlpha=.3*(1-p);x.fillStyle=C[0];x.beginPath();x.arc(W*(.22+.56*((i*.618)%1))+Math.sin(t*2+i)*7,yy,r,0,TAU);x.fill()}
-    // 翻攪的光
-    for(let i=0;i<3;i++){const a=t*(.35+i*.13)+i*2.1,px=W/2+Math.cos(a)*W*.22,py=W-(W*k)*(.42+.18*Math.sin(a*1.4));g=x.createRadialGradient(px,py,0,px,py,W*.3);g.addColorStop(0,C[0]+'55');g.addColorStop(1,C[0]+'00');x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,Y(k),W,W)}}
-  x.globalCompositeOperation='lighter';x.globalAlpha=1;if(warn){x.fillStyle=`rgba(255,40,20,${.16+.16*Math.sin(t*8)})`;x.fillRect(0,0,W,W)}if(DH.fl>0&&C===DH_C.hp){x.fillStyle=`rgba(255,220,200,${DH.fl})`;x.fillRect(0,0,W,W)}
-  // 玻璃：上方反光、邊緣暗圈
-  g=x.createRadialGradient(W*.36,W*.24,2,W*.36,W*.24,W*.34);g.addColorStop(0,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,W);x.globalCompositeOperation='source-over';g=x.createRadialGradient(W/2,W/2,R*.62,W/2,W/2,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.72)');x.fillStyle=g;x.fillRect(0,0,W,W);x.restore()}
+/* v1.41.1：底、玻璃、液體先烤成圖，每次只貼圖，不再即時算漸層 */
+const DH_W=160,DH_B={};
+function dhBake(C){const W=DH_W,mk=(w,hh,f)=>{const c=document.createElement('canvas');c.width=w;c.height=hh;f(c.getContext('2d'));return c},rg=(x,a,b,c,d,e,f,st)=>{const g=x.createRadialGradient(a,b,c,d,e,f);st.forEach(q=>g.addColorStop(q[0],q[1]));return g};
+  // 液面：左右各多留一段給平移用，波形可無縫接續
+  const wave=(col,am)=>mk(W*2,W+16,x=>{x.beginPath();x.moveTo(0,W+16);for(let i=0;i<=W*2;i+=2)x.lineTo(i,8+Math.sin(i/W*TAU)*am+Math.sin(i/W*TAU*2+1)*am*.4);x.lineTo(W*2,W+16);x.closePath();const g=x.createLinearGradient(0,0,0,W);col.forEach((c,i)=>g.addColorStop(i/Math.max(1,col.length-1),c));x.fillStyle=g;x.fill()});
+  return{back:mk(W,W,x=>{x.fillStyle=rg(x,W/2,W*.42,4,W/2,W/2,W/2,[[0,'#1b1f1e'],[1,'#050706']]);x.fillRect(0,0,W,W)}),ghost:wave([C[3],C[3]],2),dark:wave([C[2],C[2]],3.4),liq:wave([C[0],C[1],C[2]],3.4),
+    glow:mk(W,W,x=>{x.fillStyle=rg(x,W/2,W/2,0,W/2,W/2,W*.32,[[0,C[0]+'77'],[1,C[0]+'00']]);x.fillRect(0,0,W,W)}),
+    glass:mk(W,W,x=>{x.fillStyle=rg(x,W/2,W/2,W*.3,W/2,W/2,W/2,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.72)']]);x.fillRect(0,0,W,W);x.fillStyle=rg(x,W*.36,W*.24,1,W*.36,W*.24,W*.34,[[0,'rgba(255,255,255,.38)'],[1,'rgba(255,255,255,0)']]);x.fillRect(0,0,W,W)})}}
+function dhLiq(c,k,gh,C,s,t,warn){const W=DH_W,B=DH_B[C[1]]||(DH_B[C[1]]=dhBake(C)),x=c.__x||(c.__x=c.getContext('2d'));x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(B.back,0,0);
+  const lay=(im,q,sp,o)=>{const off=((t*sp+o)%1+1)%1*W;x.setTransform(1,s.a*.5,0,1,0,W-W*q-8-s.a*W*.25);x.drawImage(im,off,0,W,W+16,0,0,W,W+16)};
+  if(gh>k+.004)lay(B.ghost,gh,.22,.3);if(k>.002){lay(B.dark,k+.012,-.26,.5);lay(B.liq,k,.34,0);x.setTransform(1,0,0,1,0,0);if(k>.12){x.globalCompositeOperation='lighter';x.drawImage(B.glow,Math.cos(t*.5)*W*.18,W-W*k*.5-W/2+Math.sin(t*.7)*6)}}
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';if(warn){x.fillStyle=`rgba(255,40,20,${.16+.16*Math.sin(t*8)})`;x.fillRect(0,0,W,W)}if(DH.fl>0&&C===DH_C.hp){x.fillStyle=`rgba(255,220,200,${DH.fl})`;x.fillRect(0,0,W,W)}x.globalCompositeOperation='source-over';x.drawImage(B.glass,0,0)}
 const DH_C={hp:['#ff7a55','#c81f1c','#5c0a10','#ffd9a0'],xp:['#8fe6ff','#2d86cf','#0d2c66','#c8f4ff']};
 function dhUpd(dt){if(!dhOn())return;const v=dhVal();if(!v){DH.m=null;return}const root=G.mode==='run'?$('hud'):$('enHud');let d=root&&root.querySelector(':scope>.dkH');if(!d||G.mode==='endless'&&$('enUlt')&&!d.contains($('enUlt'))){dhPut();d=root&&root.querySelector(':scope>.dkH')}if(!d)return;
   const hp=clamp(v.hp/v.max,0,1),xp=clamp(v.xp,0,1);if(DH.m!==G.mode){DH.m=G.mode;DH.hp=DH.gh=hp;DH.xp=xp;DH.k0=hp}DH.t+=dt;
   if(hp<DH.k0-.004){DH.fl=Math.min(.55,.15+(DH.k0-hp)*2);DH.s[0].v+=(Math.random()<.5?-1:1)*(1.2+(DH.k0-hp)*9)}DH.k0=hp;DH.fl=Math.max(0,DH.fl-dt*2);DH.hp+=(hp-DH.hp)*Math.min(1,dt*14);DH.gh=Math.max(DH.hp,DH.gh-dt*(DH.gh-DH.hp>.3?.7:.35));if(xp<DH.xp-.2){DH.xp=0;DH.s[1].v+=2.5}DH.xp+=(xp-DH.xp)*Math.min(1,dt*9);
   const mv=G.mode==='run'?(joy.x||0):(EN.mvx||0)/6;for(const s of DH.s){s.v+=(-s.a*46-s.v*2.6-mv*1.1)*dt;s.a+=s.v*dt;s.a=clamp(s.a,-.5,.5)}
-  if((DH.f=(DH.f||0)^1)&&SAVE.fxl==='lo')return;const[a,b]=d.querySelectorAll('canvas');dhLiq(a,DH.hp,DH.gh,DH_C.hp,DH.s[0],DH.t,hp<.3);dhLiq(b,DH.xp,0,DH_C.xp,DH.s[1],DH.t+9);
-  const T=d.querySelectorAll('.tx'),A=String(Math.ceil(v.hp)),B=String(Math.round(v.max));if(T[0].__k!==A+B){T[0].__k=A+B;T[0].children[0].textContent=v.hp>99999?fmt(Math.ceil(v.hp)):A;T[0].children[1].textContent=v.max>99999?fmt(v.max):B}const L='Lv '+v.lv;if(T[1].__k!==L){T[1].__k=L;T[1].children[0].textContent=v.lv;T[1].children[1].textContent='等級'}}
+  // 兩顆球輪流畫，合計每秒約 40 次（精簡 16 次）；剛受傷時血球優先
+  if((DH.w=(DH.w||0)-dt)<=0){DH.w=SAVE.fxl==='lo'?.06:.025;DH.f=DH.fl>.05?0:(DH.f||0)^1;const cv=d.__cv||(d.__cv=d.querySelectorAll('canvas'));DH.f?dhLiq(cv[1],DH.xp,0,DH_C.xp,DH.s[1],DH.t+9):dhLiq(cv[0],DH.hp,DH.gh,DH_C.hp,DH.s[0],DH.t,hp<.3)}
+  const T=d.__tx||(d.__tx=d.querySelectorAll('.tx')),A=String(Math.ceil(v.hp)),B=String(Math.round(v.max));if(T[0].__k!==A+B){T[0].__k=A+B;T[0].children[0].textContent=v.hp>99999?fmt(Math.ceil(v.hp)):A;T[0].children[1].textContent=v.max>99999?fmt(v.max):B}const L='Lv '+v.lv;if(T[1].__k!==L){T[1].__k=L;T[1].children[0].textContent=v.lv;T[1].children[1].textContent='等級'}}
 {const f=updWorld;updWorld=function(dt){f(dt);dhUpd(dt)}}
 
 /* ================= 技能說明：滑鼠移上去 ================= */
