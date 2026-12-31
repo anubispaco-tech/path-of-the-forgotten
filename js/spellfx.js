@@ -11,11 +11,11 @@ const spMat=(col,own)=>{const mk=()=>new T.MeshBasicMaterial({map:PT.tex.fxspell
 const spAdd=q=>{if(SPL.Q.length>30)spDrop(SPL.Q.shift());scene.add(q.m);q.t=0;SPL.Q.push(q);spStep(q,0);return q};
 const spDrop=q=>{scene.remove(q.m);q.m.material.dispose()};
 /* 直立爆發：row 0 冰刺、1 熔岩、2 落雷、3 魂火 */
-function spUp(row,x,z,size,o){if(!spOn())return null;o=o||{};const m=new T.Mesh(spCell(row,o.f0||0),spMat(o.tint,true));m.renderOrder=3;return spAdd({up:1,row,x,z,size,o,m,dur:o.dur||.55})}
+function spUp(row,x,z,size,o){if(!spOn())return null;o=o||{};const m=new T.Mesh(o.cell?o.cell(0):spCell(row,o.f0||0),o.mat||spMat(o.tint,true));m.renderOrder=3;return spAdd({up:1,row,x,z,size,o,m,dur:o.dur||.55})}
 /* 貼地法陣：w 轉速、s0→1 展開、at 跟著誰、stop() 回傳真就收掉 */
 function spFlat(k,x,z,size,o){if(!spOn())return null;o=o||{};const m=new T.Mesh(spCirc(k),spMat(o.tint,true));m.renderOrder=o.ro==null?.8:o.ro;m.rotation.y=Math.random()*TAU;return spAdd({k,x,z,size,o,m,dur:o.dur||.6})}
 function spStep(q,dt){const o=q.o,k=Math.min(1,q.t/q.dur),x=o.at?o.at.x:q.x,z=o.at?o.at.z:q.z;
-  if(q.up){const n=o.fr?o.fr(k):k<.13?0:k<.3?1:k<.7?2:3,s=q.size*(o.sc?o.sc(k):1);if(n!==q.n){q.n=n;q.m.geometry=spCell(q.row,n)}q.m.position.set(x,.03,z+SP_Y[q.row]*s*1.45);q.m.scale.set(s,s*upK,1);q.m.material.opacity=k>.75?(1-k)/.25:1}
+  if(q.up){const n=o.fr?o.fr(k):k<.13?0:k<.3?1:k<.7?2:3,s=q.size*(o.sc?o.sc(k):1);if(n!==q.n){q.n=n;q.m.geometry=o.cell?o.cell(n):spCell(q.row,n)}q.m.position.set(x,.03,z+(o.by||SP_Y[q.row]||0)*s*1.45);q.m.scale.set(s,s*upK,1);q.m.material.opacity=k>.75?(1-k)/.25:1}
   else{const e=1-Math.pow(1-Math.min(1,k/(o.grow||.35)),3),s=q.size*((o.s0==null?.4:o.s0)+(1-(o.s0==null?.4:o.s0))*e);q.m.position.set(x,o.y||.07,z);q.m.scale.set(s,1,s);q.m.rotation.y+=dt*(o.w==null?1.6:o.w);q.m.material.opacity=(o.al||.95)*Math.min(1,q.t*9)*(k>.68?(1-k)/.32:1)}}
 function spUpd(dt){for(let i=SPL.Q.length-1;i>=0;i--){const q=SPL.Q[i],o=q.o;q.t+=dt;if(q.t>=q.dur||o.at&&(o.at.dead||o.stop&&o.stop())){spDrop(q);SPL.Q.splice(i,1)}else spStep(q,dt)}}
 {const f=stageAssets;stageAssets=function(st){const L=f(st);if(PT.on())L.push('paint:fxspell');return L}}

@@ -65,7 +65,7 @@ function updCarts(dt){for(let i=carts.length-1;i>=0;i--){const c=carts[i];c.g.po
 /* ================= 投彈：d.lob 的怪與首領招式 bombs ================= */
 const bombs=[];
 function throwBomb(e,x,z,r,mult,dur){x=clamp(x,-HX+.8,HX-.8);z=clamp(z,-HZ+.8,HZ-.8);const m=new T.Group(),b=new T.Mesh(GEO.sph,M('#2a2430'));b.scale.setScalar(.5);m.add(b);const f=glow('#ffb03a',.9,m,.9);f.position.y=.3;m.position.set(e.x,1.6,e.z);scene.add(m);const o={m,x0:e.x,z0:e.z,x,z,t:0,dur};bombs.push(o);
-  tele('circle',x,z,{r,col:'#ff8a3a'},dur,()=>{if(!RUN)return;if(e.boss)burst({circ:[[x,z,r]],pal:'fire',st:1,h:3.2,cr:.55});else{ringFx(x,z,r+.3,'#ffa53a',.35);if(PT.on())ptFx('hit',x,z,r*2.4,{y:.9,dur:.35})}emit(x,.4,z,'#ff8a3a',e.boss?8:16,4,.5,{up:2.5,gr:6});lightFlash(x,z,'#ff8a3a',2);if(typeof sfx==='function')sfx('boom',1.15);if(Math.hypot(P.x-x,P.z-z)<r+.2)hurtP(e.dmg*mult,e)})}
+  tele('circle',x,z,{r,col:'#ff8a3a'},dur,()=>{if(!RUN)return;if(bfxBoom(x,z,r))ringFx(x,z,r+.2,'#ffa53a',.3);else if(e.boss)burst({circ:[[x,z,r]],pal:'fire',st:1,h:3.2,cr:.55});else{ringFx(x,z,r+.3,'#ffa53a',.35);if(PT.on())ptFx('hit',x,z,r*2.4,{y:.9,dur:.35})}emit(x,.4,z,'#ff8a3a',e.boss?8:16,4,.5,{up:2.5,gr:6});lightFlash(x,z,'#ff8a3a',2);if(typeof sfx==='function')sfx('boom',1.15);if(Math.hypot(P.x-x,P.z-z)<r+.2)hurtP(e.dmg*mult,e)})}
 function updBombs(dt){for(let i=bombs.length-1;i>=0;i--){const o=bombs[i];o.t+=dt;const k=o.t/o.dur;if(k>=1){scene.remove(o.m);bombs.splice(i,1);continue}o.m.position.set(lerp(o.x0,o.x,k),1.6*(1-k)+Math.sin(k*Math.PI)*3.6+.2,lerp(o.z0,o.z,k));o.m.rotation.x+=dt*9}}
 const _bsShoot=eshoot;
 eshoot=function(e,a,sp,col,dmg,big){if(e.d.lob&&!e.boss){throwBomb(e,P.x+rnd(-.8,.8),P.z+rnd(-.8,.8),e.elite?2:1.5,1.25,1.05);return}return _bsShoot(e,a,sp,col,dmg,big)};
