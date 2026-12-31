@@ -22,13 +22,14 @@ addEventListener('resize',()=>setTimeout(scTabs,160));
 let gaSel=0,gaDir=0;
 {const f=renderGacha;renderGacha=function(){f();const box=$('tabGacha');box.classList.remove('sc');if(!scOn())return;const B=[...box.querySelectorAll(':scope>.box')];if(!B.length)return;const n=D.BOXES.length;gaSel=clamp(gaSel,0,n-1);const bx=D.BOXES[gaSel],el=B[gaSel],lock=el.classList.contains('lock');
   const go=k=>{k=clamp(k,0,n-1);if(k===gaSel)return;gaDir=k>gaSel?1:-1;gaSel=k;if(typeof sfx==='function')sfx('step');renderGacha()};
-  const old=box.querySelector('.scW'),X=h('div',{cls:'gaX b-'+bx.id+(lock?' lk':'')},old||scAtm('summon',{n:16}),
+  const desk=DK.on,old=box.querySelector('.scW'),tot=bx.rates.reduce((s,r)=>s+r[1],0),st=[old||scAtm('summon',{n:16}),
     h('div',{cls:'gaHd'},h('h4',null,bx.n),h('p',null,lock?'首次通關第三章解鎖':bx.d)),
     h('div',{cls:'gaCh'+(gaDir?gaDir>0?' fr':' fl':'')},h('u'),h('i',{style:`background-image:url(${ptUrl('ch_'+bx.id)})`}),h('s')),
-    h('button',{type:'button',cls:'gaAr l','aria-label':'上一個箱子',disabled:!gaSel,on:{click:()=>go(gaSel-1)}}),h('button',{type:'button',cls:'gaAr r','aria-label':'下一個箱子',disabled:gaSel===n-1,on:{click:()=>go(gaSel+1)}}),
-    h('div',{cls:'gaPn'},...(bx.pity||[]).map(([k,m])=>{const c=bx.id==='soul'&&m>=4?SAVE.pity.soulL:SAVE.pity[bx.id==='rune'?'rune':'soul'];return h('div',{cls:'gaPt'},h('span',null,`再 ${Math.max(1,k-c)} 抽必出${bx.kind==='gear'?D.RARITY[m].n:m+' 階'}以上`),h('i',null,h('b',{style:`width:${clamp(c/k*100,0,100)}%`})))}),
+    h('button',{type:'button',cls:'gaAr l','aria-label':'上一個箱子',disabled:!gaSel,on:{click:()=>go(gaSel-1)}}),h('button',{type:'button',cls:'gaAr r','aria-label':'下一個箱子',disabled:gaSel===n-1,on:{click:()=>go(gaSel+1)}})],
+    pn=h('div',{cls:'gaPn'},...(bx.pity||[]).map(([k,m])=>{const c=bx.id==='soul'&&m>=4?SAVE.pity.soulL:SAVE.pity[bx.id==='rune'?'rune':'soul'];return h('div',{cls:'gaPt'},h('span',null,`再 ${Math.max(1,k-c)} 抽必出${bx.kind==='gear'?D.RARITY[m].n:m+' 階'}以上`),h('i',null,h('b',{style:`width:${clamp(c/k*100,0,100)}%`})))}),
       el.querySelector('.bxB'),h('div',{cls:'gaLk'},el.querySelector('.link'),h('button',{type:'button',cls:'link',on:{click:()=>toast('魂晶來自首次通關、每日任務、成就與魂晶礦坑')}},'魂晶怎麼拿'))),
-    h('div',{cls:'gaSl'},...D.BOXES.map((q,i)=>h('button',{type:'button',cls:(i===gaSel?'on':'')+(q.unlock&&!unlocked(q.unlock)?' lk':''),'aria-label':q.n,on:{click:()=>go(i)}},h('i',{style:`background-image:url(${ptUrl('ch_'+q.id)})`}),h('b',null,q.n)))));gaDir=0;
+    sl=h('div',{cls:'gaSl'},...D.BOXES.map((q,i)=>h('button',{type:'button',cls:(i===gaSel?'on':'')+(q.unlock&&!unlocked(q.unlock)?' lk':''),'aria-label':q.n,on:{click:()=>go(i)}},h('i',{style:`background-image:url(${ptUrl('ch_'+q.id)})`}),h('b',null,q.n)))),
+    X=desk?h('div',{cls:'gaX gaD b-'+bx.id+(lock?' lk':'')},h('div',{cls:'gaSt'},...st),h('div',{cls:'gaRt'},sl,h('div',{cls:'gaRa'},h('b',null,'機率'),...bx.rates.map(([t,w])=>h('div',{style:`--c:${bx.kind==='gear'?D.RARITY[t].col:'#8fa8ff'};--w:${w/tot*100}%`},h('span',null,bx.kind==='gear'?D.RARITY[t].n:D.RUNE_TIERS[t-1]+'（'+t+' 階）'),h('i'),h('em',null,(w/tot*100).toFixed(1)+'%')))),pn)):h('div',{cls:'gaX b-'+bx.id+(lock?' lk':'')},...st,pn,sl);gaDir=0;
   let x0=null,y0;X.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});X.addEventListener('pointerup',e=>{if(x0==null)return;const d=e.clientX-x0;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(e.clientY-y0)){SC.sup=performance.now();go(gaSel+(d<0?1:-1))}x0=null});X.addEventListener('pointercancel',()=>{x0=null});X.addEventListener('click',e=>{if(performance.now()-(SC.sup||-999)<60){e.stopPropagation();e.preventDefault()}},true);
   box.replaceChildren(X);box.classList.add('sc')}}
 /* 抽之前：箱子震動、爆光，再出結果 */
@@ -37,8 +38,11 @@ let gaSel=0,gaDir=0;
 const SCN={want:null};
 function scWin(t,o={}){SCN.want=t;const m=$('modal'),b=$('modalBox');m.classList.add('scn');m.dataset.sc=t;const cur=m.querySelector(':scope>.scW:not(.pass)');if(!cur||cur.dataset.t!==t){const w=scAtm(t,o);if(cur){cur.classList.add('pass');setTimeout(()=>cur.remove(),760);m.insertBefore(w,cur)}else m.insertBefore(w,b)}
   b.querySelectorAll('.btn.gold').forEach(x=>x.classList.replace('gold','pri'));
-  const bk=[...b.querySelectorAll('.btn')].find(x=>x.textContent==='關閉');if(bk){const r=bk.closest('.row');b.prepend(h('button',{type:'button',cls:'scBk','aria-label':'返回',on:{click:()=>bk.click()}},h('span',null,'返回')));if(r&&r.children.length===1)r.hidden=true}}
-function scWinOff(){queueMicrotask(()=>{if(SCN.want)return;const m=$('modal');m.classList.remove('scn');m.querySelectorAll(':scope>.scW').forEach(e=>e.remove())})}
+  const bk=[...b.querySelectorAll('.btn')].find(x=>x.textContent==='關閉');if(bk){const r=bk.closest('.row');b.prepend(h('button',{type:'button',cls:'scBk','aria-label':'返回',on:{click:()=>bk.click()}},h('span',null,'返回')));if(r&&r.children.length===1)r.hidden=true}
+  if(DK.on&&!b.querySelector('.scR')){ // 電腦版：右半部自己捲動，不會蓋到石框
+    const ar=b.querySelector('.arenaC');if(ar){const c=ar.querySelector(':scope>.ch'),t=ar.querySelector(':scope>h4');b.prepend(h('div',{cls:'resHead'},c?h('small',null,c.textContent):null,t?h('h2',null,t.textContent):null));c&&c.remove();t&&t.remove()}
+    const R=h('div',{cls:'scR'},h('div',{cls:'scRi'},...[...b.children].filter(e=>!e.matches('.scBk,.resHead'))));b.append(R)}}
+function scWinOff(){queueMicrotask(()=>{if(SCN.want)return;const m=$('modal');m.classList.remove('scn');delete m.dataset.sc;m.querySelectorAll(':scope>.scW').forEach(e=>e.remove())})}
 {const f=showModal;showModal=function(...k){SCN.want=null;const r=f(...k);scWinOff();return r}}
 {const f=closeModal;closeModal=function(){SCN.want=null;const r=f();scWinOff();return r}}
 const scnOn=()=>PT.on()&&!$('modal').hidden;
@@ -48,3 +52,5 @@ const scnOn=()=>PT.on()&&!$('modal').hidden;
 {const f=regionModal;regionModal=function(id){f(id);if(id==='ar'&&scnOn()&&arOpen()){const W=arCard();scWin('colo',{boss:W.boss[W.boss.length-1]});$('modalBox').querySelector('.ptBan')&&$('modalBox').querySelector('.ptBan').classList.remove('ptBan')}}}
 /* 標題頁：霧與磷火 */
 {const t=$('title');if(t)t.prepend(scAtm('',{tint:'g',fx:'g',n:14,cls:'ttl'}))}
+/* 圖片載入瞬間失敗（網路不穩）：隔一下自動重試，最多 3 次，不留破圖 */
+addEventListener('error',e=>{const t=e.target;if(!t||!t.getAttribute||!/^(img|image)$/i.test(t.tagName))return;const k=t.hasAttribute('href')?'href':'src',u=t.getAttribute(k),n=+(t.dataset.re||0);if(!u||n>2||/^(data|blob):/.test(u))return;t.dataset.re=n+1;setTimeout(()=>{if(t.isConnected)t.setAttribute(k,u.split('#')[0].replace(/[?&]re=\d/,'')+'?re='+(n+1))},500*(n+1))},true);

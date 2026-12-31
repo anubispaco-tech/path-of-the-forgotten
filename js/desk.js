@@ -14,6 +14,8 @@ function dkSplit(id,fn,cols){if(!DK.on)return;const box=$(id);if(box.querySelect
   renderStages=w(renderStages,()=>dkSplit('tabStage',c=>c.matches('.wldSeg,.worldMap')));
   renderGear=w(renderGear,()=>{if(!$('tabGear').classList.contains('full'))dkSplit('tabGear',(c,i,K)=>{const t=K.findIndex((q,j)=>j>0&&q.matches('.tabTitle'));return t<0||i<t})});
   renderLook=w(renderLook,()=>dkSplit('tabLook',(c,i,K)=>{const t=K.findIndex((q,j)=>j>0&&q.matches('.tabTitle'));return t<0||i<t}));
+  // 天賦：左邊整棵樹，右邊點數、說明、里程碑、巔峰
+  {const f=renderTal;renderTal=function(){const b=$('tabTal'),y=b.scrollTop;f();dkSplit('tabTal',c=>c.matches('.tkTree'));if(DK.on)b.scrollTop=y}}
   renderQuests=w(renderQuests,()=>{if(!DK.on)return;const b=$('tabQuest');if(b.querySelector(':scope>.dkCols'))return;const d=h('div',{cls:'dkCols'});d.append(...b.children);b.append(d)})}
 /* ---------- 滑鼠：按住左鍵往游標走，右鍵放技能 ---------- */
 const dkPlay=()=>(G.mode==='run'||G.mode==='endless')&&!G.paused;
