@@ -10,14 +10,14 @@ body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inse
 #ui{padding:10px 12px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#1c2022;border-top:2px solid #3c4240}
 button{font:inherit;color:#e9e2d0;background:#33393a;border:2px solid #565d58;border-radius:4px;padding:8px 13px;min-height:42px;cursor:pointer}button.on{background:#d8ccae;color:#1c1712;border-color:#f4ead0}button:focus-visible{outline:3px solid #7fd6a0}
 button{white-space:nowrap}@media(max-width:600px){button{padding:8px 9px;font-size:15px}}
-.g{display:flex;gap:4px}.g+.g{margin-left:8px}
+.g{display:flex;gap:4px}#who{overflow-x:auto;max-width:100%;padding-bottom:4px}#who button{flex:none}.g+.g{margin-left:8px}
 </style></head><body>
 <div id="st"><div class="v" id="A"><b>現在</b></div><div class="v" id="B"><b>手繪拆件</b></div></div>
 <div id="ui"><div class="g" id="who"></div><div class="g" id="act"></div><div class="g" id="spd"></div></div>
-<script src="../lib/three.min.js"></script><script src="../data/paint_align.js"></script><script src="br_meta.js?v=1"></script><script src="bossrig.js?v=2"></script>
+<script src="../lib/three.min.js"></script><script src="../data/paint_align.js"></script><script src="../data/brig_meta.js?v=3"></script><script src="../js/bossrig.js?v=3"></script>
 <script>
 const T=THREE,$=i=>document.getElementById(i),L=new T.TextureLoader(),Q=new URLSearchParams(location.search);
-const WHO={warden:['葛雷文','crypt'],wyrm:['寒牙','frost']},ACT={auto:'輪播',idle:'待機',walk:'走路',swing:'揮擊',cast:'施法',hit:'受傷'};
+const WHO={warden:['葛雷文','crypt'],inquis:['瓦倫','abbey'],mushking:['蕈王','grove'],wyrm:['寒牙','frost'],demonR:['卡札','abyss'],demonB:['維薩','abyss'],hydra:['墨薩拉','swamp'],goblinking:['咕嚕達','goblin'],pharaoh:['安卡圖','desert'],stardragon:['賽勒斯','sky'],boneking:['奧德里安','throne'],magmaking:['伊格納斯','volc'],salamander:['薩拉曼','volc'],scarabqueen:['涅芙塔','dune'],sandwyrm:['塞提拉','dune'],tombking:['索爾維恩','trial']},ACT={auto:'輪播',idle:'待機',walk:'走路',swing:'揮擊',cast:'施法',hit:'受傷'};
 const tex=u=>{const t=L.load(u);t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t};
 const MT=(m,o)=>new T.MeshBasicMaterial(Object.assign({map:m,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide},o));
 function view(id){const el=$(id),r=new T.WebGLRenderer({alpha:true,antialias:true});el.append(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,2));const s=new T.Scene(),c=new T.OrthographicCamera(-1,1,1,-1,-10,10);return{el,r,s,c,fit(){const w=el.clientWidth,h=el.clientHeight;r.setSize(w,h,false);const k=Math.max(590/w,560/h);c.left=-w*k/2;c.right=w*k/2;c.bottom=-70;c.top=h*k-70;c.updateProjectionMatrix()}}}
@@ -30,7 +30,7 @@ let W=WHO[Q.get('b')]?Q.get('b'):'warden',mode=ACT[Q.get('a')]?Q.get('a'):'auto'
 function frameGeo(M,nx,ny){const g=new T.PlaneGeometry(1,1,nx,ny),n=g.attributes.uv.count;g.u0=Float32Array.from(g.attributes.uv.array);return g}
 function build(){for(const v of[VA,VB]){while(v.s.children.length)v.s.remove(v.s.children[0]);v.el.style.backgroundImage=`url(../assets/paint/sc_${WHO[W][1]}.webp)`;const s=new T.Mesh(new T.PlaneGeometry(330,70),MT(sht));s.position.y=14;s.renderOrder=-1;v.s.add(s);v.sh=s}
   const M=BR_M[W],ct=tex(`../assets/paint/c_${W}.webp`);O={m:new T.Mesh(frameGeo(M,1,1),MT(ct)),M};VA.s.add(O.m);
-  const g=brNew(T,W);N={g,M,m:new T.Mesh(g.geo,MT(tex(`br_${W}.webp?v=1`))),f:[0,1].map(()=>{const q=new T.Mesh(frameGeo(M,12,12),MT(ct));q.visible=false;return q}),p:[]};N.m.frustumCulled=false;VB.s.add(N.m,...N.f);for(const q of N.f)q.frustumCulled=false;
+  const g=brNew(T,W);N={g,M,m:new T.Mesh(g.geo,MT(tex(`../assets/paint/br_${W}.webp?v=3`))),f:[0,1].map(()=>{const q=new T.Mesh(frameGeo(M,12,12),MT(ct));q.visible=false;return q}),p:[]};N.m.frustumCulled=false;VB.s.add(N.m,...N.f);for(const q of N.f)q.frustumCulled=false;
   N.arc=arc();VB.s.add(N.arc)}
 function arc(){const n=26,V=[],U=[],I=[];for(let i=0;i<=n;i++){V.push(0,0,0,0,0,0);U.push(i/n,0,i/n,1);if(i<n)I.push(i*2,i*2+1,i*2+2,i*2+2,i*2+1,i*2+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);const c=document.createElement('canvas');c.width=128;c.height=32;const x=c.getContext('2d'),d=x.createImageData(128,32);for(let j=0;j<32;j++)for(let i=0;i<128;i++){const u=i/127,v=j/31,a=Math.pow(u,2.2)*Math.pow(Math.sin(Math.PI*Math.pow(v,1.7)),1.4),k=(j*128+i)*4,w=Math.pow(v,3);d.data[k]=d.data[k+1]=d.data[k+2]=150+105*w;d.data[k+3]=255*a}x.putImageData(d,0,0);const m=new T.Mesh(g,MT(new T.CanvasTexture(c),{blending:T.AdditiveBlending,color:W==='warden'?0x8dffa0:0x9fe4ff}));m.visible=false;m.frustumCulled=false;m.n=n;return m}
 function setArc(cx,cy,r,a0,a1,op){const m=N.arc,p=m.geometry.attributes.position;for(let i=0;i<=m.n;i++){const a=a0+(a1-a0)*i/m.n,k=i/m.n,r0=r*(1-.34*k);p.setXY(i*2,cx+Math.cos(a)*r0,cy+Math.sin(a)*r0*.86);p.setXY(i*2+1,cx+Math.cos(a)*r,cy+Math.sin(a)*r*.86)}p.needsUpdate=true;m.material.opacity=op;m.visible=op>.01}
@@ -38,7 +38,7 @@ function setF(m,M,f,fn){const g=m.geometry,u=g.attributes.uv,p=g.attributes.posi
 /* 共用劇本：兩邊吃同一個時間軸 */
 let S={t:0,mode:'idle',e:0};const LEN={idle:2.6,walk:3.2,swing:1.25,cast:1.5,hit:.5},SEQ=['idle','walk','swing','idle','cast','walk','swing','hit'];let si=0;
 /* 走路：真的往前走，到邊緣轉身，速度配合步幅，腳才不會滑 */
-const WK={warden:[35,36],wyrm:[84,84]};let wx=0,wd=1;function walkPos(){if(S.mode!=='walk'){wx=0;wd=1;return}const[v,r]=WK[W],q=(S.e*v)%(4*r);if(q<r){wx=q;wd=1}else if(q<3*r){wx=2*r-q;wd=-1}else{wx=q-4*r;wd=1}}
+const WK={};for(const k in WHO){const v=brStride(k)*5.2;WK[k]=[v,Math.min(84,Math.max(34,v))]}let wx=0,wd=1;function walkPos(){if(S.mode!=='walk'){wx=0;wd=1;return}const[v,r]=WK[W],q=(S.e*v)%(4*r);if(q<r){wx=q;wd=1}else if(q<3*r){wx=2*r-q;wd=-1}else{wx=q-4*r;wd=1}}
 function adv(d){LEN.walk=4*WK[W][1]/WK[W][0];S.t+=d;S.e+=d;const cur=S.mode;if(S.e>=LEN[cur]+(mode!=='auto'&&cur!=='idle'&&cur!=='walk'?0:0)){if(mode==='auto'){si=(si+1)%SEQ.length;S.mode=SEQ[si];S.e=0}else if(mode==='idle'||mode==='walk'){S.mode=mode}else{if(cur==='idle'){S.mode=mode;S.e=0}else{S.mode='idle';S.e=LEN.idle-.7}}}
   if(mode==='idle'||mode==='walk')S.mode=mode}
 const al=(M,f)=>((window.POF_ALIGN||{})['c_'+W]||[0,0,0,0,0,0])[f]*M.w;
@@ -61,9 +61,9 @@ function drawNew(d){const M=N.M,run=S.mode==='walk';mv+=((run?1:0)-mv)*Math.min(
   // 刀光：揮下的瞬間
   if(a==='swing'){const T0=(p-.45)*LEN.swing;if(T0>-.03&&T0<.3){const k=brC((T0+.03)/.13,0,1),e=brE(k);W==='warden'?setArc(26,170,205,2.35-2.8*brS(T0,.05,.27),2.35-2.8*e,1-brS(T0,.14,.3)):setArc(84,150,185,2-2.4*brS(T0,.05,.27),2-2.5*e,(1-brS(T0,.14,.3))*.8)}else N.arc.visible=false;
     if(p>=.45&&!N.boom){N.boom=1;shake=1;const[x,y,c]=W==='warden'?[148,26,[0x7dff8a,0xd8ffc0]]:[150,40,[0x9fe4ff,0xffffff]];for(let i=0;i<26;i++)part(x+(Math.random()-.5)*70,y+Math.random()*26,(Math.random()-.4)*420,80+Math.random()*330,.35+Math.random()*.45,10+Math.random()*18,c[i&1],700,0,.7);for(let i=0;i<10;i++)part(x-60+Math.random()*120,14,(Math.random()-.5)*160,20+Math.random()*40,.7,70,W==='wyrm'?0x5d7486:0x554c44,0,1)}if(p<.4)N.boom=0}else{N.arc.visible=false;N.boom=0}
-  if(a==='cast'&&p>.26&&p<.78){if(W==='wyrm'){for(let i=0;i<2;i++)part(196,268+Math.random()*20,320+Math.random()*260,30+(Math.random()-.5)*120,.5,40+Math.random()*50,Math.random()<.5?0x3f9fe8:0x7fc8f0,-60,0,.4)}else if(Math.random()<.7){const s=Math.random()<.5;part(s?-60+Math.random()*40:84+Math.random()*20,s?300:320,(Math.random()-.5)*50,90+Math.random()*110,.6,24+Math.random()*28,0x67ff7e,-40)}}
+  if(a==='cast'&&p>.26&&p<.78){if(W==='wyrm'){for(let i=0;i<2;i++)part(196,268+Math.random()*20,320+Math.random()*260,30+(Math.random()-.5)*120,.5,40+Math.random()*50,Math.random()<.5?0x3f9fe8:0x7fc8f0,-60,0,.4)}else if(W==='warden'&&Math.random()<.7){const s=Math.random()<.5;part(s?-60+Math.random()*40:84+Math.random()*20,s?300:320,(Math.random()-.5)*50,90+Math.random()*110,.6,24+Math.random()*28,0x67ff7e,-40)}}
   // 平時的氣息
-  if(!a&&!run&&Math.random()<d*(W==='wyrm'?14:9)){W==='wyrm'?part(170+Math.random()*10,196+Math.random()*12,30+Math.random()*30,8+Math.random()*18,1,16+Math.random()*16,0x8fd6ff,-10,0,.35):part(-10+Math.random()*40,150+Math.random()*50,(Math.random()-.5)*14,24+Math.random()*30,.9,12+Math.random()*14,0x59f77a,-10,0,.4)}
+  if(!a&&!run&&Math.random()<d*(W==='wyrm'?14:9)){/wyrm|stardragon|salamander|hydra/.test(W)?W==='wyrm'&&part(170+Math.random()*10,196+Math.random()*12,30+Math.random()*30,8+Math.random()*18,1,16+Math.random()*16,0x8fd6ff,-10,0,.35):W==='warden'&&part(-10+Math.random()*40,150+Math.random()*50,(Math.random()-.5)*14,24+Math.random()*30,.9,12+Math.random()*14,0x59f77a,-10,0,.4)}
   for(let i=N.p.length-1;i>=0;i--){const q=N.p[i];q.t+=d;if(q.t>=q.l){VB.s.remove(q.m);q.m.material.dispose();N.p.splice(i,1);continue}q.vy-=q.g*d;q.m.position.x+=q.vx*d;q.m.position.y=Math.max(6,q.m.position.y+q.vy*d);const k=q.t/q.l;q.m.material.opacity=q.a*(1-k);q.m.scale.setScalar(q.s*(q.k?1+k*1.4:1-k*.4))}
   shake=Math.max(0,shake-d*4);VB.s.position.x=Math.sin(S.t*70)*shake*7;VB.s.position.y=Math.cos(S.t*83)*shake*5;VB.sh.position.x=wx}
 const pg=new T.PlaneGeometry(1,1);function part(x,y,vx,vy,l,s,c,g,k,a){if(N.p.length>150)return;const m=new T.Mesh(pg,MT(dott,{color:c,blending:k?T.NormalBlending:T.AdditiveBlending}));m.position.set(x,y,0);m.renderOrder=3;VB.s.add(m);N.p.push({m,vx,vy,l,s,g,k,t:0,a:a||(k?.5:.9)})}
@@ -71,6 +71,6 @@ let last=0,cpu=0,fr=0;function step(d){d*=sp;adv(d);walkPos();if(S.mode==='hit'&
 function loop(n){requestAnimationFrame(loop);const d=Math.min(.05,(n-last)/1000);last=n;if(!window.__hold)step(d)}
 function btns(id,o,get,set){$(id).replaceChildren(...Object.entries(o).map(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{set(k);ui()};b.classList.toggle('on',String(get())===k);b.setAttribute('aria-pressed',String(get())===k);return b}))}
 function go(m){mode=m;S.e=0;if(m==='auto'){si=0;S.mode='idle'}else S.mode=m}
-function ui(){btns('who',{warden:'葛雷文',wyrm:'寒牙'},()=>W,k=>{W=k;build()});btns('act',ACT,()=>mode,go);btns('spd',{1:'正常',0.3:'慢動作'},()=>sp,k=>sp=+k)}
+function ui(){btns('who',Object.fromEntries(Object.entries(WHO).map(([k,v])=>[k,v[0]])),()=>W,k=>{W=k;build();go(mode)});btns('act',ACT,()=>mode,go);btns('spd',{1:'正常',0.3:'慢動作'},()=>sp,k=>sp=+k)}
 build();ui();go(mode);fit();requestAnimationFrame(loop);
 </script></body></html>
