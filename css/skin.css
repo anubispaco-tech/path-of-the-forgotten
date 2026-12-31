@@ -406,3 +406,27 @@ body.paint .perkRow{padding-top:9px}
 /* 首領血條同一套質感 */
 body.paint #bossBar .bb,#enBoss .bb{height:15px;border-radius:0;background:linear-gradient(#050302,#1d0c0a);box-shadow:0 0 0 2px #171a19,0 0 0 4px #626a66,0 0 0 5px #0a0c0b,0 4px 5px 4px #0007}
 body.paint #bossBar .bb i,#enBH{background:linear-gradient(#ffe0ae 0 8%,#ffffff2b 9% 34%,#0000 35% 66%,#2a100480),url(../assets/paint/fog_r.webp) 0 50%/220px 36px,linear-gradient(#e07a2c,#a8401a 55%,#6d1f0c)!important}
+
+/* ================= v1.33.0 裝備特效（js/gleam.js） ================= */
+#gfx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}#gfx[hidden]{display:none}
+/* 傳說、神話：火沿著石框燒（循環動圖 uk_fire4／5） */
+.it.q4::before,.it.q5::before,.itemCard.q4::before,.itemCard.q5::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:url(../assets/paint/uk_fire4.webp) 50%/100% 100% no-repeat}
+.it.q5::before,.itemCard.q5::before{background-image:url(../assets/paint/uk_fire5.webp)}
+.it em,.it .dl,.it.eq::after,.it .rdot{z-index:2}
+.itemCard{position:relative}.itemCard.q4::before,.itemCard.q5::before{inset:auto;left:50%;top:0;width:108px;height:108px;margin:-12px 0 0 -54px}
+body.paint .slot.q4 .gi{background-image:url(../assets/paint/uk_fire4.webp),url(../assets/paint/uk_slot4.webp)!important}body.paint .slot.q5 .gi{background-image:url(../assets/paint/uk_fire5.webp),url(../assets/paint/uk_slot5.webp)!important}
+body.fxlo .it::before,body.fxlo .itemCard::before{display:none}body.fxlo.paint .slot.q4 .gi{background-image:url(../assets/paint/uk_slot4.webp)!important}body.fxlo.paint .slot.q5 .gi{background-image:url(../assets/paint/uk_slot5.webp)!important}
+/* 合成台 */
+.gfM{position:relative;height:210px;margin:2px 0 4px}.gfM .it{position:absolute;left:50%;top:50%;width:82px;height:82px;margin:-41px 0 0 -41px}
+.gfS{--a:calc(var(--i)*120deg - 90deg);transform:rotate(var(--a)) translateX(70px) rotate(calc(var(--a)*-1))}
+.gfM.go .gfS{animation:gfIn .76s cubic-bezier(.5,0,.9,.5) forwards}
+@keyframes gfIn{0%{transform:rotate(var(--a)) translateX(70px) rotate(calc(var(--a)*-1))}25%{transform:rotate(calc(var(--a) - 14deg)) translateX(84px) rotate(calc(var(--a)*-1 + 14deg));filter:brightness(1.2)}100%{transform:rotate(calc(var(--a) + 300deg)) translateX(0) rotate(calc(var(--a)*-1 - 300deg)) scale(.55);filter:brightness(3)}}
+.gfM .gfR{width:118px;height:118px;margin:-59px 0 0 -59px;opacity:0}.gfM.done .gfS{display:none}.gfM.done .gfR{opacity:1;animation:gfOut .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gfOut{0%{transform:scale(.4);filter:brightness(4)}60%{filter:brightness(1.5)}100%{transform:none;filter:none}}
+.gfI{text-align:center;display:flex;flex-direction:column;gap:3px;margin-bottom:8px;transition:opacity .3s}.gfI b{font:400 21px var(--fd);text-shadow:0 2px 0 #000}.gfI small{font-size:13px;color:var(--mute)}.gfG{margin-bottom:8px;transition:opacity .3s .15s}
+.gfOn .gfI,.gfOn .gfG{opacity:0}
+.gfA .loot svg{overflow:visible}.gfA .loot b{font-family:var(--fd);font-weight:400;font-size:19px;color:#f3e2b8}
+.gfBig{position:fixed;z-index:91;pointer-events:none;font:400 74px/1 var(--fd);color:#fff6d8;text-shadow:0 3px 0 #3a1c06,0 0 22px var(--c),0 0 46px var(--c);animation:gfBig 1.25s cubic-bezier(.2,.9,.3,1) both}
+@keyframes gfBig{0%{transform:translate(-50%,-50%) scale(2.6);opacity:0}16%{transform:translate(-50%,-50%) scale(.92);opacity:1}26%{transform:translate(-50%,-50%) scale(1.04)}70%{transform:translate(-50%,-62%);opacity:1}100%{transform:translate(-50%,-105%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.it::before,.itemCard::before{display:none!important}}
+body.paint .gfM .it{padding:12px}body.paint .gfM .gfR{padding:18px}.gfM .it svg{width:100%!important;height:100%!important}

@@ -70,7 +70,7 @@ function autoUpModal(){const p=autoUpPlan();if(!p.n){toast('金幣或骨片不�
     h('div',{cls:'resLoot'},...p.items.map(x=>h('div',{cls:'loot'},svg(gearIc(x.it)),h('span',null,x.it.n),h('b',null,`+${x.from} → +${x.up}`)))),
     h('div',{cls:'lkNote'},h('p',null,`花費：金幣 ${fmt(p.gold)}、骨片 ${fmt(p.sh)}（剩 ${fmt(SAVE.gold-p.gold)} / ${fmt(SAVE.shards-p.sh)}）`),h('p',null,'優先強化等級最低的裝備，讓 5 件平均成長。')),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{
-      for(const x of p.items){track('up',x.up-x.it.up);x.it.up=x.up}SAVE.gold-=p.gold;SAVE.shards-=p.sh;save();tel('autoup',{n:p.n,gold:p.gold,sh:p.sh});closeModal();renderHub();toast(`強化完成：共 ${p.n} 次`)}}},'確認強化')))}
+      for(const x of p.items){track('up',x.up-x.it.up);x.it.up=x.up}SAVE.gold-=p.gold;SAVE.shards-=p.sh;save();tel('autoup',{n:p.n,gold:p.gold,sh:p.sh});renderHub();gfAuto(p.items,p.n)}}},'確認強化')))}
 function mergeGroups(){const g={};for(const it of SAVE.inv){if(it.r>=5)continue;const k=it.slot+'|'+it.base+'|'+it.r;(g[k]=g[k]||[]).push(it)}return Object.values(g).filter(a=>a.length>=3)}
 function mergeOne(list){const eqIds=Object.values(SAVE.eq);list=list.slice().sort((a,b)=>(eqIds.includes(b.id)?1:0)-(eqIds.includes(a.id)?1:0)||b.up-a.up||b.lv-a.lv);const[base,...rest]=list.slice(0,3);
   let refund=0;for(const x of rest){refund+=x.up*2;for(const r of x.sock||[])if(r)SAVE.runes.push(r);SAVE.inv=SAVE.inv.filter(i=>i!==x)}
@@ -190,9 +190,9 @@ function itemModal(it){const r=D.RARITY[it.r],g=gearStats(it),eq=SAVE.eq[it.slot
   showModal(h('div',{cls:'itemCard',style:'--rc:'+r.col},svg(gearIc(it),'gi'),h('h2',null,it.n+(it.up?' +'+it.up:'')),h('div',{cls:'r'},`${r.n}，${D.SLOTS[it.slot].n}，物品等級 ${it.lv}，強化上限 +${r.cap}`),
     h('div',{cls:'st'},...statLine(g).map((s,i)=>h('div',null,s,!maxUp?h('b',null,'  →  '+(statLine(g2)[i]||'').split('+')[1]):null))),fx?h('div',{cls:'fx'},'✦ '+fx.d):null,cmpTable(it),socks,
     h('div',{cls:'cost'},maxUp?'已強化至上限':'強化需要：',maxUp?null:h('span',{cls:SAVE.gold<c.gold?'no':''},`金幣 ${c.gold}`),maxUp?null:'，',maxUp?null:h('span',{cls:SAVE.shards<c.sh?'no':''},`骨片 ${c.sh}`))),
-    h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',disabled:!can,on:{click:()=>{SAVE.gold-=c.gold;SAVE.shards-=c.sh;it.up++;track('up');save();renderHub();itemModal(it);toast('強化成功')}}},'強化'),
+    h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',disabled:!can,on:{click:()=>{SAVE.gold-=c.gold;SAVE.shards-=c.sh;it.up++;track('up');save();renderHub();itemModal(it);gfForge(it,it.up-1)}}},'強化'),
       h('button',{type:'button',cls:'btn pri',disabled:eq,on:{click:()=>{const m=equipIt(it);save();closeModal();rebuildHero();renderHub();toast(m||'已裝備「'+it.n+'」')}}},eq?'裝備中':'裝備')),
-    h('div',{cls:'row'},h('button',{type:'button',cls:'btn',disabled:!canMerge,on:{click:()=>{const b=mergeOne(same.includes(it)?[it,...same.filter(x=>x!==it)]:same);save();rebuildHero();renderHub();itemModal(b);toast(`合成成功：${D.RARITY[b.r].n} ${b.n}，裝等 ${b.lv}`)}}},(it.r>=5?'淬鍊':'合成')+`：3 件${mergeNeed(it.r)}（${same.length} / 3）`)),
+    h('div',{cls:'row'},h('button',{type:'button',cls:'btn',disabled:!canMerge,on:{click:()=>{const b=mergeOne(same.includes(it)?[it,...same.filter(x=>x!==it)]:same);save();rebuildHero();renderHub();gfMerge(GF.last)}}},(it.r>=5?'淬鍊':'合成')+`：3 件${mergeNeed(it.r)}（${same.length} / 3）`)),
     h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',disabled:eq,on:{click:()=>{const gain=dismantleGain(it);for(const s of it.sock)if(s)SAVE.runes.push(s);SAVE.inv=SAVE.inv.filter(x=>x!==it);SAVE.shards+=gain;save();closeModal();renderHub();toast(`分解獲得骨片 ×${gain}`)}}},eq?'裝備中無法分解':`分解（骨片 +${dismantleGain(it)}）`),h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉')))}
 function runePicker(it,idx){if(!SAVE.runes.length){toast('沒有可用的符文：打符文祭壇或開符文箱');return}
   const list=SAVE.runes.slice().sort((a,b)=>b.t-a.t||a.sys.localeCompare(b.sys));

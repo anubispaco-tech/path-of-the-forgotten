@@ -27,7 +27,7 @@ function mergeModal(){const G=mergeGroups();if(!G.length){toast('沒有可以合
   showModal(h('div',{cls:'resHead'},h('h2',null,'三件合一')),
     h('div',{cls:'resLoot'},...Object.keys(cnt).map(r=>{const a=D.RARITY[r],b=D.RARITY[+r+1];return h('div',{cls:'loot'},h('span',null,h('em',{style:'font-style:normal;color:'+a.col},a.n),' ×3 → ',b?h('em',{style:'font-style:normal;color:'+b.col},b.n):'淬鍊，裝等 +4'),h('b',null,`${cnt[r]} 次`))})),
     h('div',{cls:'lkNote'},h('p',null,'稀有以下：同欄位、同稀有度就能合。史詩以上：還要同名。'),h('p',null,'成品取三件中最高的裝等再 +1，並保留最高的強化。身上的裝備會留在身上，被吃掉的符文會退回。'),h('p',null,'合出來的可能會再接著往上合。')),
-    h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{const n=mergeAll();closeModal();rebuildHero();renderHub();toast(`合成了 ${n} 次`)}}},'開始合成')))}
+    h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'取消'),h('button',{type:'button',cls:'btn gold',on:{click:()=>{gfMergeAll()}}},'開始合成')))}
 
 /* ================= 清理背包 ================= */
 let cleanMax=2;

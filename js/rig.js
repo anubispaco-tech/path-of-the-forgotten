@@ -74,7 +74,7 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   // 身體：腰以下分段擺動
   const s=bk?'b_':'f_';x.save();body();{const r=M[s+'body'],cut=Math.min(r[3],288-r[5]);x.drawImage(im,r[0],r[1],r[2],cut,r[4],r[5],r[2],cut);for(let y=cut;y<r[3];y+=5){const hh=Math.min(5,r[3]-y),z=Math.pow((y-cut)/80,1.4),dx=sg*z*(sway*(5*sin(ph-.8-y*.02+R.t*1.6)+run*6)-lean*.5);x.drawImage(im,r[0],r[1]+y,r[2],hh,r[4]+dx-z*run*2,r[5]+y,r[2]+z*run*4,hh+.7)}}x.restore();
   const armF=()=>{x.save();body();rot(bk?244:352,222,sg*af);part(s+'armf');x.restore()},armW=()=>{const px=bk?340:250,py=225,fx=bk?400:199,fy=228;
-      if(wc){const a=sg*aw,q=BT(px+(fx-px)*Math.cos(a)-(fy-py)*sin(a),py+(fx-px)*sin(a)+(fy-py)*Math.cos(a)),wa=sg*(tilt*.5+aw*.55-wi.a+st);x.save();x.translate(q[0],q[1]);x.rotate(wa);x.scale(sg*wsx,1);x.drawImage(wc,-wi.gx,-wi.gy,wi.w,wi.h);x.restore();R.tip=[q[0]+sin(wa)*wi.top*.82,q[1]-Math.cos(wa)*wi.top*.82]}
+      if(wc){const a=sg*aw,q=BT(px+(fx-px)*Math.cos(a)-(fy-py)*sin(a),py+(fx-px)*sin(a)+(fy-py)*Math.cos(a)),wa=sg*(tilt*.5+aw*.55-wi.a+st);x.save();x.translate(q[0],q[1]);x.rotate(wa);x.scale(sg*wsx,1);x.drawImage(wc,-wi.gx,-wi.gy,wi.w,wi.h);x.restore();R.tip=[q[0]+sin(wa)*wi.top*.82,q[1]-Math.cos(wa)*wi.top*.82];if(wi.kind!=='staff'&&wi.kind!=='bow'){const o=BT(px,py),T=R.tr||(R.tr=[]);if(R.trb!==bk){T.length=0;R.trb=bk}const na=[q[0]+sin(wa)*wi.top,q[1]-Math.cos(wa)*wi.top],la=T.length?T[T.length-1].a:null;if(p<1&&p>.12&&p<.42&&(!la||Math.hypot(na[0]-la[0],na[1]-la[1])>14))T.push({t:R.t,o,a:[q[0]+sin(wa)*wi.top,q[1]-Math.cos(wa)*wi.top],b:[q[0]+sin(wa)*wi.top*.3,q[1]-Math.cos(wa)*wi.top*.3]});if(T.length&&R.t-T[T.length-1].t>.2||p<.12)T.length=0}}
       x.save();body();rot(px,py,sg*aw);part(s+'armw');x.restore()},front=p<1&&p>.02||cheer;
   if(!bk||af<.6)armF();if(!front)armW();
   x.save();body();if(!front)part(s+'collar');x.restore();if(bk)back();
@@ -83,7 +83,15 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   x.save();body();if(bk){}else if(front)part(s+'collar');x.restore();if(front)armW();
   // 描邊：剪影往四個方向各貼一次（比每格算陰影省）
   const o=R.sil,y=o.getContext('2d');y.globalCompositeOperation='copy';y.drawImage(cv,0,0);y.globalCompositeOperation='source-in';y.fillStyle=L.ag||'#a79cd8';y.fillRect(0,0,o.width,o.height);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-over';x.globalAlpha=.8;for(const[a,b]of[[1.7,0],[-1.7,0],[0,1.7],[0,-1.7]])x.drawImage(o,a,b);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  if(R.tr&&R.tr.length>1&&SAVE.fxl!=='lo')rgSlash(x,R,L);
   R.tex.needsUpdate=true}
+/* 刀光：記住最近幾格的刀尖與刀身，沿著肩膀的弧線補間成一片光（畫在描邊之後，才不會被描到） */
+function rgSlash(x,R,L){const S=RG_S,Q=R.tr,pt=(o,p)=>{const a=p[0]-o[0],b=p[1]-o[1];return[Math.atan2(b,a),Math.hypot(a,b)]},P2=[];
+  for(let i=1;i<Q.length;i++){const A=Q[i-1],B=Q[i],a0=pt(A.o,A.a),a1=pt(B.o,B.a),b0=pt(A.o,A.b),b1=pt(B.o,B.b),fx=(u,v)=>{let d=v-u;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d},da=fx(a0[0],a1[0]),db=fx(b0[0],b1[0]);for(let k=i>1?1:0;k<=14;k++){const u=k/14,q=a0[0]+da*u,w=b0[0]+db*u,r=a0[1]+(a1[1]-a0[1])*u,s=b0[1]+(b1[1]-b0[1])*u,ox=A.o[0]+(B.o[0]-A.o[0])*u,oy=A.o[1]+(B.o[1]-A.o[1])*u;P2.push([ox+Math.cos(q)*r,oy+Math.sin(q)*r,ox+Math.cos(w)*s,oy+Math.sin(w)*s])}}
+  const n=P2.length,end=P2[n-1],st=P2[0];if(Math.hypot(end[0]-st[0],end[1]-st[1])<24)return;x.save();x.setTransform(S.K,0,0,S.K,0,0);x.translate(S.X,S.Y);x.globalCompositeOperation='source-over';const ag=Math.min(1,(R.t-Q[Q.length-1].t)/.2),age=1-ag*ag,LN=[0];for(let i=1;i<n;i++)LN.push(LN[i-1]+Math.hypot(P2[i][0]-P2[i-1][0],P2[i][1]-P2[i-1][1]));const c=L.wg||(R.wi.gl)||'#cfd8d4',m=L.wg||R.wi.gl?.8:.5;
+  /* 月牙：頭寬尾尖，外緣最亮、往肩膀方向淡出；整片一次填滿，不會有接縫 */
+  const o=Q[Q.length-1].o,R1=Math.max(...P2.map(p=>Math.hypot(p[0]-o[0],p[1]-o[1]))),cres=(w,al,g)=>{x.beginPath();P2.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));for(let i=n-1;i>=0;i--){const p=P2[i],u=LN[i]/LN[n-1],k=w*Math.pow(u,.8)*(u>.9?1-(u-.9)*3.5:1);x.lineTo(p[0]+(p[2]-p[0])*k,p[1]+(p[3]-p[1])*k)}x.closePath();x.globalAlpha=al*age;x.fillStyle=g;x.fill()};
+  const g=x.createRadialGradient(o[0],o[1],R1*.5,o[0],o[1],R1);g.addColorStop(0,c+'00');g.addColorStop(.55,c+'70');g.addColorStop(1,c);x.globalCompositeOperation='lighter';cres(1,m,g);x.globalCompositeOperation='source-over';cres(.12,Math.min(1,m*1.2),'#fffbe8');x.restore()}
 function rgLook(c){const L=EN&&EN.hero===c||EN&&!EN.hero&&G.mode==='endless'?enLook():dollLook();const k=JSON.stringify(L);if(k!==c.rig.k){c.rig.k=k;c.rig.L=L}c.rig.lt=.5}
 /* 換成拆件的面片；圖集到齊前先維持舊畫法 */
 function rgAttach(c){const S=RG_S,mk=()=>{const v=document.createElement('canvas');v.width=Math.round(S.W*S.K);v.height=Math.round(S.H*S.K);return v},R=c.rig={cv:mk(),sil:mk(),t:Math.random()*5,ph:0,run:0,wp:Math.random()*6,ap:1,dash:0,lt:0,acc:1,k:'',on:0,ot:99};

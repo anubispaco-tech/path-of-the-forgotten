@@ -76,7 +76,7 @@ function waveCleared(){if(!RUN||!(RUN.state==='fight'||RUN.state==='ritual'))ret
   const wasRitual=RUN.state==='ritual';RUN.state='clear';for(const l of loot)l.mag=true;RUN.cleared++;track('room');tel('room',{type:RUN.type,t:Math.round(RUN.roomT||0),hp:telHp(),rlv:RUN.rlv,dmg:Math.round(RUN.dmgDone||0)});
   if(RUN.type==='boss'&&RUN.stage.type==='tower'){later(.6,towerSegClear);return}
   if(RUN.stage.type==='arena'){later(.8,arenaNext);return}
-  if(RUN.type==='boss'||(RUN.stage.type==='mat'&&RUN.roomN===RUN.total)){later(.6,()=>{RUN.state='won';banner('副本完成',RUN.stage.name,'#e2b84d');once(P.c,'Cheer');later(2.2,()=>endRun(true))});return}
+  if(RUN.type==='boss'||(RUN.stage.type==='mat'&&RUN.roomN===RUN.total)){later(.6,()=>{RUN.state='won';banner('副本完成',RUN.stage.name,'#e2b84d');once(P.c,'Cheer');RUN.pre=winGear();const bp=RUN.type==='boss'&&GF.bp||[P.x,P.z-2.5];gfLoot(RUN.pre,bp[0],bp[1]);later(RUN.pre.length?2.6:2.2,()=>endRun(true))});return}
   if(wasRitual){const ok=RUN.ritT>0;$('hudTimer').hidden=true;if(ok){banner('儀式完成','選擇一項傳說技能','#c38cff');RUN.cq.push('legend')}else banner('儀式結束','時間到了，祭壇沉寂了','#8a8090')}
   if(RUN.type==='elite')RUN.cq.push('elite');
   later(.7,()=>{processQueue();tryOpenDoor()})}
@@ -145,7 +145,7 @@ function openEvent(id){tel('event',{e:id});const ev=D.EVENTS.find(e=>e.id===id),
     const list=[];while(list.length<3&&own.length)list.push(own.splice(Math.floor(Math.random()*own.length),1)[0]);
     if(!list.length){box().append(h('button',{type:'button',cls:'pc',style:'--pc:#7df9ff',on:{click:()=>{closeChoice();healP(heal);openDoor()}}},h('div',{cls:'ic'},svg('heal')),h('b',null,'飲下泉水'),h('span',null,'沒有可以升級的技能，改為回復 50% 生命')));return}
     list.forEach(p=>box().append(perkCard(p,{click:()=>{closeChoice();applyPerk(p.id);ringFx(P.x,P.z,3,'#7df9ff',.6);openDoor()}})));$('perkFoot').append(leave());return}
-  if(id==='chest'){const pm=priceM(),g=Math.round(ri(25,45)*pm),s=ri(2,5),gear=Math.random()<.45?genGear(RUN.lv+ri(0,1),null,1,{diff:RUN.diff}):null;RUN.gold+=g;RUN.shards+=s;if(gear)RUN.chest.push(gear);
+  if(id==='chest'){const pm=priceM(),g=Math.round(ri(25,45)*pm),s=ri(2,5),gear=Math.random()<.45?genGear(RUN.lv+ri(0,1),null,1,{diff:RUN.diff}):null;RUN.gold+=g;RUN.shards+=s;if(gear){RUN.chest.push(gear);gfReveal('#perkCards .chestL',()=>gear.r,260,0)}
     openChoice(ev.n,'寶箱打開了');if(room.evo){room.evo.traverse(n=>{if(n.isMesh)n.material=tintMat(n.material,'#fff4c0')})}emit(SHRINE.x,1,SHRINE.z,'#ffd76a',40,4,.8,{up:3});
     const L=h('div',{cls:'chestL'},h('div',null,svg('gold'),`金幣 +${g}`),h('div',null,svg('shard'),`骨片 +${s}`),gear?h('div',{style:'color:'+D.RARITY[gear.r].col},svg(gearIc(gear)),`${D.RARITY[gear.r].n}，${gear.n}（通關或倒下都會帶回營地）`):null);
     box().append(L);$('perkFoot').append(leave('收下，繼續前進'));updHud();return}
@@ -155,13 +155,15 @@ function startRitual(){RUN.state='ritual';RUN.ritT=25;$('hudTimer').hidden=false
   const n=Math.max(8,RUN.roomN);RUN.waves=[genWaves(n,'battle')[0].map(g=>Object.assign(g,{aff:Math.max(.5,RUN.diff.affix)}))];const extra=RUN.waves[0];extra.push({k:RUN.stage.elite[0],n:1,elite:true});RUN.wave=0;later(.6,()=>{if(RUN&&RUN.state==='ritual')spawnWave()})}
 
 /* ================= 結算 ================= */
+/* 通關裝備：首領倒下時先決定好，場上掉的就是結算拿到的（RUN.pre） */
+function winGear(){const st=RUN.stage,rw=st.reward||{},df=RUN.diff,first=!SAVE.clear[st.id+(df.id==='n'?'':':'+df.id)],L=[];for(let i=0;i<(rw.gear||0)+(first?1:0);i++)L.push(genGear((df.gearLv||st.lv)+ri(0,2)+(df.id==='x'?3:df.id==='h'?1:0),null,first&&i===0?2:df.mythic?2:df.id==='h'?1:null,{diff:df}));return L}
 function endRun(win){if(!RUN||RUN.ended)return;RUN.ended=true;G.paused=true;$('perk').hidden=true;const st=RUN.stage,rw=st.reward||{},df=RUN.diff,total=RUN.total,done=win?total:RUN.cleared,b=RUN.base;
   const twr=st.type==='tower',key=st.id+(df.id==='n'?'':':'+df.id),first=!twr&&win&&!SAVE.clear[key],firstN=first&&df.id==='n',lvK=st.type==='mat'?1+(RUN.lv-st.lv)*.12:1,lm=df.loot;
   // 骨塔：只結算「已存入」的段落獎勵 + 局內撿到的，沒打完的段落不給通關獎勵
   const B=twr?RUN.tw.bank:null,xp=twr?Math.round(B.xp+RUN.kills):Math.round((win?rw.xp:rw.xp*.5*done/total)*lvK*(first?1.5:1)*(1+(lm-1)*.5)+RUN.kills);
   const gold=twr?Math.round((RUN.gold+B.gold)*b.goldM):Math.round((RUN.gold+(win?(rw.gold||0)*lvK:0))*b.goldM*lm),shards=twr?Math.round((RUN.shards+B.shards)*b.lootM):Math.round((RUN.shards+(win?(rw.shards||0)*lvK:0))*b.lootM*lm);
   const dust=twr?RUN.dust+B.dust:Math.round((RUN.dust+(win?(rw.dust||0)*lvK:0))*lm),crystals=twr?RUN.crystals+B.crystals:Math.round(RUN.crystals+(win?(rw.crystals||0)*lvK:0)+(firstN&&st.first?st.first.crystals:0));
-  const gear=RUN.chest.slice();if(twr)gear.push(...B.gear);else if(win)for(let i=0;i<(rw.gear||0)+(first?1:0);i++)gear.push(genGear((df.gearLv||st.lv)+ri(0,2)+(df.id==='x'?3:df.id==='h'?1:0),null,first&&i===0?2:df.mythic?2:df.id==='h'?1:null,{diff:df}));
+  const gear=RUN.chest.slice();if(twr)gear.push(...B.gear);else if(win)gear.push(...(RUN.pre||winGear()));
   const runes=[];if(win&&rw.rune)for(let i=0;i<rw.rune;i++)runes.push(genRune(wpick([[1,60],[2,30],[3,10]])));
   if(win&&!twr)SAVE.clear[key]=(SAVE.clear[key]||0)+1;SAVE.gold+=gold;SAVE.shards+=shards;SAVE.dust+=dust;SAVE.crystals+=crystals;for(const g of gear)addGear(g);for(const r of runes)SAVE.runes.push(r);
   SAVE.kills=(SAVE.kills||0)+RUN.kills;SAVE.run=null;
