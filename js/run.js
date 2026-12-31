@@ -130,26 +130,26 @@ function applyPerk(id,silent){if(id==='heal'){healP(Math.round(RUN.maxHp*.4));re
 function priceM(){return 1+(RUN.lv-1)*.25}
 function openEvent(id){tel('event',{e:id});const ev=D.EVENTS.find(e=>e.id===id),box=()=>$('perkCards'),leave=(txt)=>h('button',{type:'button',cls:'btn ghost',on:{click:()=>{closeChoice();openDoor()}}},txt||'離開');
   const heal=Math.round(RUN.maxHp*.5*(1+tal('t_heal')*.1)*(RUN.diff.heal||1));
-  if(id==='fire'){openChoice(ev.n,'在火邊稍作停留');
+  if(id==='fire'){openChoice('在火邊稍作停留',ev.n);
     box().append(h('button',{type:'button',cls:'pc',style:'--pc:#93d95e',on:{click:()=>{closeChoice();healP(heal);ringFx(P.x,P.z,3,'#93d95e',.6);openDoor()}}},h('div',{cls:'ic'},svg('heal')),h('b',null,'回復生命'),h('span',null,`回復 50% 最大生命`)),
       h('button',{type:'button',cls:'pc',style:'--pc:#c38cff',on:{click:()=>{showChoice({kind:'fire',sub:ev.n,title:'汲取營火的力量'});const done=()=>{if(RUN.choosing){later(.2,done);return}openDoor()};later(.2,done)}}},h('div',{cls:'ic'},svg('xp')),h('b',null,'汲取力量'),h('span',null,'從三項技能中選擇一項')));return}
-  if(id==='shop'){const pm=priceM(),stock=rollPerks(3,{}).filter(p=>p.id!=='heal').slice(0,3);const draw=()=>{openChoice(ev.n,'「金幣換力量，亡者也講規矩。」');$('perkSub').textContent=`${ev.n}，你有 ${RUN.gold} 金幣`;
+  if(id==='shop'){const pm=priceM(),stock=rollPerks(3,{}).filter(p=>p.id!=='heal').slice(0,3);const draw=()=>{openChoice(`「金幣換力量，亡者也講規矩。」你有 ${RUN.gold} 金幣`,ev.n);
       stock.forEach(p=>{const price=Math.round(D.SHOP.perk[RAR_ORDER[p.rar]]*pm);box().append(perkCard(p,{price,disabled:RUN.gold<price||p.sold,click:()=>{if(RUN.gold<price)return;RUN.gold-=price;p.sold=1;applyPerk(p.id);emit(P.x,1,P.z,'#e2b84d',20,3,.6,{up:2});draw()}}))});
       const pp=Math.round(D.SHOP.potion*pm),rp=Math.round(D.SHOP.reroll*pm);
-      $('perkFoot').append(h('button',{type:'button',cls:'btn',disabled:RUN.gold<pp||RUN.hp>=RUN.maxHp,on:{click:()=>{RUN.gold-=pp;healP(Math.round(RUN.maxHp*.35*(1+tal('t_heal')*.1)));draw()}}},`藥水（回復 35%）· ${pp} 金`),
+      $('perkFoot').append(h('button',{type:'button',cls:'btn',disabled:RUN.gold<pp||RUN.hp>=RUN.maxHp,on:{click:()=>{RUN.gold-=pp;healP(Math.round(RUN.maxHp*.35*(1+tal('t_heal')*.1)));draw()}}},`藥水，回復 35%，${pp} 金`),
         h('button',{type:'button',cls:'btn',disabled:RUN.gold<rp,on:{click:()=>{RUN.gold-=rp;RUN.rerolls++;toast('重抽次數 +1');draw()}}},`重抽 +1，${rp} 金`),leave());updHud()};draw();return}
-  if(id==='curse'){openChoice(ev.n,'力量的代價');const L=rollPerks(3,{onlyLegend:true});const free=D.CURSES.filter(c=>!RUN.curses.includes(c.id));
+  if(id==='curse'){openChoice('力量的代價',ev.n);const L=rollPerks(3,{onlyLegend:true});const free=D.CURSES.filter(c=>!RUN.curses.includes(c.id));
     if(!L.length||!free.length){box().append(h('div',{cls:'empty'},'祭壇已經沒有東西能給你了。'));$('perkFoot').append(leave());return}
     L.forEach(p=>{const c=pick(free);box().append(perkCard(p,{extra:'詛咒：'+c.n+'（'+c.d+'）',click:()=>{RUN.curses.push(c.id);closeChoice();applyPerk(p.id);ringFx(P.x,P.z,3.4,'#ff4a6a',.7);banner('詛咒',c.n+'：'+c.d,'#ff4a6a');openDoor()}}))});$('perkFoot').append(leave('不接受，離開'));return}
-  if(id==='well'){openChoice(ev.n,'讓一個技能再升一級');const own=Object.keys(RUN.perks).map(k=>D.PERKS.find(p=>p.id===k)).filter(p=>p&&p.max>1&&perk(p.id)<p.max);
+  if(id==='well'){openChoice('讓一個技能再升一級',ev.n);const own=Object.keys(RUN.perks).map(k=>D.PERKS.find(p=>p.id===k)).filter(p=>p&&p.max>1&&perk(p.id)<p.max);
     const list=[];while(list.length<3&&own.length)list.push(own.splice(Math.floor(Math.random()*own.length),1)[0]);
     if(!list.length){box().append(h('button',{type:'button',cls:'pc',style:'--pc:#7df9ff',on:{click:()=>{closeChoice();healP(heal);openDoor()}}},h('div',{cls:'ic'},svg('heal')),h('b',null,'飲下泉水'),h('span',null,'沒有可以升級的技能，改為回復 50% 生命')));return}
     list.forEach(p=>box().append(perkCard(p,{click:()=>{closeChoice();applyPerk(p.id);ringFx(P.x,P.z,3,'#7df9ff',.6);openDoor()}})));$('perkFoot').append(leave());return}
   if(id==='chest'){const pm=priceM(),g=Math.round(ri(25,45)*pm),s=ri(2,5),gear=Math.random()<.45?genGear(RUN.lv+ri(0,1),null,1,{diff:RUN.diff}):null;RUN.gold+=g;RUN.shards+=s;if(gear){RUN.chest.push(gear);gfReveal('#perkCards .chestL',()=>gear.r,260,0)}
-    openChoice(ev.n,'寶箱打開了');if(room.evo){room.evo.traverse(n=>{if(n.isMesh)n.material=tintMat(n.material,'#fff4c0')})}emit(SHRINE.x,1,SHRINE.z,'#ffd76a',40,4,.8,{up:3});
+    openChoice('寶箱打開了',ev.n);if(room.evo){room.evo.traverse(n=>{if(n.isMesh)n.material=tintMat(n.material,'#fff4c0')})}emit(SHRINE.x,1,SHRINE.z,'#ffd76a',40,4,.8,{up:3});
     const L=h('div',{cls:'chestL'},h('div',null,svg('gold'),`金幣 +${g}`),h('div',null,svg('shard'),`骨片 +${s}`),gear?h('div',{style:'color:'+D.RARITY[gear.r].col},svg(gearIc(gear)),`${D.RARITY[gear.r].n}，${gear.n}（通關或倒下都會帶回營地）`):null);
     box().append(L);$('perkFoot').append(leave('收下，繼續前進'));updHud();return}
-  if(id==='ritual'){openChoice(ev.n,'限時 25 秒擊敗所有敵人');box().append(h('div',{cls:'empty'},'成功可以選一項傳說技能；失敗則什麼都拿不到，但敵人還是要打倒。'));
+  if(id==='ritual'){openChoice('限時 25 秒擊敗所有敵人',ev.n);box().append(h('div',{cls:'empty'},'成功可以選一項傳說技能；失敗則什麼都拿不到，但敵人還是要打倒。'));
     $('perkFoot').append(h('button',{type:'button',cls:'btn pri',on:{click:()=>{closeChoice();startRitual()}}},'開始儀式'),leave('放棄，離開'));return}}
 function startRitual(){RUN.state='ritual';RUN.ritT=25;$('hudTimer').hidden=false;banner('儀式開始','25 秒內擊敗所有敵人','#c38cff');ringFx(SHRINE.x,SHRINE.z,5,'#c38cff',.7);
   const n=Math.max(8,RUN.roomN);RUN.waves=[genWaves(n,'battle')[0].map(g=>Object.assign(g,{aff:Math.max(.5,RUN.diff.affix)}))];const extra=RUN.waves[0];extra.push({k:RUN.stage.elite[0],n:1,elite:true});RUN.wave=0;later(.6,()=>{if(RUN&&RUN.state==='ritual')spawnWave()})}
