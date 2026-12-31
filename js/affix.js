@@ -44,10 +44,10 @@ function updBeams(dt){for(let i=beams.length-1;i>=0;i--){const b=beams[i];b.t+=d
 const AF_ACT={
   molten(e){puddle(e.x,e.z,.9,'#ff6a2a',2.8,{kind:'toxic',dmg:e.dmg*.32});return 1.1},
   frozen(e){for(let i=0;i<3;i++){const a=rnd(0,TAU),r=i?rnd(1.4,3):0,x=clamp(P.x+Math.sin(a)*r,-HX+1,HX-1),z=clamp(P.z+Math.cos(a)*r,-HZ+1,HZ-1);
-      tele('circle',x,z,{r:1.45,col:'#8fd8ff'},1.25,()=>{if(!RUN)return;ptFx('frost',x,z,3.6,{y:1,dur:.5})||ringFx(x,z,1.5,'#9fe6ff',.4);if(Math.hypot(P.x-x,P.z-z)<1.6){const h0=RUN.hp;hurtP(e.dmg*.8,e);if(RUN&&RUN.hp<h0){P.chill=1.6;floatTxt(P.x,2.3,P.z,'冰凍','#9fe6ff')}}})}return rnd(4.6,5.8)},
+      tele('circle',x,z,{r:1.45,col:'#8fd8ff'},1.25,()=>{if(!RUN)return;spIce(x,z)||ptFx('frost',x,z,3.6,{y:1,dur:.5})||ringFx(x,z,1.5,'#9fe6ff',.4);if(Math.hypot(P.x-x,P.z-z)<1.6){const h0=RUN.hp;hurtP(e.dmg*.8,e);if(RUN&&RUN.hp<h0){P.chill=1.6;floatTxt(P.x,2.3,P.z,'冰凍','#9fe6ff')}}})}return rnd(4.6,5.8)},
   arcane(e){if(beams.length>=3)return 2;afBeam(e);return rnd(7,8.5)},
-  magnet(e){const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<3||d>10)return .8;ringFx(P.x,P.z,1.4,'#c070ff',.5);floatTxt(P.x,2.3,P.z,'被吸引','#d8a0ff');e.pull=.55;return rnd(5,6.5)},
-  horn(e){let n=0;for(const o of enemies)if(o!==e&&!o.dead&&!o.boss&&Math.hypot(o.x-e.x,o.z-e.z)<5.5){o.hornT=2.6;n++}if(n)ringFx(e.x,e.z,5.5,'#ffd04a',.6);return 2.4},
+  magnet(e){const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<3||d>10)return .8;spOn()||ringFx(P.x,P.z,1.4,'#c070ff',.5);floatTxt(P.x,2.3,P.z,'被吸引','#d8a0ff');e.pull=.55;return rnd(5,6.5)},
+  horn(e){let n=0;for(const o of enemies)if(o!==e&&!o.dead&&!o.boss&&Math.hypot(o.x-e.x,o.z-e.z)<5.5){o.hornT=2.6;n++}if(n&&!spOn())ringFx(e.x,e.z,5.5,'#ffd04a',.6);return 2.4},
   storm(){return 99},vampire(){return 99}};
 const _afUpd=updEnemies;
 updEnemies=function(dt){for(const e of enemies)if(e.hornT>0){e.hornT-=dt;if(!e.dead){e.haste*=1.4;e.hornOn=1}}
@@ -61,15 +61,15 @@ updEnemies=function(dt){for(const e of enemies)if(e.hornT>0){e.hornT-=dt;if(!e.d
   updBeams(dt)};
 /* 雷擊：挨打時向四周噴電；嗜血：打到你會回血 */
 const _afHit=hitEnemy;
-hitEnemy=function(e,b,a,col,o){_afHit(e,b,a,col,o);if(e&&!e.dead&&e.aff.includes('storm')&&G.time>(e.stT||0)&&!(o&&o.src==='dot')&&fighting()){e.stT=G.time+2;const r=rnd(0,TAU);for(let i=0;i<4;i++)eshoot(e,r+i*TAU/4,3.6,'#8fb4ff',e.dmg*.6);ptFx('elec',e.x,e.z,2.6,{y:1,dur:.3})}};
+hitEnemy=function(e,b,a,col,o){_afHit(e,b,a,col,o);if(e&&!e.dead&&e.aff.includes('storm')&&G.time>(e.stT||0)&&!(o&&o.src==='dot')&&fighting()){e.stT=G.time+2;const r=rnd(0,TAU);for(let i=0;i<4;i++)eshoot(e,r+i*TAU/4,3.6,'#8fb4ff',e.dmg*.6);spOn()||ptFx('elec',e.x,e.z,2.6,{y:1,dur:.3})}};
 const _afHurt=hurtP;
-hurtP=function(d,s,dot){const h0=RUN&&RUN.hp;_afHurt(d,s,dot);if(RUN&&RUN.hp<h0&&s&&s.aff&&!s.dead&&s.aff.includes('vampire')){s.hp=Math.min(s.max,s.hp+s.max*.2);floatTxt(s.x,2.4,s.z,'吸血','#ff5a5a');ringFx(s.x,s.z,1.6,'#ff3a4a',.4)}};
+hurtP=function(d,s,dot){const h0=RUN&&RUN.hp;_afHurt(d,s,dot);if(RUN&&RUN.hp<h0&&s&&s.aff&&!s.dead&&s.aff.includes('vampire')){s.hp=Math.min(s.max,s.hp+s.max*.2);floatTxt(s.x,2.4,s.z,'吸血','#ff5a5a');spOn()||ringFx(s.x,s.z,1.6,'#ff3a4a',.4)}};
 const _afPlayer=updPlayer;
 updPlayer=function(dt){if(!(P.chill>0))return _afPlayer(dt);P.chill-=dt;const v=RUN.st.spd;RUN.st.spd=v*.5;if(Math.random()<.3)emit(P.x,.8,P.z,'#bfe8ff',1,.6,.4);_afPlayer(dt);RUN.st.spd=v};
 /* 熔火死亡爆炸；勇者多掉東西 */
 const _afKill=killEnemy;
 killEnemy=function(e,src){const was=!e.dead;_afKill(e,src);if(!was||!e.dead||!RUN)return;const x=e.x,z=e.z;
-  if(e.aff.includes('molten')&&fighting())tele('circle',x,z,{r:1.9,col:'#ff7a2a'},1,()=>{if(!RUN)return;ptFx('fireX',x,z,4.4,{y:1,dur:.5})||ringFx(x,z,2,'#ff7a2a',.4);if(Math.hypot(P.x-x,P.z-z)<2.05)hurtP(e.dmg*1.1,e)});
+  if(e.aff.includes('molten')&&fighting())tele('circle',x,z,{r:1.9,col:'#ff7a2a'},1,()=>{if(!RUN)return;spLava(x,z)||ptFx('fireX',x,z,4.4,{y:1,dur:.5})||ringFx(x,z,2,'#ff7a2a',.4);if(Math.hypot(P.x-x,P.z-z)<2.05)hurtP(e.dmg*1.1,e)});
   if(e.champ&&!e.small){for(let i=0;i<2;i++)dropLoot('xp',x,z,(e.d.xp||1)*1.5/(RUN.diff.count||1));for(let i=0;i<4;i++)dropLoot('gold',x,z,1+Math.floor((RUN.lv-1)*.3));if(Math.random()<.3)dropLoot('shard',x,z,1)}};
 
 /* ================= 圖鑑（任務頁下方） ================= */
