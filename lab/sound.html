@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="../icons/icon-192.png"><title>音效試聽</title>
+<style>
+*{box-sizing:border-box}html{background:#15181a;color:#e9e2d0;font:17px/1.6 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:760px;padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{margin:0;font-size:28px;line-height:1.25}h2{margin:34px 0 4px;font-size:21px}p{margin:4px 0 12px;color:#b9b19c}
+button{font:inherit;color:#1c1712;background:#d8ccae;border:0;border-bottom:3px solid #8f8468;border-radius:5px;min-height:46px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px);border-bottom-width:1px}button:focus-visible,audio:focus-visible{outline:3px solid #7fd6a0;outline-offset:2px}
+.r{display:grid;grid-template-columns:1fr auto;gap:8px;margin:7px 0}.r .p{padding:7px 14px;text-align:left;font-weight:700}.r .p small{display:block;font-weight:400;font-size:14px;line-height:1.4;color:#4c4433}.r .p.hit{background:#f3e7c4}
+.r .n{min-width:76px;color:#cfc6b0;background:#2b3031;border-bottom-color:#171a1b;font-size:15px}.r .n[aria-pressed=true]{background:#9c332a;color:#fff;border-bottom-color:#5c1712}
+audio{width:100%;height:46px;margin:2px 0 12px}.m{margin:14px 0 0;font-weight:700}
+#w{display:grid;gap:10px}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}.seg button{padding:4px 2px;font-size:15px;background:#2b3031;color:#cfc6b0;border-bottom-color:#171a1b}.seg button[aria-pressed=true]{background:#d8ccae;color:#1c1712;border-bottom-color:#8f8468}
+#go{width:100%;font-weight:700;font-size:18px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#0d0f10;border-top:2px solid #33393a;display:flex;gap:10px;align-items:center;justify-content:center}#bar span{flex:0 1 420px;font-size:15px;color:#cfc6b0}#bar button{padding:6px 16px;flex:none}#bar button:disabled{opacity:.4}
+</style></head><body>
+<h1>音效試聽</h1><p>建議戴耳機，或把手機音量開大。不滿意的按「要改」，最後複製清單貼給我。</p>
+<h2>先聽實戰</h2><p>自動玩家實際打出來的紀錄，音樂與音效的比例和遊戲裡一樣。</p>
+<div class="m">王座之間，打到首領倒下</div><audio controls preload="none" src="demo_run.mp3"></audio>
+<div class="m">無邊際，守護派清怪與首領戰</div><audio controls preload="none" src="demo_en.mp3"></audio>
+<h2>第十一章的曲子</h2><p>低沉合唱、鐘聲、水聲。慢板行進，分三段慢慢疊上去。</p><audio controls preload="none" loop src="../assets/audio/bgm_drown.mp3"></audio>
+<h2>自己配一下打擊</h2><p>遊戲裡每一下＝武器的聲音＋怪物材質的聲音。</p><div id="w"></div><div id="L"></div>
+<div id="bar"><span id="s">載入聲音中…</span><button id="c" disabled>複製清單</button></div>
+<script src="../data/sfx_meta.js"></script>
+<script>
+const $=i=>document.getElementById(i),G=[
+['武器','每種四個變化，連按會輪流播',{w_chop:['刀、斧'],w_blunt:['戰鎚','守護派'],w_scy:['鐮刀','影刃派'],w_arrow:['箭'],w_magic:['法杖'],crit:['爆擊','疊在打擊上面'],s_swing:['揮空'],s_bow:['拉弓'],s_cast:['施法起手']}],
+['怪物倒下','',{k_bone:['骷髏散架'],k_armor:['盔甲落地'],k_stone:['魔像崩塌'],k_flesh:['獸人、哥布林'],k_slime:['史萊姆、蕈類'],k_ghost:['幽魂'],elitek:['菁英']}],
+['法術','跟著畫面上的特效走',{fire:['火'],ice:['冰'],bolt:['落雷'],zap:['電弧'],poison:['毒'],water:['水柱、浪'],splash:['水花'],holy:['聖光'],shadow:['暗影'],soul:['魂火'],star:['星光、秘法'],sand:['風沙'],erupt:['岩漿噴發'],scream:['女妖尖嘯'],suck:['磁吸'],drain:['吸血'],warhorn:['號令戰吼'],heal:['大量回血']}],
+['砸地與爆炸','',{slam:['重擊震地'],bomb:['炸彈'],fuse:['丟炸彈的引信'],charge:['怪物蓄力'],launch:['怪物發射']}],
+['首領','',{bs_land:['登場落地'],r_undead:['吼聲','不死族：葛雷文、奧德里安、瑪蕾娜…'],r_beast:['吼聲','巨獸：寒牙、墨薩拉、賽勒斯…'],r_demon:['吼聲','惡魔：卡札、維薩、咕嚕達…'],bs_phase:['轉階段'],dread:['不祥預兆','首領出現前、大招前'],bs_die:['首領倒下']}],
+['主角','',{hurt:['受傷'],dash:['閃招']}]];
+const MT={m_bone:'骨頭',m_armor:'盔甲',m_stone:'石頭',m_flesh:'血肉',m_slime:'黏液',m_ghost:'幽魂'},WP={w_chop:'刀斧',w_blunt:'戰鎚',w_scy:'鐮刀',w_arrow:'箭',w_magic:'法杖'};
+let C,B,t0=0,last={},pick={w:'w_blunt',m:'m_bone'},bad=new Set();
+const data=fetch('../assets/audio/sfx1.mp3').then(r=>r.arrayBuffer());data.then(()=>{$('s').textContent='點一下就會播'},()=>{$('s').textContent='聲音載入失敗，請重新整理'});
+async function init(){if(!C){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}C=new(window.AudioContext||webkitAudioContext)()}if(C.state!=='running')C.resume();if(!B){const a=await data;if(!B){B=await new Promise((y,n)=>C.decodeAudioData(a.slice(0),y,n));const d=B.getChannelData(0);let m=0,k=0;for(let i=0;i<B.sampleRate*.24;i++)if(Math.abs(d[i])>m){m=Math.abs(d[i]);k=i}t0=k/B.sampleRate}}}
+async function play(n,v,dl){await init();const L=SND_M[n];let i=Math.floor(Math.random()*L.length);if(i===last[n])i=(i+1)%L.length;last[n]=i;const s=C.createBufferSource(),g=C.createGain();s.buffer=B;s.playbackRate.value=.96+Math.random()*.08;g.gain.value=v==null?.8:v;s.connect(g);g.connect(C.destination);s.start(C.currentTime+(dl||0),t0+L[i][0],L[i][1])}
+const el=(t,o,...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
+const upd=()=>{$('s').textContent=bad.size?'要改 '+bad.size+' 個':'點一下就會播';$('c').disabled=!bad.size};
+const mark=(k,n)=>{const b=el('button',{className:'n',textContent:'要改'});b.setAttribute('aria-pressed',false);b.setAttribute('aria-label',n+' 要改');b.onclick=()=>{bad.has(n)?bad.delete(n):bad.add(n);b.setAttribute('aria-pressed',bad.has(n));upd()};return b};
+const seg=(O,k)=>{const d=el('div',{className:'seg'});for(const q in O){const b=el('button',{textContent:O[q]});b.setAttribute('aria-pressed',pick[k]===q);b.onclick=()=>{pick[k]=q;for(const x of d.children)x.setAttribute('aria-pressed',x===b);hit()};d.append(b)}return d};
+function hit(){play(pick.w,.85);play(pick.m,.7)}
+const go=el('button',{id:'go',textContent:'連打三下，最後一下爆擊'});go.onclick=()=>{for(let i=0;i<3;i++){play(pick.w,.85,i*.38);play(pick.m,.7,i*.38)}play('crit',.85,.76);play('k_'+pick.m.slice(2),.9,.8)};
+$('w').append(seg(WP,'w'),seg(MT,'m'),go);
+for(const[t,d,o]of G){$('L').append(el('h2',{textContent:t}));if(d)$('L').append(el('p',{textContent:d}));for(const k in o){const n=t+'：'+o[k][0]+(k.startsWith('r_')?'（'+o[k][1].split('：')[0]+'）':''),b=el('button',{className:'p'},o[k][0]);if(o[k][1])b.append(el('small',{textContent:o[k][1]}));b.onclick=()=>play(k);$('L').append(el('div',{className:'r'},b,mark(k,n)))}}
+$('c').onclick=async()=>{const t='音效要改：\n'+[...bad].join('\n');try{await navigator.clipboard.writeText(t);$('s').textContent='已複製，貼到對話裡就好'}catch(e){prompt('長按複製',t)}};
+</script></body></html>

@@ -32,7 +32,18 @@ class S:
 def bass(q,lo=28):r,_=ch(q);return next(x for x in range(lo,lo+12) if x%12==r)
 def tones(q,lo,n):
     r,iv=ch(q);return [x for x in range(lo,lo+40) if (x-r)%12 in [k%12 for k in iv]][:n]
-def render(name,s,prog,vol,gain,rev=(.75,.9),rate=112):
+def water(f,sec,lv,seed=11):   # 疊上水聲：首尾相接的噪音（浪）＋水滴，長度剛好一個循環
+    import numpy as np,wave
+    w=wave.open(f);sr=w.getframerate();x=np.frombuffer(w.readframes(w.getnframes()),'<i2').reshape(-1,2).astype(float);w.close();n=int(round(sec*sr));g=np.random.default_rng(seed);out=np.zeros((n,2));fr=np.fft.rfftfreq(n,1/sr);t=np.arange(n)/n
+    for k,(a,b,cy,q) in enumerate(((70,420,10,1.),(300,1500,10,.42),(1200,4200,20,.10))):
+        for c in(0,1):
+            X=np.fft.rfft(g.standard_normal(n));X*=1/(1+(a/np.maximum(fr,1))**4)/(1+(fr/b)**4);y=np.fft.irfft(X,n);y/=y.std();out[:,c]+=y*q*(.35+.65*(.5-.5*np.cos(2*np.pi*(cy*t+.18*c+.12*k)))**2)
+    for i in range(int(sec*1.1)):   # 水滴：帶回音
+        d=int(.09*sr);tt=np.arange(d)/sr;f0=g.uniform(480,1250);y=np.sin(2*np.pi*f0*(tt+3.2*tt**2))*np.exp(-tt*46)*g.uniform(.25,1);at=g.integers(0,n);pan=g.uniform(.2,.8)
+        for e,(dl,ga) in enumerate(((0,1),(.23,.4),(.47,.18))):
+            j=(at+int(dl*sr)+np.arange(d))%n;out[j,0]+=y*ga*(1-pan)*1.5;out[j,1]+=y*ga*pan*1.5
+    m=np.tile(out,(len(x)//n+2,1))[:len(x)]*lv*x.std();y=np.clip(x+m,-32767,32767).astype('<i2');w=wave.open(f,'w');w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr);w.writeframes(y.tobytes());w.close()
+def render(name,s,prog,vol,gain,rev=(.75,.9),rate=112,amb=0):
     m=mido.MidiFile(ticks_per_beat=480);tr=mido.MidiTrack();m.tracks.append(tr);tr.append(mido.MetaMessage('set_tempo',tempo=mido.bpm2tempo(s.b)));E=[]
     for c,g in prog.items():
         if c!=9 or g:E.append((0,0,mido.Message('program_change',channel=c,program=g)))
@@ -46,6 +57,7 @@ def render(name,s,prog,vol,gain,rev=(.75,.9),rate=112):
     for a,_,x in E:tr.append(x.copy(time=a-l));l=a
     m.save(T+name+'.mid');sec=s.L*60/s.b
     subprocess.run(['fluidsynth','-ni','-F',T+name+'.wav','-r','44100','-g',str(gain),'-o','synth.reverb.room-size=%s'%rev[0],'-o','synth.reverb.width=%s'%(rev[1]*10),'-o','synth.reverb.level=.7','-o','synth.reverb.damp=.35','/usr/share/sounds/sf2/FluidR3_GM.sf2',T+name+'.mid'],check=True,capture_output=True)
+    if amb:water(T+name+'.wav',sec,amb)
     f=f'atrim={sec-.3}:{2*sec+.3},asetpts=PTS-STARTPTS,highpass=f=32,equalizer=f=240:t=q:w=1:g=-2,equalizer=f=5200:t=q:w=1:g=1.5,acompressor=threshold=-20dB:ratio=2.2:attack=25:release=260,volume=VOLdB,alimiter=limit=.89:level=0'
     if name.startswith('epic'):f=f.replace('equalizer=f=240:t=q:w=1:g=-2','bass=g=-2.2:f=85,equalizer=f=300:t=q:w=1:g=-1.5,equalizer=f=1100:t=q:w=1.2:g=1.5,treble=g=4:f=2800').replace('threshold=-20dB:ratio=2.2:attack=25','threshold=-14dB:ratio=1.6:attack=40')
     r=subprocess.run(['ffmpeg','-hide_banner','-i',T+name+'.wav','-af',f.replace('VOL','0')+',ebur128','-f','null','-'],capture_output=True,text=True).stderr;I=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',r)[-1])
@@ -383,7 +395,31 @@ def epicf():   # 最終王：管風琴與合唱起頭 → 行軍 → 鋼琴與�
     s.mel(4,'B5:4 | B5:4 | A5:4 | G5:4 | A5:4 | G5:4 | F#5:4 | F#5:4',118,at=40)
     swell(s,4,0,8,76,124);swell(s,13,0,8,80,120);swell(s,0,8,24,86,122);swell(s,4,8,24,92,124);swell(s,4,24,32,80,124);swell(s,0,28,32,70,122);swell(s,4,32,48,118,127);swell(s,0,32,48,118,127)
     return render('epicf',s,{0:48,1:45,2:48,3:43,4:52,5:60,6:56,7:116,8:47,9:48,10:58,11:61,12:14,13:19,14:48,15:0},{**EV,11:(86,72,65),12:(92,58,110),13:(66,64,100),14:(94,40,80),15:(104,64,85)},.32,(.92,.98))
+def drown():   # 第十一章 沉沒的聖堂：低沉合唱、水聲、鐘聲，慢板行進（v1.49.0）
+    s=S(72,24);s.C=C=('Gm Gm Eb D Gm Cm Eb D '+'Gm Bb F Gm Eb Cm D D '+'Eb F Gm Bb Cm Gm D D').split()
+    for b,q in enumerate(C):
+        sec=b//8;r=bass(q,31)
+        s.note(3,r,b*4,3.9,86);s.note(10,r+12 if sec else r,b*4,3.9,60+sec*10)
+        if b%2==0:s.note(12,bass(q,55),b*4,7,104);s.note(12,bass(q,43),b*4,7,84)   # 沉在水底的鐘
+        if b%8==5:s.note(12,tones(q,62,3)[1],b*4+2,5,70)
+        # 太鼓：心跳一樣的重低音，後段才變密
+        for t,v in(((0,112),(.75,70),(2.5,84)),((0,116),(.75,76),(2,92),(2.75,72),(3.5,80)),((0,122),(.75,84),(1.5,78),(2,108),(2.75,84),(3.25,76),(3.5,92)))[sec]:s.note(7,36 if v>90 else 41,b*4+t,.9,v)
+        if b%4==3:
+            for k in range(4):s.note(8,r+12,b*4+3+k*.25,.24,60+k*12)
+        if b%8==0:s.note(9,49,b*4,4,70+sec*12);s.note(9,35,b*4,2,110)
+        # 豎琴水滴
+        ta=tones(q,67,5);
+        for k,x in enumerate((0,None,3,None,1,4,None,2)):
+            if x is not None and (sec or k%4==0):s.note(2,ta[x],b*4+k*.5,1.6,58+random.randint(-6,6))
+        if sec:arp(s,1,q,b,[0,None,2,1,None,2,3,1] if sec==1 else [0,2,1,2,3,2,1,2],43,54+sec*7,.25,.2)
+    s.pad(4,C,74,43,n=4);s.pad(13,C[8:],58,55,at=8,n=4);s.pad(0,C[8:],56,50,at=8,n=4)
+    s.mel(5,'G3:3 Bb3 | D4:4 | Eb4:2 Bb3:2 | A3:3 F#3 | Bb3:3 G3 | C4:2 Eb4:2 | G4:2 Eb4:2 | D4:4',92)
+    s.mel(5,'D4:3 G4 | F4:2 D4:2 | C4:2 A3:2 | Bb3:4 | Eb4:3 G4 | G4:2 Eb4:2 | D4:2 F#4:2 | A4:4',98,at=8)
+    for c,o in((4,0),(6,0)):s.mel(c,'G4:3 Bb4 | A4:2 C5:2 | D5:3 Bb4 | F4:4 | Eb5:2 C5:2 | D5:3 G4 | A4:2 F#4:2 | D4:4',104,at=16,oct=o)
+    s.mel(5,'Eb4:4 | F4:4 | G4:2 D4:2 | D4:4 | G4:4 | Bb4:4 | F#4:4 | A4:4',92,at=16)
+    dyn(s,[(0,.66),(8,.86),(16,1.06)]);swell(s,4,0,4,64,104);swell(s,4,4,8,104,84);swell(s,4,8,16,84,112);swell(s,4,16,22,108,127);swell(s,4,22,24,127,70);swell(s,0,8,24,70,118);swell(s,13,8,24,64,112)
+    return render('drown',s,{0:48,1:45,2:46,3:43,4:52,5:42,6:60,7:116,8:47,9:48,10:58,12:14,13:53},{0:(64,58,85),1:(58,84,60),2:(66,38,95),3:(98,64,40),4:(112,64,100),5:(100,52,80),6:(78,78,85),7:(112,64,60),8:(76,64,70),9:(76,64,80),10:(62,70,60),12:(92,60,115),13:(74,64,110)},.4,(.95,.99),amb=.22)
 if __name__=='__main__':
     random.seed(7);F=O+'data/bgm_meta.js';old=open(F).read() if os.path.exists(F) else '';J=json.loads(re.search(r'\{.*\}',old)[0]) if old else {}
-    for n in sys.argv[1:] or ['camp','stage','snow','lava','desert','camp2','stage2','dodge','tower','epic1','epic2','epicf']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
+    for n in sys.argv[1:] or ['camp','stage','snow','lava','desert','camp2','stage2','dodge','tower','epic1','epic2','epicf','drown']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
     open(F,'w').write('/* tools/compose.py 自動產生：每首循環長度（秒） */\nconst BGM_L='+json.dumps(J)+';\n')

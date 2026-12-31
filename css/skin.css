@@ -518,3 +518,13 @@ body.desk.camp .dkL>.scX{height:calc((var(--vh,100vh) - 170px)/var(--dz,1) - 66p
 
 /* v1.43.1：選擇視窗的標題太長時換行，不把整個視窗撐出畫面（Yomi 回報商人超框） */
 .perkBox{min-width:0;grid-template-columns:minmax(0,1fr)}.perkBox>*{min-width:0;max-width:100%}.perkHead h2,.resHead h2{white-space:normal;text-wrap:balance;text-align:center}.perkHead small{max-width:100%;text-align:center;line-height:1.5}
+
+/* ===== 音量拉桿（v1.49.0）：骨桿＋蠟印 ===== */
+.volB{display:flex;align-items:center;gap:10px;flex:1 1 auto;max-width:250px;min-width:0}.volN{flex:none;width:30px;text-align:right;font-size:14px;color:#cfc4a8;font-variant-numeric:tabular-nums}
+.volR{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;margin:0;background:none;touch-action:none;cursor:pointer}
+.volR::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(#0000 60%,#0006),linear-gradient(90deg,#c9bb95 var(--p,70%),#2b2c25 var(--p,70%));box-shadow:inset 0 2px 3px #0008,0 1px 0 #ffffff14}
+.volR::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(#0000 60%,#0006),linear-gradient(90deg,#c9bb95 var(--p,70%),#2b2c25 var(--p,70%))}
+.volR::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#c8584a,#8e2a22 55%,#5c1712);box-shadow:0 2px 4px #000a,inset 0 -2px 3px #0005}
+.volR::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:radial-gradient(circle at 36% 30%,#c8584a,#8e2a22 55%,#5c1712);box-shadow:0 2px 4px #000a}
+.volR:focus-visible{outline:2px solid #e9dcb8;outline-offset:2px;border-radius:6px}
+#pause .qset{grid-template-columns:1fr;gap:0}.volRow{gap:14px}

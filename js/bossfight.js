@@ -24,7 +24,7 @@ function bfInit(e){EN.mb=e;const M=e.id==='tombking'?ED.kingP.map(q=>q[1].filter
 /* 轉階段：鎖血、清彈、短暫無敵，補給掉落，然後立刻放新招 */
 function bfPhase(e){const b=e.bf,K=BU.K[e.id]||['star',0],c='rgb('+(e.gc||[1,.5,.3]).map(v=>Math.round(v*255)).join(',')+')';b.go=0;b.p++;b.t0=EN.t+1.5;b.h0=e.hp;b.lock=e.max*BF.lock[b.p];b.m=b.M[b.p];b.n=0;e.st='phase';e.t=0;e.k=0;e.hide=0;e.fz=0;e.y=0;e.bfI=EN.t+1.5;e.run=0;e.atkT=1.4;
   clearTels();EN.eb.length=0;EN.bm=null;EN.safe=null;EN.inv=Math.max(EN.inv,.8);const s=b.sig[b.p-1];banner(b.p===1?'第二階段':'最終階段',BF.n[s],'#ff6a4a');
-  shake=.9;EN.white=.3;GF.slow=Math.max(GF.slow||0,.3);sfx('elite');sfx('boom');burst({circ:[[e.x,e.z,3],[e.x,e.z,6,.06]],pal:K[0],st:K[1],h:5.5,cr:.9});for(const r of[4,7,10])ringFx(e.x,e.z,r,c,.55);enWave2(e.x,e.z,6,'shadow');
+  shake=.9;EN.white=.3;GF.slow=Math.max(GF.slow||0,.3);sfx('phase');burst({circ:[[e.x,e.z,3],[e.x,e.z,6,.06]],pal:K[0],st:K[1],h:5.5,cr:.9});for(const r of[4,7,10])ringFx(e.x,e.z,r,c,.55);enWave2(e.x,e.z,6,'shadow');
   const v=Math.max(3,Math.ceil(EN.need*.09));for(let i=0;i<8;i++){const a=i/8*TAU;enDrop('xp',e.x+Math.sin(a)*2.6,e.z+Math.cos(a)*2.6,v)}enDrop('heart',e.x,e.z+2.4,1);enBossBar();tel('en_ph',{ch:'en',room:EN.wave,k:e.id,p:b.p+1,hp:Math.round(EN.hp/EN.max*100)})}
 {const f=enStep;enStep=function(dt){f(dt);if(!EN||EN.dg)return;const m=EN.mb;if(!m){const e=EN.boss;if(e&&e.main&&!e.bf&&e.st!=='dead')bfInit(e);return}
   if(m.st==='dead'){EN.mb=null;EN.bm=null;EN.safe=null;return}if(EN.boss!==m){EN.boss=m;enBossBar()}if(m.bf.go&&EN.state==='fight')bfPhase(m);bfHaz(dt)};__en.step=enStep}

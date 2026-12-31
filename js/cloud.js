@@ -50,7 +50,7 @@ async function cbTake(code,q,old){const r=await cbCall({op:'get',code,rev:q.rev}
 /* ================= 畫面 ================= */
 const cbWhen=t=>{const d=new Date(t),n=new Date(),p=v=>String(v).padStart(2,'0'),hm=p(d.getHours())+':'+p(d.getMinutes());if(d.toDateString()===n.toDateString())return'今天 '+hm;n.setDate(n.getDate()-1);return d.toDateString()===n.toDateString()?'昨天 '+hm:d.getMonth()+1+'/'+d.getDate()+' '+hm};
 const cbI=q=>{let o={};try{o=JSON.parse(q.info)||{}}catch(e){}return o};
-function cbCard(t,lvl,runs,o,at,btn){const li=(a,b)=>h('span',null,a,h('b',null,b));return h('div',{cls:'cbCard'},h('div',{cls:'hd'},h('b',null,t),h('small',null,at)),h('div',{cls:'nm'},(o.n?o.n+'　':'')+'Lv '+lvl),h('div',{cls:'st'},li('主線 ',(o.c||0)+' / 10 章'),li('出征 ',runs+' 次'),o.en?li('無盡 ','第 '+o.en+' 波'):null,o.tw?li('骨塔 ',o.tw+' 層'):null),btn)}
+function cbCard(t,lvl,runs,o,at,btn){const li=(a,b)=>h('span',null,a,h('b',null,b));return h('div',{cls:'cbCard'},h('div',{cls:'hd'},h('b',null,t),h('small',null,at)),h('div',{cls:'nm'},(o.n?o.n+'　':'')+'Lv '+lvl),h('div',{cls:'st'},li('主線 ',(o.c||0)+' / 11 章'),li('出征 ',runs+' 次'),o.en?li('無盡 ','第 '+o.en+' 波'):null,o.tw?li('骨塔 ',o.tw+' 層'):null),btn)}
 const cbHd=(t,s)=>h('div',{cls:'resHead'},s?h('small',null,s):null,h('h2',null,t));
 const cbB=(t,c,fn)=>h('button',{type:'button',cls:'btn '+c,on:{click:fn}},t);
 function cbCopy(t,b){const o=b.textContent,ok=()=>{b.textContent='已複製';setTimeout(()=>b.textContent=o,1600)},no=()=>{const s=getSelection(),r=document.createRange(),e=document.querySelector('.cbCode b');if(e){r.selectNodeContents(e);s.removeAllRanges();s.addRange(r)}toast('無法自動複製，請長按還原碼複製')};try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}}

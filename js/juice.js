@@ -9,7 +9,7 @@ const SFX={ctx:null,out:null,noise:null,last:{},voices:0};
 function sfxOn(){return!SAVE||SAVE.sfx!==false}
 function sfxInit(){if(SFX.ctx)return SFX.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   try{const c=new AC();SFX.ctx=c;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.connect(c.destination);
-    SFX.out=c.createGain();SFX.out.gain.value=JU().vol||.55;SFX.out.connect(comp);
+    SFX.out=c.createGain();SFX.out.gain.value=(JU().vol||.55)*volG('sfx');SFX.out.connect(comp);
     const len=c.sampleRate*1,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;SFX.noise=buf}catch(e){SFX.ctx=null}
   return SFX.ctx}
 // iOS／Chrome 需要使用者手勢才能出聲
@@ -107,9 +107,13 @@ clearCombat=function(){_clearCombat();clearDebris()};
 const _beginRun=beginRun;
 beginRun=function(st,o){STK.n=0;STK.best=0;STK.tier=0;stkEnd();return _beginRun(st,o)};
 
-/* 暫停選單：音效開關 */
-(()=>{const box=document.querySelector('#pause .qrow');if(!box)return;const row=h('div',{cls:'qrow'},h('span',null,'音效'),h('div',{cls:'seg',id:'sfxSeg'},
-    h('button',{type:'button','data-v':'on'},'開'),h('button',{type:'button','data-v':'off'},'關')));box.parentNode.insertBefore(row,box);
-  const sync=()=>row.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='on')===sfxOn()));
-  row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!SAVE)return;SAVE.sfx=b.dataset.v==='on';save();sync();if(SAVE.sfx){sfxInit();sfx('pick')}});
-  addEventListener('load',()=>setTimeout(sync,600));$('pauseBtn').addEventListener('click',sync)})();
+/* ================= 音量拉桿（v1.49.0）：0＝關，70＝原本的大小 ================= */
+const VOL_D=70,volOf=k=>!SAVE?VOL_D:SAVE[k]===false?0:SAVE['v'+k]==null?VOL_D:SAVE['v'+k],volG=k=>Math.pow(volOf(k)/VOL_D,1.6);
+function volApply(k){if(k==='sfx'){if(SFX.out)SFX.out.gain.value=(JU().vol||.55)*volG('sfx')}else{BGM.vol=.5*Math.max(.02,volG('bgm'));BGM.p=null;bgmTick()}}
+function volSet(k,v){if(v>0){SAVE[k]=true;SAVE['v'+k]=v}else SAVE[k]=false;volApply(k);volSync()}
+function volSync(){document.querySelectorAll('.volR').forEach(i=>{const v=volOf(i.dataset.k);if(+i.value!==v)i.value=v;i.style.setProperty('--p',v+'%');i.nextSibling.textContent=v||'關'});const b=$('bgmBtn');if(b){b.classList.toggle('off',!bgmOn());b.setAttribute('aria-label',bgmOn()?'關閉音樂':'開啟音樂')}}
+/* 一條拉桿；k：sfx 音效、bgm 音樂 */
+function volBar(k){const n=k==='sfx'?'音效音量':'音樂音量',i=h('input',{type:'range',cls:'volR',min:'0',max:'100',step:'5','data-k':k,'aria-label':n}),o=h('output',{cls:'volN'});i.value=volOf(k);
+  i.addEventListener('input',()=>{sfxInit();volSet(k,+i.value)});i.addEventListener('change',()=>{save();if(k==='sfx'&&+i.value)sfx(typeof SND!=='undefined'&&SND.buf?'kill':'crit')});i.addEventListener('keydown',e=>e.stopPropagation());setTimeout(volSync,0);return h('div',{cls:'volB'},i,o)}
+const volRow=k=>h('div',{cls:'qrow volRow '+(k==='bgm'?'bgmRow':'sfxRow')},h('span',null,k==='bgm'?'音樂':'音效'),volBar(k));
+(()=>{const box=document.querySelector('#pause .qrow');if(!box)return;box.before(volRow('sfx'));addEventListener('load',()=>setTimeout(()=>{volApply('sfx');volSync()},700));$('pauseBtn').addEventListener('click',volSync)})();

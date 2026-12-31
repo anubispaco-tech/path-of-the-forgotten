@@ -6,7 +6,7 @@ function skGrid(list,empty){if(!list.length)return h('p',{cls:'skNone'},empty||'
   list.forEach((q,i)=>B.push(h('button',{type:'button',cls:'skB','aria-label':q.n,on:{click:()=>show(i)}},typeof q.ic==='string'?svg(q.ic):q.ic,q.lv?h('em',null,q.lv):null)));
   const el=h('div',{cls:'skBox'},h('div',{cls:'skG'},...B),info);show(0);return el}
 /* 音效與音樂並成一列 */
-{const go=()=>{const q=[...document.querySelectorAll('#pause .qrow')].filter(e=>e.querySelector('#sfxSeg')||e.classList.contains('bgmRow'));if(q.length===2&&!document.querySelector('#pause .qset')){const w=h('div',{cls:'qset'});q[0].before(w);w.append(...q)}};go();const f=openPause;openPause=function(){f();go()}}
+{const go=()=>{const q=[...document.querySelectorAll('#pause .qrow')].filter(e=>e.classList.contains('volRow'));if(q.length===2&&!document.querySelector('#pause .qset')){const w=h('div',{cls:'qset'});q[0].before(w);w.append(...q)}};go();const f=openPause;openPause=function(){f();go()}}
 /* 一般關卡 */
 {const f=openPause;openPause=function(){f();if($('pause').hidden||!RUN)return;const L=Object.keys(RUN.perks).map(id=>{const p=D.PERKS.find(x=>x.id===id),n=RUN.perks[id];return{ic:p.icon,n:p.n,t:p.d,lv:n>1?n:'',tag:n>1?`已疊 ${n} 次`:'',col:p.rar==='c'?'':D.PERK_RAR[p.rar].col}});
   for(const c of RUN.curses){const x=D.CURSES.find(y=>y.id===c);L.push({ic:'skull',n:x.n,t:x.d,tag:'詛咒',col:'#e0776a'})}

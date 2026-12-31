@@ -53,7 +53,7 @@ const E3={fall:.7,hit:1.0,end:2.7};
 function enIntro(dt){const I=EN.intro,t0=I.t;I.t+=dt;const t=I.t,at=k=>t0<k&&t>=k;
   if(at(E3.fall)){const e=I.e=enAdd(I.id,I.x,I.z,{boss:1,k:1});e.main=true;e.st='go';e.cd=.9;e.y=15;EN.boss=e}
   if(I.e&&t<E3.hit)I.e.y=15*Math.pow(1-(t-E3.fall)/(E3.hit-E3.fall),1)*1;
-  if(at(E3.hit)){const K=BU.K[I.id]||['star',0];I.e.y=0;enClear(I.x,I.z);shake=1;EN.white=.4;sfx('boom');sfx('elite');burst({circ:[[I.x,I.z,3.2],[I.x,I.z,6,.05]],pal:K[0],st:K[1],h:6,cr:.9});for(const r of[4,7,10])ringFx(I.x,I.z,r,'#ffffff',.5);for(let i=0;i<3;i++)enLater(0,()=>{});enWave2(I.x,I.z,6,'shadow');emit(I.x,.3,I.z,'#dfeeff',46,8,.8,{up:4,gr:9});I.el.classList.add('on')}
+  if(at(E3.hit)){const K=BU.K[I.id]||['star',0];I.e.y=0;enClear(I.x,I.z);shake=1;EN.white=.4;sfx('arrive');burst({circ:[[I.x,I.z,3.2],[I.x,I.z,6,.05]],pal:K[0],st:K[1],h:6,cr:.9});for(const r of[4,7,10])ringFx(I.x,I.z,r,'#ffffff',.5);for(let i=0;i<3;i++)enLater(0,()=>{});enWave2(I.x,I.z,6,'shadow');emit(I.x,.3,I.z,'#dfeeff',46,8,.8,{up:4,gr:9});I.el.classList.add('on')}
   if(at(E3.end-.35))I.el.classList.add('off');
   for(let i=EN.en.length-1;i>=0;i--){const e=EN.en[i];if(e.st!=='dead')continue;e.t+=dt;e.x+=e.dvx*dt;e.z+=e.dvz*dt;e.vy-=20*dt;e.y=Math.max(0,e.y+e.vy*dt);if(e.t>.55)EN.en.splice(i,1)}
   const s=k=>k*k*(3-2*k),q=s(Math.min(1,t/.6))*(1-s(Math.min(1,Math.max(0,(t-E3.end+.45)/.45))));{const L=VW>VH;EN.cz=(I.z-P.z)*(L?1.25:.8)*q;EN.zm=1-(L?.04:.2)*q}
