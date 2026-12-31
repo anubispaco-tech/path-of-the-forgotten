@@ -9,7 +9,7 @@ let dgGo=false;
 function dgStart(){dgGo=true;const s=RG.sel;RG.sel='lava';enStart(SAVE.enCls&&ED.classes[SAVE.enCls]?SAVE.enCls:'ranger');RG.sel=s}
 {const f=enNew;enNew=(c,sv)=>{const o=f(c,sv);if(dgGo){o.dg={sc:0,ph:-1,pt:0,act:[],gz:0,ch:0,cT:0,orbT:2,orbs:[],best:0,gn:0};dgGo=false}else SAVE.enCls=c;return o}}
 {const f=enStats;enStats=function(){f();if(dgOn()){EN.max=3;EN.dcd=DG.cd}}}
-{const f=enWave;enWave=function(){if(!dgOn())return f();EN.wave=7;EN.wt=0;EN.hp=3;EN.state='fight';EN.map=new Map();EN.max=3;$('enHud').classList.add('dg');$('enHint').textContent='拖曳移動，這裡不能攻擊；危險時按衝刺';dgHud();tel('dg_start',{ch:'dg',room:0})}}
+{const f=enWave;enWave=function(){if(!dgOn())return f();EN.wave=7;EN.wt=0;EN.hp=3;EN.state='fight';EN.map=new Map();EN.max=3;$('enHud').classList.add('dg');$('enHint').textContent=document.body.classList.contains('desk')?'WASD 或按住滑鼠移動，這裡不能攻擊；空白鍵或右鍵衝刺':'拖曳移動，這裡不能攻擊；危險時按衝刺';dgHud();tel('dg_start',{ch:'dg',room:0})}}
 /* 場地裡不要有石頭 */
 {const f=enChunk;enChunk=function(cx,cz){return dgOn()?[]:f(cx,cz)}}
 {const f=enSnap;enSnap=function(){if(!dgOn())f()}}

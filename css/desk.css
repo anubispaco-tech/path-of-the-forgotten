@@ -116,3 +116,24 @@ body.camp #cpTip{display:block;position:absolute;left:50%;bottom:calc(24px + 100
 .tpC .tg{display:block;margin:-2px 0 5px;font-size:12px;color:#b8ae98}.tpC .hd{display:flex;gap:10px;align-items:center;margin-bottom:7px;padding-bottom:9px;border-bottom:1px solid #ffffff1c}.tpC .hd .gi{width:46px;height:46px;flex:none}.tpC .hd b{display:block;font:400 19px/1.2 var(--fd);color:var(--rc)}.tpC .hd span{font-size:12.5px;color:#b8ae98}
 .tpC .ln{font-weight:700}.tpC .fx{margin-top:5px;color:#ffcf7a}.tpC .rn2{font-size:13px;color:var(--sc)}.tpC .cmpT{margin:9px 0 0;background:#0007}.tpC .ky{margin:9px 0 0;font-size:12.5px;color:#a9a08a}
 .slot.eqIn{animation:eqI .6s ease-out}@keyframes eqI{0%{transform:scale(.8);filter:brightness(2.6)}60%{transform:scale(1.08)}}
+/* ---------- 戰鬥操作台（v1.41，js/deskhud.js） ---------- */
+.dkH{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:flex-end;zoom:var(--dz,1);z-index:2;pointer-events:none}
+.dkH::before{content:"";position:absolute;left:-60px;right:-60px;bottom:-10px;height:150px;background:radial-gradient(closest-side at 50% 100%,#000b,#0000);z-index:-1}
+.dhO{position:relative;width:196px;height:204px;flex:none;margin-bottom:-14px;z-index:2}.dhO.xp{transform:scaleX(-1)}
+.dhO canvas{position:absolute;left:46.5px;top:27.7px;width:122.6px;height:122.6px;border-radius:50%}
+.dhO>i{position:absolute;inset:0;background:url(../assets/paint/hd_orb.webp) 0 0/100% auto no-repeat;filter:drop-shadow(0 5px 6px #000a)}
+.dhO .tx{position:absolute;left:46px;top:28px;width:123px;height:123px;display:grid;place-content:center;text-align:center;text-shadow:0 2px 3px #000,0 0 6px #000,0 0 2px #000}.dhO.xp .tx{transform:scaleX(-1)}.dhO .tx b{font:400 34px/1 var(--fd);color:#fff6e4}.dhO .tx small{margin-top:3px;font:700 13px var(--fb);color:#e8dcc2}
+.dhM{position:relative;margin:0 -62px;min-width:540px;display:flex;flex-direction:column;align-items:center;z-index:1}
+.dhP{width:100%;box-sizing:border-box;display:flex;justify-content:center;align-items:center;gap:26px;height:122px;padding:0 70px 30px;border:20px solid #0000;border-bottom-width:0;border-image:var(--slab) 76 76 0 76 fill/34px 40px 0 40px stretch}
+.dhR{min-height:34px;margin-bottom:3px}
+body.dkhud #hud .hpWrap,body.dkhud #enTop .hpWrap{display:none!important}
+body.desk .dkH .perkRow{zoom:1;padding:0;max-width:none;min-height:0;justify-content:center;gap:5px;pointer-events:auto}
+.dkH .perkRow .pk,body.paint .dkH .perkRow .pk{width:32px;height:32px;background:#0a0d0c;box-shadow:0 0 0 1px #000,0 0 0 2px #59605c;transition:transform .12s}body.paint .dkH .perkRow .pk svg{width:30px;height:30px}.dkH .perkRow .pk:hover{transform:translateY(-3px) scale(1.18);z-index:2}.dkH .perkRow .pk em{font-size:12px}.dkH .perkRow .pk.r-e{box-shadow:0 0 0 1px #000,0 0 0 2px #b080ee}.dkH .perkRow .pk.r-l{box-shadow:0 0 0 1px #000,0 0 0 2px #ffa53a}.dkH .perkRow .pk.curse{box-shadow:0 0 0 1px #000,0 0 0 2px #ff4a6a}.dkH .perkRow .pkMore{min-width:40px;font-size:14px}
+body.desk .dkH #actBtns,body.desk .dkH #enDash,body.desk .dkH #enUlt{position:relative;inset:auto;right:auto;bottom:auto;zoom:1;margin:0;transform:none}
+body.desk .dkH #actBtns{display:flex;flex-direction:row;gap:26px}
+body.desk .dkH .act,body.desk .dkH #enDash,body.desk .dkH #enUlt{width:62px;height:62px;pointer-events:auto}body.paint .dkH .act svg{width:58px;height:58px}.dkH #enDash svg{width:40px;height:40px}
+.dkH .act small,.dkH #enDash small,.dkH #enUlt small{left:-14px;right:-14px;bottom:-19px;transform:none;text-align:center;font:400 13px var(--fd);color:#e6dcc4}
+.dkH .dhE{opacity:.4;box-shadow:none}.dkH .dhE svg{width:26px!important;height:26px!important}body.desk .dkH .dhE::after{display:none}
+body.desk .dkH.dg .dhO{display:none}.dkH.dg .dhM{margin:0;min-width:240px}.dkH.dg .perkRow{margin-bottom:8px}
+body.dkhud #bossBar{top:16px!important}body.dkhud #joyHint,body.dkhud .joyHint{bottom:calc(186px*var(--dz,1))}body.dkhud #hudTimer{top:72px}
+#dhTip{position:fixed;z-index:70;max-width:300px;padding:11px 14px;zoom:var(--dz,1);pointer-events:none;background:#101513f7;border:2px solid #6b6f62;box-shadow:0 0 0 2px #050706,0 10px 24px #000a;color:#e6dec8}#dhTip b{display:block;font:400 19px var(--fd);color:#ffdf9a}#dhTip small{font-size:12.5px;color:#b8ae98}#dhTip p{margin:5px 0 0;font-size:14px;line-height:1.55}

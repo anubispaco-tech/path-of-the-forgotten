@@ -279,7 +279,7 @@ function clearFloats(){for(const f of floats){f.on=false;f.el.style.display='non
 let banT=0;function banner(t,s,col){$('bnT').textContent=t;$('bnT').className=t.length>8?'lng':'';$('bnS').textContent=s||'';$('banner').style.setProperty('--bc',col||'#8fe36a');$('banner').classList.add('on');banT=2.2}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.toggle('top',(G.mode==='run'||G.mode==='endless')&&!document.querySelector('.ov:not([hidden])'));e.classList.add('on');toastT=2.2;placeToast()}
 /* 戰鬥中的提示放在上方：技能列、首領血條、計時、離開提示的下面，不擋主角 */
-function placeToast(){const e=$('toast');if(!e.classList.contains('top')){e.style.top='';return}let y=0;for(const q of['.hpWrap','#perkRow','#bossBar','#hudTimer','#tipQuit','#enRow','#enXp','#enBoss','#enEv']){const n=document.querySelector(q);if(!n||n.hidden)continue;const r=n.getBoundingClientRect();if(r.height)y=Math.max(y,r.bottom)}e.style.top=(y||120)+10+'px'}
+function placeToast(){const e=$('toast');if(!e.classList.contains('top')){e.style.top='';return}let y=0;for(const q of['.hpWrap','#perkRow','#bossBar','#hudTimer','#tipQuit','#enRow','#enXp','#enBoss','#enEv']){const n=document.querySelector(q);if(!n||n.hidden||n.closest('.dkH'))continue;const r=n.getBoundingClientRect();if(r.height)y=Math.max(y,r.bottom)}e.style.top=(y||120)+10+'px'}
 function fadeTo(on){$('fade').classList.toggle('on',on);return new Promise(r=>setTimeout(r,360))}
 
 /* ================= 鏡頭（RO 式斜視角，自動框住整個房間） ================= */
@@ -291,7 +291,7 @@ function camPlace(tz,dist){camera.position.set(0,Math.sin(camPitch)*dist,tz+Math
 function ndc(x,y,z){V3.set(x,y,z).project(camera);return V3}
 let camC=0,camMin=0,camMax=0;
 function camFit(){camera.clearViewOffset();camera.aspect=VW/VH;camera.fov=CAM.fov;camPitch=VW<VH?CAM.pitchPort:CAM.pitch;upK=.81/Math.cos(camPitch);camera.updateProjectionMatrix();
-  const dk=document.body.classList.contains('desk'),top=1-2*((VW<VH?178:dk?20:104)/VH),bot=-1+2*(18/VH),band=top-bot;
+  const dk=document.body.classList.contains('desk'),top=1-2*((VW<VH?178:dk?20:104)/VH),bot=-1+2*((dk&&document.body.classList.contains('dkhud')?132*(parseFloat(document.documentElement.style.getPropertyValue('--dz'))||1):18)/VH),band=top-bot;
   const yT=()=>ndc(0,3.2,-HZ-.6).y,yB=()=>ndc(0,0,HZ+.8).y;
   const center=(dist)=>{let lo=-HZ-6,hi=HZ+6;for(let i=0;i<30;i++){const m=(lo+hi)/2;camPlace(m,dist);const c=(yT()+yB())/2;if(c>(top+bot)/2)hi=m;else lo=m}return(lo+hi)/2};
   const widthOk=(dist,tz)=>{camPlace(tz,dist);for(const z of[-HZ,0,HZ]){const v=ndc(HX+CAM.pad,0,z);if(Math.abs(v.x)>1)return false}return true};

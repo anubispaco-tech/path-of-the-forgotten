@@ -59,7 +59,7 @@ updFloats=function(dt){const V=clv();let on=0;for(const f of floats)if(f.on)on++
 
 /* ---------- 技能列：最多一排，稀有的優先；點「＋N」看全部 ---------- */
 const _clHud=updHud;
-updHud=function(){_clHud();const row=$('perkRow');if(!RUN||row.dataset.c===row.dataset.k)return;row.dataset.c=row.dataset.k;const L=[...row.children],M=7;if(L.length<=M+1)return;
+updHud=function(){_clHud();const row=$('perkRow');if(!RUN||row.dataset.c===row.dataset.k)return;row.dataset.c=row.dataset.k;const L=[...row.children],M=document.body.classList.contains('dkhud')?10:7;if(L.length<=M+1)return;
   const w=e=>e.classList.contains('curse')?5:e.classList.contains('r-l')?4:e.classList.contains('r-e')?3:e.classList.contains('r-r')?2:1;
   const S=L.map((e,i)=>[e,i]).sort((a,b)=>w(b[0])-w(a[0])||b[1]-a[1]).slice(0,M).map(x=>x[0]);
   row.replaceChildren(...S,h('button',{type:'button',cls:'pk pkMore','aria-label':'看全部技能',on:{pointerdown:e=>{e.stopPropagation();e.preventDefault();openPause()}}},'+'+(L.length-M)))};
