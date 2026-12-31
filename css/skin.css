@@ -512,3 +512,6 @@ body.desk #enUlt{right:146px;bottom:62px;zoom:var(--dz,1)}body.desk #enUlt::afte
 #wName.stName{width:min(190px,52vw);margin:0;padding:9px 12px;font-size:16px;text-align:center}
 #upBar{position:fixed;left:50%;top:calc(66px + var(--st,0px));transform:translateX(-50%);z-index:60;border:1px solid transparent;border-image:url(../assets/paint/uk_parch.webp) 24 fill/14px;background:none;color:var(--inkd);padding:12px 20px;font:700 15px var(--fb);white-space:nowrap}
 body.desk.camp .dkL>.scX{height:calc((var(--vh,100vh) - 170px)/var(--dz,1) - 66px)}
+/* ===== 捲動區只准上下滑（v1.40.1）：紅布、蠟印比內容寬，iPhone 會因此能左右拖動整個視窗 ===== */
+.sheet,.hubBody>.tab,.perkBox,.sheet .loot,.runeList,.pulls{overscroll-behavior:contain}
+.sheet,body:not(.desk) .hubBody>.tab{overflow-x:hidden;touch-action:pan-y}
