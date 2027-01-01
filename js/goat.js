@@ -67,7 +67,7 @@ function gtBoom(x,z,d){enCirc(x,z,1.55,.34,d,'goatkid',{fx:'boom',fn:()=>{const 
 {const f=enWave;enWave=function(){if(!gtOn())return f();if(EN.gt.on)return;EN.gt.on=1;EN.wave=GT.w[0];EN.wt=0;EN.hazT=99;EN.spawnT=2;EN.bossW=false;EN.bossDone=false;banner('羊魔牧場','清掉 '+GT.goal+' 隻羊，羊王就會出現','#ff7a5a');
   for(let i=0;i<GT.lv;i++){EN.lvl++;EN.need=ER.xp(EN.lvl)}EN.queue.push('school',...Array(GT.lv).fill('lv'),{k:'gear',r:1});for(let i=0;i<3;i++)gtHerd(.72+i*.1)}}
 {const f=enSnap;enSnap=function(){if(!gtOn())f()}}
-{const f=enStep;enStep=function(dt){if(!gtOn())return f(dt);const S=EN.gt;EN.wt=0;if(EN.state==='fight'){gtPre(dt);if(!EN.bossW){const p=gtP();EN.wave=Math.round(lerp(GT.w[0],GT.w[1],p));
+{const f=enStep;enStep=function(dt){if(!gtOn())return f(dt);const S=EN.gt;EN.wt=0;if(EN.state==='fight'){gtPre(dt);if(S.sv)gsTick(dt);else if(!EN.bossW){const p=gtP();EN.wave=Math.round(lerp(GT.w[0],GT.w[1],p));
       if(S.gi<GT.gold.length&&EN.kills>=GT.gold[S.gi]){S.gi++;enGoblin();gtBaa(1.5,.5)}
       if(S.m<1&&p>=.33){S.m=1;EN.queue.push('ult');enChest()}if(S.m<2&&p>=.55){S.m=2;enChest();banner('羊群躁動','頭羊帶著更多羊來了','#ff7a5a')}if(S.m<3&&p>=.72){S.m=3;EN.queue.push('awaken');enChest()}
       if(EN.kills>=GT.goal&&!EN.queue.length){EN.bossW=true;EN.bossDone=false;EN.wave=GT.wb;S.H.length=0;EN.lastB=null;EN.hp=Math.min(EN.max,EN.hp+EN.max*.3);gtBaa(.45,.9);banner('大地在震動','羊王來了','#ff4a3a');shake=.7;enBoss()}}}
@@ -99,11 +99,13 @@ Object.assign(LOOK_SP,{h_bone:{sl:'head',n:GT_H.bone.n,how:'第一次打倒羊�
 Object.assign(LOOK_AR,{gt_bone:['h_bone'],gt_obs:['h_obs'],gt_lava:['h_lava'],gt_gold:['h_gold'],gt_scy:['x_goat'],gt_cape:['backg_ram']});
 function gtRoll(L){for(const[k,p]of L){if(k==='gold'&&!GT.season()||gtOwn(k))continue;if(Math.random()<p)return k}return null}
 function gtGive(k,at){if(gtOwn(k))return;lookGrant('gt_'+k);EN.gt.got.push('h_'+k);if(at&&!window.__noRender){toast('掉落造型「'+GT_H[k].n+'」！');floatTxt(at.x,3.4,at.z,GT_H[k].n,'#ffe08a','big');sfx('lvl')}}
-function gtRewards(win){const B=gtRec(),S=EN.gt,k0=B.kills;B.n++;B.kills+=EN.kills;if(win){B.win++;const t=Math.round(EN.t);B.t=B.t?Math.min(B.t,t):t;S.cry+=8;
+/* 累積擊殺與里程碑造型 */
+function gtKills(n){const B=gtRec(),S=EN.gt,k0=B.kills;B.kills+=n;if(k0<GT.cape&&B.kills>=GT.cape){lookGrant('gt_cape');S.got.push('backg_ram')}if(k0<GT.scythe&&B.kills>=GT.scythe){lookGrant('gt_scy');S.got.push('x_goat')}}
+function gtRewards(win){const B=gtRec(),S=EN.gt;B.n++;if(win){B.win++;const t=Math.round(EN.t);B.t=B.t?Math.min(B.t,t):t;S.cry+=8;
     if(!gtOwn('bone'))gtGive('bone');else{let k=gtRoll(GT_R);if(!k&&!S.got.length&&B.dry>=GT.dry){const L=GT_R.map(q=>q[0]).filter(q=>!gtOwn(q)&&(q!=='gold'||GT.season()));k=L.length?pick(L):null}if(k)gtGive(k)}
     B.dry=S.got.length?0:B.dry+1}
-  if(k0<GT.cape&&B.kills>=GT.cape){lookGrant('gt_cape');S.got.push('backg_ram')}if(k0<GT.scythe&&B.kills>=GT.scythe){lookGrant('gt_scy');S.got.push('x_goat')}SAVE.crystals+=S.cry;save()}
-{const f=enEnd;enEnd=function(win){if(!gtOn())return f(win);if(EN.state==='end')return;EN.state='end';gtRewards(win);tel('gt_end',{ch:'goat',room:EN.kills,win:!!win,t:Math.round(EN.t),rlv:EN.lvl,cls:EN.cls,sch:EN.sch||'',by:EN.by||'',hurt:+((EN.hurtN||0)/EN.max).toFixed(2),got:EN.gt.got.join(' ')});if(!win){once(EN.hero,'Death_A',2);sfx('elite')}if(typeof uiEnd==='function')uiEnd(win);if(typeof cbTick==='function')cbTick(1);setTimeout(()=>{if(EN)gtResult(win)},win?900:1300)}}
+  gtKills(EN.kills);SAVE.crystals+=S.cry;save()}
+{const f=enEnd;enEnd=function(win){if(!gtOn())return f(win);if(EN.state==='end')return;EN.state='end';if(EN.gt.sv)return gsEnd();gtRewards(win);tel('gt_end',{ch:'goat',room:EN.kills,win:!!win,t:Math.round(EN.t),rlv:EN.lvl,cls:EN.cls,sch:EN.sch||'',by:EN.by||'',hurt:+((EN.hurtN||0)/EN.max).toFixed(2),got:EN.gt.got.join(' ')});if(!win){once(EN.hero,'Death_A',2);sfx('elite')}if(typeof uiEnd==='function')uiEnd(win);if(typeof cbTick==='function')cbTick(1);setTimeout(()=>{if(EN)gtResult(win)},win?900:1300)}}
 const gtPic=(k,own)=>h('div',{cls:'gtI'+(own?'':' no')},h('i',{style:`background-image:url(${partThumb(k)})`}),h('b',null,LOOK_SP[k].n));
 const gtHow=k=>{const B=gtRec();return k==='h_bone'?'第一次打倒羊王':k==='h_obs'||k==='h_lava'?'隨機掉落':k==='h_gold'?GT.season()?'新年限定掉落':'已停止掉落':k==='backg_ram'?Math.min(B.kills,GT.cape)+' / '+GT.cape+' 隻':Math.min(B.kills,GT.scythe)+' / '+GT.scythe+' 隻'};
 const GT_K=['h_bone','h_obs','h_lava','h_gold','backg_ram','x_goat'],gtHas=k=>!!(SAVE.looks&&SAVE.looks[LOOK_SP[k].sl+':'+k]);
@@ -111,18 +113,19 @@ function gtResult(win){const B=gtRec(),S=EN.gt,cls=EN.cls;G.paused=true;const le
   enShow(win?'羊年大吉！':'倒在牧場',win?'羊王倒下':'羊群 '+Math.min(EN.kills,GT.goal)+' / '+GT.goal,[h('div',{cls:'sheet enP'},h('div',{cls:'enSt'},...[['擊殺',EN.kills],['時間',dgMs(EN.t)],['等級',EN.lvl],['魂晶','+'+S.cry]].map(([a,b])=>h('div',null,h('b',null,b),h('small',null,a)))),
     S.got.length?h('div',{cls:'gtGot'+(S.got.length>2?' m n'+S.got.length:'')},...S.got.map(k=>gtPic(k,1))):null,S.got.length?h('p',{cls:'enNote gd'},'新造型已收進外觀頁的「幻化」'):h('p',{cls:'enNote'},win?more?`這場沒有掉新造型，最多再 ${Math.max(1,left)} 場必得`:'羊角已經全部收集完成':'打倒羊王才會掉羊角；擊殺數照樣累積'),
     h('p',{cls:'enNote'},`累積擊殺 ${B.kills} 隻`+(B.kills<GT.cape?`，${GT.cape} 隻送紅披風`:B.kills<GT.scythe?`，${GT.scythe} 隻送大鐮刀`:'')),
-    h('div',{cls:'row'},gtOpen()?h('button',{type:'button',cls:'btn gold',on:{click:()=>{enClean();gtStart(cls)}}},'再刷一場'):null,h('button',{type:'button',cls:'btn pri',on:{click:()=>{$('enCh').hidden=true;enLeave()}}},'返回營地')))])}
+    win?h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',on:{click:gsStart}},'繼續生存挑戰')):null,
+    h('div',{cls:'row'},gtOpen()?h('button',{type:'button',cls:win?'btn':'btn gold',on:{click:()=>{enClean();gtStart(cls)}}},'再刷一場'):null,h('button',{type:'button',cls:'btn pri',on:{click:()=>{$('enCh').hidden=true;enLeave()}}},'返回營地')))])}
 
 /* ================= 6. 入口 ================= */
 const gtOpen=()=>GT.season()||gtRec().key>0;
 function gtStart(cls){SAVE.enCls=cls;const B=gtRec();if(!GT.season())B.key=Math.max(0,B.key-1);save();enStart(cls,{rg:'goat',wave:1})}
 {const f=enKill;enKill=function(e){const k=EN&&!EN.gt&&!EN.dg&&e.main&&e.st!=='dead'&&!GT.season()&&!gtRec().key;f(e);if(k&&Math.random()<GT.key){gtRec().key=1;save();toast('遠方傳來羊叫聲……營地出現了一扇紅色的門')}}}
-function gtEntry(){const B=gtRec();let c=SAVE.enCls||'mage';showModal(h('div',{cls:'resHead'},h('small',null,GT.season()?'2027 羊年限定，到元宵 2/20':'門只會開這一次'),h('h2',null,'羊魔牧場')),
-  h('ul',{cls:'dgUl'},h('li',null,`清掉 ${GT.goal} 隻羊魔，羊王就會出現，一場約 4 分鐘`),h('li',null,'開場直接選派別、送 6 個技能，帳號等級與裝備不算')),
+function gtEntry(){const B=gtRec();let c=SAVE.enCls||'mage';const bd=h('div');showModal(...[h('div',{cls:'resHead'},h('small',null,GT.season()?'2027 羊年限定，到元宵 2/20':'門只會開這一次'),h('h2',null,'羊魔牧場')),
+  h('ul',{cls:'dgUl'},h('li',null,`清掉 ${GT.goal} 隻羊魔，羊王就會出現，一場約 4 分鐘`),h('li',null,'開場直接選派別、送 6 個技能，帳號等級與裝備不算'),h('li',null,'打倒羊王後可以留下來生存，撐越久天梯越高')),
   h('div',{cls:'gtL'},...GT_K.map(k=>{const e=gtPic(k,gtHas(k));e.append(h('small',null,gtHas(k)?'已收集':gtHow(k)));return e})),
   h('div',{cls:'dgC'},...Object.keys(ED.classes).map(k=>h('button',{type:'button',cls:k===c?'on':'',on:{click:e=>{c=k;for(const b of e.currentTarget.parentNode.children)b.classList.toggle('on',b===e.currentTarget)}}},ED.classes[k].n))),
-  h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',on:{click:()=>{closeModal();gtStart(c)}}},'進入牧場')),h('p',{cls:'enNote'},B.win?`打倒羊王 ${B.win} 次，最快 ${dgMs(B.t)}，累積擊殺 ${B.kills} 隻`:'還沒打倒過羊王'),
-  h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉')));if(scnOn())scWin('goat',{boss:'goatking'})}
+  h('div',{cls:'row'},h('button',{type:'button',cls:'btn gold',on:{click:()=>{closeModal();gtStart(c)}}},'進入牧場')),h('p',{cls:'enNote'},B.win?`打倒羊王 ${B.win} 次，最快 ${dgMs(B.t)}，累積擊殺 ${B.kills} 隻`:'還沒打倒過羊王'),gsRec().t?h('p',{cls:'enNote'},`生存最佳 ${dgMs(gsRec().t)}，${gsNx(gsRec().t)}`):null,bd,
+  h('div',{cls:'row'},h('button',{type:'button',cls:'btn ghost',on:{click:closeModal}},'關閉'))].filter(Boolean));if(scnOn())scWin('goat',{boss:'goatking'});gsBoard(bd,10)}
 SC_FT.goat='r';SC_FX.goat='e';
 GL_S.goat={r:[[346,14,.55,.5]],e:['#ff6a4a',5]};GL_B.goatking={r:[[346,48,.72,.72]],k:'flame',c:['#ff5a14','#ffe08a'],n:.5};GL_E.goatking=[[190,104],[213,104]];
 /* 出征頁的入口：由 js/dodge.js 的 renderStages 呼叫，才會一起收進下方那一排 */

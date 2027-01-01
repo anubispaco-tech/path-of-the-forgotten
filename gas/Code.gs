@@ -109,7 +109,7 @@ const cmp_ = (a, b) => b.win - a.win || b.tr - a.tr || b.w - a.w || (a.win ? a.t
 // 每個模式（走位生存、遠征）與地區各取前 20 名，互不擠掉
 function top_(L) {
   const g = {};
-  L.sort(cmp_).forEach(r => { const m = /^(dodge|trek|lava|desert)/.exec(r.sch), k = m ? m[1] : 'snow'; (g[k] = g[k] || []).push(r); });
+  L.sort(cmp_).forEach(r => { const m = /^(desertgoat|dodge|trek|lava|desert)/.exec(r.sch), k = m ? m[1] : 'snow'; (g[k] = g[k] || []).push(r); });
   return [].concat.apply([], Object.keys(g).map(k => g[k].slice(0, 20)));
 }
 
