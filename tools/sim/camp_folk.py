@@ -1,0 +1,5 @@
+g.evaluate("()=>{SAVE.lvl=60;SAVE.ending=1;for(let i=1;i<=11;i++)SAVE.clear['c'+i]=1;SAVE.tower={best:60,top:60};for(let i=0;i<6;i++)SAVE.clear['tw'+i]=1;SAVE.cbs=0;save();renderHub()}");g.wait_for_timeout(5000);print(g.evaluate("()=>[CP.on,CP.ok,!!CF.im,SAVE.fxl||'mid']"));S('1')
+g.evaluate("()=>{CP.x=1300;CP.y=1235}");g.wait_for_timeout(1800);S('2')
+g.evaluate("()=>{CP.x=1640;CP.y=1290;CF.fire=2.6;for(const f of CF_L)if(f.k==='lion'){f.x=1700;f.y=1240;f.act=3}}");g.wait_for_timeout(900);S('3')
+g.evaluate("()=>{CP.x=1010;CP.y=1000;SAVE.fxl='hi';LT.weak=false}");g.wait_for_timeout(2500);S('4')
+g.evaluate("()=>{SAVE.fxl='mid';regionModal('tw')}");g.wait_for_timeout(1500);S('5')

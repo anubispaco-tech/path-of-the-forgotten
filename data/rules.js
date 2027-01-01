@@ -75,7 +75,7 @@ D.RULES = {
   //   gHp 1.035 ≈ 每 10 層 ×1.41；gDmg 1.025 ≈ 每 10 層 ×1.28
   // press：塔之重壓，同一局每多通過一段，怪物生命與傷害再 +8%
   // lv / lvPer 只用在獎勵與裝備等級；cyc 只影響數量、詞綴、速度、神話掉落
-  tower: { floors:10, event:[5], elite:[8], lvBase:3, lvPer:3.2, gHp:1.035, gDmg:1.025, press:.08, head:{ from:5, per:1, max:18 }, budget:{ base:4, seg:2.5, per:1.5 }, heal:.25 }
+  tower: { floors:10, qc:.05, event:[5], elite:[8], lvBase:3, lvPer:3.2, gHp:1.035, gDmg:1.025, press:.08, head:{ from:5, per:1, max:18 }, budget:{ base:4, seg:2.5, per:1.5 }, heal:.25 }
 };
 
 /* ---------- 場景主題 ----------

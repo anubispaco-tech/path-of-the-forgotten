@@ -137,3 +137,6 @@ body.desk .dkH .act,body.desk .dkH #enDash,body.desk .dkH #enUlt{width:62px;heig
 body.desk .dkH.dg .dhO{display:none}.dkH.dg .dhM{margin:0;min-width:240px}.dkH.dg .perkRow{margin-bottom:8px}
 body.dkhud #bossBar{top:16px!important}body.dkhud #joyHint,body.dkhud .joyHint{bottom:calc(186px*var(--dz,1))}body.dkhud #hudTimer{top:72px}
 #dhTip{position:fixed;z-index:70;max-width:300px;padding:11px 14px;zoom:var(--dz,1);pointer-events:none;background:#101513f7;border:2px solid #6b6f62;box-shadow:0 0 0 2px #050706,0 10px 24px #000a;color:#e6dec8}#dhTip b{display:block;font:400 19px var(--fd);color:#ffdf9a}#dhTip small{font-size:12.5px;color:#b8ae98}#dhTip p{margin:5px 0 0;font-size:14px;line-height:1.55}
+
+/* 營地居民的對話（v1.53.0） */
+#cpSay{display:none}body.camp:not(.cpWin) #cpSay{display:block;position:absolute;left:0;top:0;z-index:4;max-width:300px;width:max-content;padding:9px 16px 11px;opacity:0;transition:opacity .2s;pointer-events:none;background:#e9dcb8;color:#2b2012;border-radius:3px;box-shadow:0 0 0 2px #5a4526,0 6px 14px #000a;font-size:15px;line-height:1.5;text-align:left}#cpSay.on{opacity:1!important}#cpSay b{display:block;font:400 14px var(--fd);color:#8a2a1c}#cpSay::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;margin-left:-7px;background:#e9dcb8;transform:rotate(45deg);box-shadow:2px 2px 0 #5a4526}

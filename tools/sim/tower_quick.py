@@ -1,0 +1,7 @@
+ev("()=>{SAVE.lvl=60;SAVE.ending=1;SAVE.cbs=0;for(let i=1;i<=11;i++)SAVE.clear['c'+i]=1;SAVE.tower={best:60,top:60};for(let i=0;i<6;i++)SAVE.clear['tw'+i]=1;save();renderHub()}");pg.wait_for_timeout(600)
+ev("()=>regionModal('tw')");pg.wait_for_timeout(900);pg.screenshot(path='/home/claude/work/tq1.png')
+a=ev("()=>({b:SAVE.tower.best,c:SAVE.crystals,i:SAVE.inv.length,q:qkLeft(),n:twTodo(gearScore(baseStats()))})")
+ev("()=>{[...document.querySelectorAll('#modalBox button')].find(b=>b.textContent.includes('一路攀登')).click()}");pg.wait_for_timeout(1200);pg.screenshot(path='/home/claude/work/tq2.png')
+print(a,ev("()=>({b:SAVE.tower.best,c:SAVE.crystals,i:SAVE.inv.length,q:qkLeft(),run:!!RUN,mode:G.mode})"))
+ev("()=>{closeModal();twSel=3;regionModal('tw')}");pg.wait_for_timeout(500);ev("()=>{[...document.querySelectorAll('#modalBox button')].find(b=>b.textContent.includes('重刷')).click()}");pg.wait_for_timeout(700);pg.screenshot(path='/home/claude/work/tq3.png')
+print(ev("()=>[qkLeft(),SAVE.clear.tw3]"))

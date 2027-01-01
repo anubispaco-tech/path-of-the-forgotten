@@ -71,7 +71,7 @@ addEventListener('resize',()=>{if(CP.on)cpSize()});
 const cpW=(x,y)=>[CP.cx+(x-innerWidth/2)/CP.z,CP.cy+(y-innerHeight/2)/CP.z];
 function cpGo(s){if(CP.win||!$('modal').hidden)return;if(Math.hypot(CP.x-s.x,CP.y-s.y)<70||CP.want===s&&CP.path)return cpOpen(s.id);CP.want=s;CP.path=cpPath(s.x,s.y);if(!CP.path)cpOpen(s.id)}
 function cpPick(x,y){for(const e of[...CP.E].reverse()){const s=CP_S.find(q=>q.im===e.n);if(!s)continue;if(x>e.x-e.w*.42&&x<e.x+e.w*.42&&y<e.y&&y>e.y-e.h*.92)return s}return null}
-function cpInput(cv){cv.addEventListener('pointerdown',e=>{if(e.button)return;const[x,y]=cpW(e.clientX,e.clientY),s=cpPick(x,y);if(s)return cpGo(s);CP.want=null;CP.hold=true;CP.hT=0;CP.mx=e.clientX;CP.my=e.clientY;CP.path=cpPath(x,y);CP.ping={x,y,t:0}});
+function cpInput(cv){cv.addEventListener('pointerdown',e=>{if(e.button)return;const[x,y]=cpW(e.clientX,e.clientY),s=cpPick(x,y);if(cfPoke(x,y))return;if(s)return cpGo(s);CP.want=null;CP.hold=true;CP.hT=0;CP.mx=e.clientX;CP.my=e.clientY;CP.path=cpPath(x,y);CP.ping={x,y,t:0}});
   cv.addEventListener('pointermove',e=>{CP.mx=e.clientX;CP.my=e.clientY;const[x,y]=cpW(e.clientX,e.clientY);const s=cpPick(x,y);if(s||CP.hov&&!CP.hovL)CP.hov=s;cv.style.cursor=s?'pointer':'default'});addEventListener('pointerup',()=>CP.hold=false)}
 addEventListener('keydown',e=>{if(!CP.on||!campOn()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),md=!$('modal').hidden;if(md)return;if(k==='escape'){if(CP.win){e.preventDefault();e.stopImmediatePropagation();cpClose()}return}
   if((k==='e'||k==='enter')&&CP.near&&!CP.win){e.preventDefault();return cpOpen(CP.near.id)}const s=CP_S.find(q=>q.k===k);if(s){e.preventDefault();CP.win===s.id?cpClose():cpOpen(s.id)}});
@@ -99,12 +99,12 @@ function cpDraw(){const c=CP.c,d=CP.d,z=CP.z*d,W=CP.cv.width,H=CP.cv.height,ox=W
   const V=CP.E.filter(e=>e.x+e.w/2>vx0&&e.x-e.w/2<vx1&&e.y+40>vy0&&e.y-e.h<vy1);for(const e of V)sh(e.x,e.y-(e.f?e.f[1]*.7:6),e.w*1.18,(e.f?e.f[1]*3.4:26)+16,.85);sh(CP.x,CP.y,86,32,.9);
   if(CP.ping){const k=CP.ping.t/.5;c.globalAlpha=1-k;c.strokeStyle='#d8ffe0';c.lineWidth=2.5;c.beginPath();c.ellipse(CP.ping.x,CP.ping.y,8+26*k,4+12*k,0,0,TAU);c.stroke();c.globalAlpha=1}
   const hero=()=>{const R=hubChar&&hubChar.rig;if(!R||!R.on)return;const s=.36,w=850*s,h2=670*s,f=hubChar.back?hubChar.face:-hubChar.face,b=CP.mv*Math.abs(Math.sin(t*11))*3;c.save();c.translate(CP.x,CP.y-b);c.scale(f,1);c.drawImage(R.cv,-450*s,-605*s,w,h2);c.restore()};
-  const hl=CP.hov||CP.near;let done=false;for(const e of V){if(!done&&e.y>CP.y){hero();done=true}
+  const hl=CP.hov||CP.near;const AC=cfActs(hero);for(const e of V){while(AC.length&&e.y>AC[0].y)AC.shift().d(c);
     // 主角走到後面時，前面那棟變透明
     const cov=e.y>CP.y&&Math.abs(e.x-CP.x)<e.w*.42&&CP.y-20>e.y-e.h&&e.h>120;e.a+=((cov?.42:1)-e.a)*.12;c.globalAlpha=e.a;const im=CP.im[e.n];c.save();c.translate(e.x,e.y);if(e.fl)c.scale(-1,1);if(e.sw!=null&&!lo)c.transform(1,0,Math.sin(t*.8+e.sw)*.012+Math.sin(t*2.1+e.sw*3)*.004,1,0,0);c.drawImage(im,-e.w/2,-e.h,e.w,e.h);
     if(e.n==='gate'){const px=(.49-.5)*e.w,py=-e.h*.5,rx=e.w*.152,ry=e.h*.262;c.save();c.beginPath();c.ellipse(px,py,rx,ry,0,0,TAU);c.clip();c.translate(px,py);c.scale(1,ry/rx);for(const[sp,al]of[[-.42,.85],[.27,.35]]){c.save();c.globalAlpha=e.a*al;if(al<.5)c.globalCompositeOperation='lighter';c.rotate(t*sp);const s=1.42;c.drawImage(im,im.width*.325,im.height*.215,im.width*.33,im.height*.57,-rx*s,-rx*s,rx*2*s,rx*2*s);c.restore()}c.restore()}
     const g=CP.em[e.n];if(g){c.globalCompositeOperation='lighter';const on=hl&&hl.im===e.n?.35:0,p=.5+.5*Math.sin(t*1.7+e.x);c.globalAlpha=e.a*(.35+.4*p+on);c.drawImage(g.c,-e.w/2,-e.h,e.w,e.h);if(!lo){c.globalAlpha=e.a*(.55+.35*p+on);c.drawImage(g.s,-e.w/2,-e.h,e.w,e.h)}}c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
-  if(!done)hero();
+  for(const q of AC)q.d(c);
   // 不發光的煙塵
   for(const p of CP.pt)if(!p.m){const k=p.t/p.l,s=p.s*(p.g?1+k*1.8:1);c.globalAlpha=p.a*Math.sin(Math.PI*Math.min(1,k*1.05));c.drawImage(cpDot(p.c),p.x-s/2,p.y-(p.z||0)-s/2,s,s)}c.globalAlpha=1;
   // 打光：小畫布疊燈，再和畫面相乘
