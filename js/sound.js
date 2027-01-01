@@ -4,21 +4,22 @@
 'use strict';
 const SND={buf:null,t0:0,ld:0,V:[],last:{},n:{},h:{},rec:[],e:null,src:'',bm:null,log:null};
 const sndMax=()=>/iPhone|Android/.test(navigator.userAgent)?20:28;
-function sndLoad(){const c=SFX.ctx;if(!c||SND.buf||SND.ld||!sfxOn())return;SND.ld=1;
-  fetch('assets/audio/sfx1.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>c.decodeAudioData(b,y,n))).then(b=>{
+function sndLoad(){const c=SFX.ctx;if(!c||!(sfxOn()||bgmOn()))return;if(!SND.ubuf&&!SND.ul){SND.ul=1;sndGet('ui1','ubuf','ut0','ul')}if(!SND.buf&&!SND.ld&&sfxOn()){SND.ld=1;sndGet('sfx1','buf','t0','ld')}}
+function sndGet(u,kb,kt,kl){const c=SFX.ctx;
+  fetch('assets/audio/'+u+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>c.decodeAudioData(b,y,n))).then(b=>{
     // 各家瀏覽器解 mp3 的開頭留白長度不同：找開頭那個尖點當作零點
-    const d=b.getChannelData(0),n=Math.min(d.length,Math.floor(b.sampleRate*.24));let m=0,k=0;for(let i=0;i<n;i++){const v=Math.abs(d[i]);if(v>m){m=v;k=i}}SND.t0=k/b.sampleRate-.00045;SND.buf=b}).catch(()=>setTimeout(()=>{SND.ld=0},20000))}
+    const d=b.getChannelData(0),n=Math.min(d.length,Math.floor(b.sampleRate*.24));let m=0,k=0;for(let i=0;i<n;i++){const v=Math.abs(d[i]);if(v>m){m=v;k=i}}SND[kt]=k/b.sampleRate-.00045;SND[kb]=b}).catch(()=>setTimeout(()=>{SND[kl]=0},20000))}
 addEventListener('pointerdown',()=>setTimeout(sndLoad,1200),{passive:true});addEventListener('keydown',()=>setTimeout(sndLoad,1200));
 /* 播一個聲音。o：v 音量、x 世界座標（左右聲道）、p 優先（0 打擊 1 法術 2 首領）、gap 同名最短間隔、r 播放速度、at 延後秒數 */
-function snd(n,o){const c=SFX.ctx,L=SND_M[n];if(!L||!SND.buf||!sfxOn()||!c||c.state!=='running')return false;o=o||{};const t=c.currentTime;
+function snd(n,o){const c=SFX.ctx,U=!SND_M[n],L=SND_M[n]||SND_U[n],B=U?SND.ubuf:SND.buf;if(!L||!B||!sfxOn()||!c||c.state!=='running')return false;o=o||{};const t=c.currentTime;
   if(o.gap&&t-(SND.last[n]||-9)<o.gap)return false;
   // 同一種聲音一直重複就越來越小聲，停一下才恢復（打後面幾十隻怪時才不會吵）
   const h=Math.max(0,(SND.h[n]||0)-(t-(SND.last[n]||t))*1.6);SND.h[n]=h+1;SND.last[n]=t;const hv=o.p>1?1:1/(1+h*.22);
   SND.V=SND.V.filter(q=>q.e>t);const p=o.p||0;if(SND.V.length>=sndMax()){const k=SND.V.findIndex(q=>q.p<p);if(k<0)return false;try{SND.V[k].g.gain.setTargetAtTime(0,t,.015);SND.V[k].s.stop(t+.08)}catch(e){}SND.V.splice(k,1)}
   // 同一種聲音的幾個變化輪流播，不連續重複
   let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===SND.n[n])i=(i+1)%L.length;SND.n[n]=i;const q=L[i],r=(o.r||1)*(.96+Math.random()*.08),s=c.createBufferSource(),g=c.createGain(),w=t+(o.at||0);
-  s.buffer=SND.buf;s.playbackRate.value=r;g.gain.value=(o.v==null?1:o.v)*hv*(G.mode==='run'?1.3:1);s.connect(g);let z=g;if(o.x!=null&&c.createStereoPanner){z=c.createStereoPanner();z.pan.value=Math.max(-.55,Math.min(.55,(o.x-P.x)/11));g.connect(z)}z.connect(SFX.out);
-  s.start(w,Math.max(0,SND.t0+q[0]),q[1]);SND.V.push({s,g,p,e:w+q[1]/r});if(SND.log)SND.log.push([n,i,+w.toFixed(3),+g.gain.value.toFixed(3),+r.toFixed(3),o.x!=null?+(o.x-P.x).toFixed(1):0]);return true}
+  s.buffer=B;s.playbackRate.value=r;g.gain.value=(o.v==null?1:o.v)*hv*(G.mode==='run'&&!U?1.3:1);s.connect(g);let z=g;if(o.x!=null&&c.createStereoPanner){z=c.createStereoPanner();z.pan.value=Math.max(-.55,Math.min(.55,(o.x-P.x)/11));g.connect(z)}z.connect(SFX.out);
+  s.start(w,Math.max(0,(U?SND.ut0:SND.t0)+q[0]),q[1]);SND.V.push({s,g,p,e:w+q[1]/r});if(SND.log)SND.log.push([n,i,+w.toFixed(3),+g.gain.value.toFixed(3),+r.toFixed(3),o.x!=null?+(o.x-P.x).toFixed(1):0]);return true}
 
 /* ================= 打擊 ================= */
 /* 怪物的材質：先看名字，沒有就是骷髏（這款遊戲大多是骨頭） */
@@ -76,7 +77,7 @@ const sndDuck=(k,d)=>{if(BGM.dk&&SFX.ctx){const g=BGM.dk.gain,t=SFX.ctx.currentT
 function sndBoom(k){if(SND.bm){SND.bm=Math.min(SND.bm,k);return}SND.bm=k;const b=SND.ex;queueMicrotask(()=>{const q=SND.bm;SND.bm=null;const t=SFX.ctx.currentTime;if(t-(SND.bmOk||-9)<.05)return;snd(b&&q<1.1?'bomb':'slam',{v:q>=1.4?.32:q>=1.15?.5:q>1?.62:.85,gap:.09,p:1,r:.86+q*.13})})}
 {const f=explode;explode=function(...a){SND.ex=1;try{return f(...a)}finally{SND.ex=0}}}
 const SND_X={hit:k=>SND.e?sndHit(0):snd('w_blunt',{v:.55,gap:.08}),crit:k=>SND.e?sndHit(1):sndBoom(1.1),kill:k=>{const e=SND.e;snd('k_'+(e?sndMat(e):'bone'),{v:.72,x:e?e.x:null,gap:.06,p:1})},
-  elite:k=>{const e=SND.e;if(e&&(e.dead||e.st==='dead'||e.hp<=0)){if(e.boss){snd('bs_die',{p:2,gap:1});sndDuck(.35,2.2)}else snd('elitek',{v:.9,x:e.x,p:2,gap:.1})}else snd('dread',{v:.85,p:2,gap:.4})},
+  elite:k=>{const e=SND.e;if(e&&(!e.boss||e.dead||e.st==='dead'||e.hp<=0)){if(e.boss){snd('bs_die',{p:2,gap:1});sndDuck(.35,2.2)}else snd('elitek',{v:.9,x:e.x,p:2,gap:.1})}else snd('dread',{v:.85,p:2,gap:.4})},
   boom:k=>sndBoom(k||1),hurt:()=>snd('hurt',{v:1,p:2,gap:.12}),land:k=>{if(k)return snd('slam',{v:.6,p:1,gap:.1});snd('bs_land',{p:2,gap:.4});sndDuck(.4,1.1)},dash:()=>snd('dash',{v:.9,p:1,gap:.08}),
   phase:()=>{SND.bmOk=SFX.ctx.currentTime;snd('bs_phase',{p:2,gap:1});sndDuck(.45,1.6);if(EN&&EN.boss)sndRoar(EN.boss.id,.5,.7)},arrive:()=>{SND.bmOk=SFX.ctx.currentTime;snd('bs_land',{p:2,gap:.4});sndDuck(.4,1.1);if(EN&&EN.boss)sndRoar(EN.boss.id,.35)}};
 {const f=sfx;sfx=function(n,k){const q=SND_X[n];if(q&&SND.buf&&sfxOn()&&SFX.ctx&&SFX.ctx.state==='running'){try{q(k)}catch(e){}return}

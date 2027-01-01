@@ -109,7 +109,7 @@ beginRun=function(st,o){STK.n=0;STK.best=0;STK.tier=0;stkEnd();return _beginRun(
 
 /* ================= 音量拉桿（v1.49.0）：0＝關，70＝原本的大小 ================= */
 const VOL_D=70,volOf=k=>!SAVE?VOL_D:SAVE[k]===false?0:SAVE['v'+k]==null?VOL_D:SAVE['v'+k],volG=k=>Math.pow(volOf(k)/VOL_D,1.6);
-function volApply(k){if(k==='sfx'){if(SFX.out)SFX.out.gain.value=(JU().vol||.55)*volG('sfx')}else{BGM.vol=.5*Math.max(.02,volG('bgm'));BGM.p=null;bgmTick()}}
+function volApply(k){if(k==='sfx'){if(SFX.out)SFX.out.gain.value=(JU().vol||.55)*volG('sfx')}else{BGM.vol=.5*Math.max(.02,volG('bgm'));BGM.p=null;BGM.re=1;bgmTick()}}
 function volSet(k,v){if(v>0){SAVE[k]=true;SAVE['v'+k]=v}else SAVE[k]=false;volApply(k);volSync()}
 function volSync(){document.querySelectorAll('.volR').forEach(i=>{const v=volOf(i.dataset.k);if(+i.value!==v)i.value=v;i.style.setProperty('--p',v+'%');i.nextSibling.textContent=v||'關'});const b=$('bgmBtn');if(b){b.classList.toggle('off',!bgmOn());b.setAttribute('aria-label',bgmOn()?'關閉音樂':'開啟音樂')}}
 /* 一條拉桿；k：sfx 音效、bgm 音樂 */

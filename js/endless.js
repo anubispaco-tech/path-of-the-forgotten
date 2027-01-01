@@ -251,7 +251,7 @@ function enPlayer(dt){let mx=joy.x,mz=joy.y;if(keys.size){mx=(keys.has('d')||key
   else{P.x+=mx*sp*dt;P.z+=mz*sp*dt}
   enPush(P,.36);const c=EN.hero,near=EN.aim;c.root.position.set(P.x,0,P.z);const face=c.one&&!mv?near:mv?Math.atan2(mx,mz):c.one?near:P.yaw;P.yaw=face;c.root.rotation.y=face;if(!c.one||c.one!=='Death_A'){const w=mv?'Running_A':'Idle';if(c.cur!==w)play(c,w,.1)}
   if(EN.flT>0){EN.flT-=dt;if(EN.flT<=0)flash(c,[1,1,1],0)}}
-function enDash(){if(!enOn()||G.paused||EN.state!=='fight'||EN.dash>0)return;EN.dash=EN.dcd;EN.dashT=ER.dash.t;ENX.dashGo();EN.inv=Math.max(EN.inv,ER.dash.inv);EN.ddx=EN.dx;EN.ddz=EN.dz;sfx('pick');emit(P.x,.4,P.z,'#cfe4ff',10,2.4,.4,{up:1});tel0.d++}
+function enDash(){if(!enOn()||G.paused||EN.state!=='fight'||EN.dash>0)return;EN.dash=EN.dcd;EN.dashT=ER.dash.t;ENX.dashGo();EN.inv=Math.max(EN.inv,ER.dash.inv);EN.ddx=EN.dx;EN.ddz=EN.dz;sfx('dash');emit(P.x,.4,P.z,'#cfe4ff',10,2.4,.4,{up:1});tel0.d++}
 const tel0={d:0};
 
 /* 掉落物、寶箱 */

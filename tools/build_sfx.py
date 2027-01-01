@@ -1,6 +1,6 @@
 """被遺忘者之路 · 戰鬥音效（v1.49.0）：全部由程式合成，沒有使用任何取樣素材，因此沒有授權問題。
 方向（Yomi 選定）：厚重寫實。每個聲音＝瞬間的「裂」＋中頻的「材質」＋低頻的「重量」＋短空間殘響；低頻加諧波，手機喇叭才聽得到重量
-用法：python3 tools/build_sfx.py [輸出 wav 的資料夾]  → assets/audio/sfx1.mp3、data/sfx_meta.js"""
+用法：python3 tools/build_sfx.py [ui]  → assets/audio/sfx1.mp3、ui1.mp3、data/sfx_meta.js、ui_meta.js"""
 import sys,os,subprocess,json,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 SR=44100;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));rg=np.random.default_rng(20270101)
@@ -133,17 +133,54 @@ add('elitek',.26,2,lambda i:verb(fit(thump(94,30,.55,3.2)*1.4,Nl(nz(.4),1000)*en
 add('hurt',.2,3,lambda i:verb(fit(thump(130,52,.18,2.6)*1.1,Nl(nz(.12),900)*env(.12,.001,.07)*1.4,clack(U(520,700),.05)*.4,Nb(nz(.2),400,1100)*env(.2,.01,.12)*.4),.25,.14,1500))
 add('dash',.12,3,lambda i:whoosh(U(.24,.3),280,U(1500,1900),.35)*1.2)
 
-if __name__=='__main__':
+# ───────── 4. 介面（v1.50.0）：墓園裡的東西。另外存成 ui1.mp3，先下載 ─────────
+NC=len(S)   # 前面是戰鬥音效；介面的接在後面，前面的亂數順序才不會變
+knock=lambda f,q=.05,g=.9:fit(modal([f,f*2.3,f*3.9],[q,q*.6,q*.35],[1,.5,.25],.0015),thump(f*.55,f*.3,q*1.5)*.6*g,Nl(nz(.03),1400)*env(.03,.0006,.018)*.5)
+add('u_bone',.1,4,lambda i:verb(fit(clack(U(820,980),.035),at(clack(U(1250,1500),.02)*.35,.012),thump(165,90,.05)*.5),.12,.1))
+add('u_wood',.1,4,lambda i:verb(knock(U(270,320),.055),.14,.12,1800))
+add('u_iron',.09,4,lambda i:verb(fit(modal([U(480,540),1130,1890,2710],[.11,.08,.05,.03],[.9,.6,.35,.15],.001),thump(150,80,.06)*.6,Nl(nz(.04),1200)*env(.04,.001,.025)*.5),.16,.12,2200))
+add('u_stone',.09,4,lambda i:verb(fit(modal([U(340,400),U(760,860),1500],[.045,.03,.02],[1,.6,.3],.0015),Nb(nz(.06),500,2000)*env(.06,.002,.035)*.5,thump(140,80,.05)*.5),.14,.12,2000))
+add('u_open',.13,2,lambda i:verb(fit(Nb(nz(.22),220,900)*np.linspace(.2,1,int(SR*.22))**1.5*.55,at(fit(thump(112,48,.2)*1.1,Nl(nz(.14),900)*env(.14,.002,.08)*.9,grains(.2,10,400,1800)*.35),.17)),.35,.18,1500))
+add('u_close',.1,2,lambda i:verb(fit(Nb(nz(.17),260,1000)*env(.17,.02,.13)*.8,thump(120,70,.1)*.7),.22,.14,1500))
+add('u_step',.1,3,lambda i:verb(fit(whoosh(.3,240,U(900,1100),.35)*.9,at(thump(105,60,.09)*.5,.03)),.25,.2,1500))
+add('u_door',.17,1,lambda i:verb(fit(Nb(nz(.8),120,620)*env(.8,.12,.6)*(.7+.5*lp(nz(.8),14)*8),thump(88,36,.4,3)*1.1,at(thump(74,32,.35,3)*.8,.55),grains(.8,26,300,1500)*.4),.8,.3,1300),.1)
+add('u_deny',.11,2,lambda i:verb(fit(knock(205,.05),at(knock(165,.07),.11)),.15,.12,1300))
+add('u_blade',.12,2,lambda i:verb(fit(Nb(nz(.26),800,2600)*env(.26,.09,.14)*.45,at(modal([U(900,980),1790,2700,3900],[.34,.24,.16,.1],[.5,.4,.28,.15],.001),.13),thump(140,70,.08)*.5),.35,.2,3600))
+add('u_mail',.12,2,lambda i:verb(fit(Nl(nz(.12),700)*env(.12,.004,.08)*.9,*[at(modal([U(900,1500),U(2200,3000)],[.05,.035],[1,.6],.0008)*U(.25,.7),.02+j*.03+U(0,.012)) for j in range(6)],thump(120,62,.1)*.8),.25,.16,2600))
+add('u_ring',.1,2,lambda i:verb(fit(modal([1180,2360*1.02,3710],[.4,.24,.14],[.6,.35,.18],.002),at(modal([1570,3120],[.34,.2],[.45,.2],.002),.06),clack(700,.02)*.4),.5,.24,3400))
+add('u_coin',.1,5,lambda i:verb(fit(modal([U(1350,1550),U(2200,2450),3600],[.1,.07,.04],[.8,.6,.25],.0006),at(modal([U(1600,1800),U(2700,2900)],[.08,.05],[.5,.3],.0006),U(.03,.05)),knock(480,.02)*.5),.14,.12,3400))
+add('u_shard',.1,4,lambda i:verb(modal([U(980,1080),U(1950,2100),U(3050,3300)],[.3,.18,.1],[.7,.35,.15],.0015)+0*T(.44),.45,.26,2800))
+add('u_xp',.055,4,lambda i:verb(fit(sweep(U(330,380),U(520,580),.11,1.)*env(.11,.012,.08)*.7,Nb(nz(.1),600,1500)*env(.1,.01,.07)*.3),.2,.25,1700))
+add('u_lvl',.17,2,lambda i:verb(fit(thump(104,42,.3)*.9,bell(196,1.,.9)*.5,at(bell(293.7,.9)*.3,.09),at(bell(392,.8)*.24,.18),Nb(nz(.7),400,1500)*env(.7,.12,.45)*.5),1.,.32,2400),.1)
+add('u_pick',.14,3,lambda i:verb(fit(knock(U(300,340),.05)*.9,at(Nb(nz(.4),350,1400)*env(.4,.07,.26)*.75,.03),at(.3*sweep(165,247,.38,1.5)*env(.38,.06,.28),.03)),.45,.28,1800))
+add('u_horn',.15,1,lambda i:verb(fit(horn(98,.5),at(horn(146.8,.8),.16),thump(90,40,.3)*.8),.7,.28,1600),.1)
+add('u_stamp',.19,2,lambda i:verb(fit(thump(112,40,.22,3)*1.3,Nl(nz(.1),1100)*env(.1,.001,.05)*1.1,at(Nl(nz(.16),600)*env(.16,.02,.1)*.35,.06)),.28,.16,1500))
+add('u_gather',.13,1,lambda i:verb(fit(Nb(nz(.62),250,1500)*np.linspace(0,1,int(SR*.62))**1.8,.5*sweep(90,210,.62,2.)*np.linspace(0,1,int(SR*.62))**1.6),.35,.22,1700))
+add('u_anvil',.17,4,lambda i:verb(fit(modal([U(590,640),U(1480,1560),2460,3720,5150],[.34,.26,.2,.13,.08],[.55,.8,.55,.35,.16],.0007),thump(150,62,.12)*1.1,Nh(nz(.02),2500)*env(.02,.0004,.012)*.5),.35,.2,3200))
+add('u_forge',.24,1,lambda i:verb(fit(modal([440,1108,1790,2710,3900],[.9,.7,.5,.34,.2],[.7,.8,.5,.3,.14],.001),thump(96,32,.5,3)*1.5,Nl(nz(.35),1500)*env(.35,.002,.2)*.9,at(bell(220,1.3)*.4,.05),grains(.6,24,900,3200)*.3),1.,.3,2800),.15)
+add('u_rare',.17,2,lambda i:verb(fit(thump(92,36,.5,3)*1.1,*[at(bell(f,1.2)*g,t) for f,g,t in((220,.5,0),(329.6,.32,.07),(440,.26,.14),(659.3,.16,.22))],Nb(nz(.9),500,2000)*env(.9,.08,.6)*.5),1.3,.36,2800),.15)
+add('u_heart',.15,1,lambda i:fit(thump(74,44,.15,2)*1.,at(thump(66,40,.18,2)*.75,.2)))
+add('u_win',.2,1,lambda i:verb(fit(thump(90,32,.7,3)*1.3,horn(98,1.9)*.7,at(horn(146.8,1.7)*.6,.18),at(horn(196,1.5)*.5,.36),at(bell(196,2.2)*.5,.36),at(bell(293.7,2)*.3,.5)),1.5,.34,1900),.3)
+add('u_lose',.19,1,lambda i:verb(fit(thump(80,26,1.,3)*1.2,bell(110,2.6,1.2)*.8,at(bell(103.8,2.6,1.2)*.55,1.05),at(thump(70,26,.8,3)*.7,1.05),Nb(nz(2.2),140,600)*env(2.2,.4,1.5)*.4),1.6,.36,1300),.3)
+# 戰鼓：跟著背景音樂的拍子即時排進去，戰況越緊越密
+add('t_low',.24,3,lambda i:verb(fit(thump(U(88,94),46,.42,3.2)*1.5,Nl(nz(.09),900)*env(.09,.001,.06)*2.2,Nb(nz(.05),500,1800)*env(.05,.0008,.03)*1.6),.55,.2,1300))
+add('t_mid',.19,3,lambda i:verb(fit(thump(U(138,150),84,.24,2.6)*1.2,Nl(nz(.06),1300)*env(.06,.001,.04)*2,Nb(nz(.04),700,2200)*env(.04,.0008,.025)*1.4),.4,.18,1500))
+add('t_rim',.12,3,lambda i:verb(fit(modal([U(410,450),930,1560],[.045,.03,.02],[1,.6,.3],.001),thump(190,120,.06)*.5),.25,.16,2000))
+
+def pack(names,mp3,js,var):   # 打包成一個 mp3＋切點表
     out=[np.zeros(int(SR*.12))];pos=.12;mk=np.zeros(int(SR*.13));mk[:40]=.9*np.hanning(40);out.append(mk);T0=pos;pos+=.13;M={}   # 開頭一個尖點：不同瀏覽器解 mp3 的開頭留白不同，用它對時
-    dump=sys.argv[1] if len(sys.argv)>1 else None
-    for n,V in S.items():
+    for n in names:
         M[n]=[]
-        for x in V:
+        for x in S[n]:
             M[n].append([round(pos-T0,4),round(len(x)/SR,3)]);x=np.concatenate([x,np.zeros(int(SR*.06))]);out.append(x);pos+=len(x)/SR
     a=np.concatenate(out+[np.zeros(int(SR*.2))]);pcm=(np.clip(a,-1,1)*32767).astype('<i2').tobytes()
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-codec:a','libmp3lame','-b:a','112k',R+'/assets/audio/sfx1.mp3'],input=pcm,check=True)
-    open(R+'/data/sfx_meta.js','w').write('/* tools/build_sfx.py 產生：[開始秒, 長度秒]，相對於開頭的對時點 */\nconst SND_M='+json.dumps(M,separators=(',',':'))+';\n')
-    print(len(S),'種',sum(len(v) for v in S.values()),'個，總長',round(pos,1),'秒',os.path.getsize(R+'/assets/audio/sfx1.mp3')//1024,'KB')
-    for n,V in S.items():
-        x=V[0];X=np.abs(np.fft.rfft(x*np.hanning(len(x))))**2;f=np.fft.rfftfreq(len(x),1/SR);tot=X.sum();b=lambda p,q:100*X[(f>=p)&(f<q)].sum()/tot;w=int(SR*.05);h=hp(x,200);r=np.sqrt(np.convolve(h**2,np.ones(w)/w,'same').max())
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-codec:a','libmp3lame','-b:a','112k',R+'/assets/audio/'+mp3],input=pcm,check=True)
+    open(R+'/data/'+js,'w').write('/* tools/build_sfx.py 產生：[開始秒, 長度秒]，相對於開頭的對時點 */\nconst '+var+'='+json.dumps(M,separators=(',',':'))+';\n')
+    print(mp3,len(names),'種',sum(len(S[n]) for n in names),'個，',round(pos,1),'秒',os.path.getsize(R+'/assets/audio/'+mp3)//1024,'KB')
+if __name__=='__main__':
+    K=list(S)
+    if 'ui' not in sys.argv[1:]:pack(K[:NC],'sfx1.mp3','sfx_meta.js','SND_M')   # 只改介面音效時加 ui，已上線的戰鬥音效檔不動
+    pack(K[NC:],'ui1.mp3','ui_meta.js','SND_U')
+    for n in (K[NC:] if 'ui' in sys.argv[1:] else K):
+        V=S[n];x=V[0];X=np.abs(np.fft.rfft(x*np.hanning(len(x))))**2;f=np.fft.rfftfreq(len(x),1/SR);tot=X.sum();b=lambda p,q:100*X[(f>=p)&(f<q)].sum()/tot;w=int(SR*.05);h=hp(x,200);r=np.sqrt(np.convolve(h**2,np.ones(w)/w,'same').max())
         print(f"{n:9} {len(V)} {len(x)/SR:5.2f}s 峰{np.abs(x).max():.2f} 手機響度{r:.3f} | <150:{b(0,150):3.0f}% 150-500:{b(150,500):3.0f}% 500-2k:{b(500,2000):3.0f}% 2k+:{b(2000,22050):3.0f}%")

@@ -17,10 +17,11 @@ audio{width:100%;height:46px;margin:2px 0 12px}.m{margin:14px 0 0;font-weight:70
 <h2>先聽實戰</h2><p>自動玩家實際打出來的紀錄，音樂與音效的比例和遊戲裡一樣。</p>
 <div class="m">王座之間，打到首領倒下</div><audio controls preload="none" src="demo_run.mp3"></audio>
 <div class="m">無邊際，守護派清怪與首領戰</div><audio controls preload="none" src="demo_en.mp3"></audio>
+<div class="m">新：戰鼓跟著戰況變密（無盡雪原）</div><audio controls preload="none" src="demo_war.mp3"></audio>
 <h2>第十一章的曲子</h2><p>低沉合唱、鐘聲、水聲。慢板行進，分三段慢慢疊上去。</p><audio controls preload="none" loop src="../assets/audio/bgm_drown.mp3"></audio>
 <h2>自己配一下打擊</h2><p>遊戲裡每一下＝武器的聲音＋怪物材質的聲音。</p><div id="w"></div><div id="L"></div>
 <div id="bar"><span id="s">載入聲音中…</span><button id="c" disabled>複製清單</button></div>
-<script src="../data/sfx_meta.js"></script>
+<script src="../data/sfx_meta.js"></script><script src="../data/ui_meta.js"></script>
 <script>
 const $=i=>document.getElementById(i),G=[
 ['武器','每種四個變化，連按會輪流播',{w_chop:['刀、斧'],w_blunt:['戰鎚','守護派'],w_scy:['鐮刀','影刃派'],w_arrow:['箭'],w_magic:['法杖'],crit:['爆擊','疊在打擊上面'],s_swing:['揮空'],s_bow:['拉弓'],s_cast:['施法起手']}],
@@ -28,12 +29,13 @@ const $=i=>document.getElementById(i),G=[
 ['法術','跟著畫面上的特效走',{fire:['火'],ice:['冰'],bolt:['落雷'],zap:['電弧'],poison:['毒'],water:['水柱、浪'],splash:['水花'],holy:['聖光'],shadow:['暗影'],soul:['魂火'],star:['星光、秘法'],sand:['風沙'],erupt:['岩漿噴發'],scream:['女妖尖嘯'],suck:['磁吸'],drain:['吸血'],warhorn:['號令戰吼'],heal:['大量回血']}],
 ['砸地與爆炸','',{slam:['重擊震地'],bomb:['炸彈'],fuse:['丟炸彈的引信'],charge:['怪物蓄力'],launch:['怪物發射']}],
 ['首領','',{bs_land:['登場落地'],r_undead:['吼聲','不死族：葛雷文、奧德里安、瑪蕾娜…'],r_beast:['吼聲','巨獸：寒牙、墨薩拉、賽勒斯…'],r_demon:['吼聲','惡魔：卡札、維薩、咕嚕達…'],bs_phase:['轉階段'],dread:['不祥預兆','首領出現前、大招前'],bs_die:['首領倒下']}],
-['主角','',{hurt:['受傷'],dash:['閃招']}]];
+['主角','',{hurt:['受傷'],dash:['閃招'],u_heart:['低血量心跳']}],
+['介面','v1.50.0 新增',{u_bone:['主要按鈕','骨片'],u_wood:['次要按鈕','木板'],u_iron:['關閉、返回','鐵條'],u_stone:['頁籤、格子','石板'],u_open:['視窗落下'],u_close:['視窗收起'],u_step:['換頁、換章'],u_door:['進入關卡、開寶箱'],u_deny:['金幣不足等提示'],u_blade:['換武器'],u_mail:['換護甲'],u_ring:['換戒指、項鍊'],u_coin:['金幣'],u_shard:['骨片、魂晶'],u_xp:['魂火'],u_lvl:['升級、領獎'],u_pick:['選技能'],u_anvil:['強化敲擊'],u_forge:['強化跨階'],u_gather:['合成聚集'],u_rare:['傳說揭曉'],u_stamp:['蠟印蓋章'],u_horn:['連殺里程碑'],u_win:['通關'],u_lose:['倒下']}]];
 const MT={m_bone:'骨頭',m_armor:'盔甲',m_stone:'石頭',m_flesh:'血肉',m_slime:'黏液',m_ghost:'幽魂'},WP={w_chop:'刀斧',w_blunt:'戰鎚',w_scy:'鐮刀',w_arrow:'箭',w_magic:'法杖'};
-let C,B,t0=0,last={},pick={w:'w_blunt',m:'m_bone'},bad=new Set();
-const data=fetch('../assets/audio/sfx1.mp3').then(r=>r.arrayBuffer());data.then(()=>{$('s').textContent='點一下就會播'},()=>{$('s').textContent='聲音載入失敗，請重新整理'});
-async function init(){if(!C){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}C=new(window.AudioContext||webkitAudioContext)()}if(C.state!=='running')C.resume();if(!B){const a=await data;if(!B){B=await new Promise((y,n)=>C.decodeAudioData(a.slice(0),y,n));const d=B.getChannelData(0);let m=0,k=0;for(let i=0;i<B.sampleRate*.24;i++)if(Math.abs(d[i])>m){m=Math.abs(d[i]);k=i}t0=k/B.sampleRate}}}
-async function play(n,v,dl){await init();const L=SND_M[n];let i=Math.floor(Math.random()*L.length);if(i===last[n])i=(i+1)%L.length;last[n]=i;const s=C.createBufferSource(),g=C.createGain();s.buffer=B;s.playbackRate.value=.96+Math.random()*.08;g.gain.value=v==null?.8:v;s.connect(g);g.connect(C.destination);s.start(C.currentTime+(dl||0),t0+L[i][0],L[i][1])}
+let C,B,B2,t2=0,t0=0,last={},pick={w:'w_blunt',m:'m_bone'},bad=new Set();
+const d2=fetch('../assets/audio/ui1.mp3').then(r=>r.arrayBuffer()),data=fetch('../assets/audio/sfx1.mp3').then(r=>r.arrayBuffer());data.then(()=>{$('s').textContent='點一下就會播'},()=>{$('s').textContent='聲音載入失敗，請重新整理'});
+async function init(){if(!C){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}C=new(window.AudioContext||webkitAudioContext)()}if(C.state!=='running')C.resume();if(!B){const a=await data;if(!B){B=await new Promise((y,n)=>C.decodeAudioData(a.slice(0),y,n));const d=B.getChannelData(0);let m=0,k=0;for(let i=0;i<B.sampleRate*.24;i++)if(Math.abs(d[i])>m){m=Math.abs(d[i]);k=i}t0=k/B.sampleRate}}if(!B2){const a=await d2;if(!B2){const q=await new Promise((y,n)=>C.decodeAudioData(a.slice(0),y,n)),d=q.getChannelData(0);let m=0,k=0;for(let i=0;i<q.sampleRate*.24;i++)if(Math.abs(d[i])>m){m=Math.abs(d[i]);k=i}t2=k/q.sampleRate;B2=q}}}
+async function play(n,v,dl){await init();const u=!SND_M[n],L=SND_M[n]||SND_U[n];let i=Math.floor(Math.random()*L.length);if(i===last[n])i=(i+1)%L.length;last[n]=i;const s=C.createBufferSource(),g=C.createGain();s.buffer=u?B2:B;s.playbackRate.value=.96+Math.random()*.08;g.gain.value=v==null?.8:v;s.connect(g);g.connect(C.destination);s.start(C.currentTime+(dl||0),(u?t2:t0)+L[i][0],L[i][1])}
 const el=(t,o,...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
 const upd=()=>{$('s').textContent=bad.size?'要改 '+bad.size+' 個':'點一下就會播';$('c').disabled=!bad.size};
 const mark=(k,n)=>{const b=el('button',{className:'n',textContent:'要改'});b.setAttribute('aria-pressed',false);b.setAttribute('aria-label',n+' 要改');b.onclick=()=>{bad.has(n)?bad.delete(n):bad.add(n);b.setAttribute('aria-pressed',bad.has(n));upd()};return b};

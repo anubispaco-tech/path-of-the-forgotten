@@ -6,13 +6,13 @@ srv=subprocess.Popen(['python3','-m','http.server',port,'--directory',root],stdo
 SV={"v":2,"lvl":40,"pt1":1,"pix8":1,"style":"paint","lookSet":True,"tipQuit":1,"camp":1,"tname":"t","clear":{f"c{i}":1 for i in range(1,11)},"inv":[],"eq":{},"actEq":[],"tal":{},"runs":3,"telOff":True}
 FAKE="""()=>{const node=()=>({gain:{value:1,setTargetAtTime(){},cancelScheduledValues(){},setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},frequency:{value:0,setTargetAtTime(){},setValueAtTime(){},exponentialRampToValueAtTime(){}},Q:{},playbackRate:{value:1,setTargetAtTime(){}},pan:{value:0},connect(){},start(){},stop(){}});
  window.__vt=0;const T=()=>window.__vt;SFX.ctx={get currentTime(){return T()},state:'running',createBufferSource:node,createGain:node,createStereoPanner:node,createBiquadFilter:node,createOscillator:node,resume(){}};SFX.out=node();SND.log=[];BGM.dk=null;bgmTick=()=>{};window.__noRender=1;
- const s=step;step=dt=>{window.__vt+=dt;return s(dt)};const e=__en.step;__en.step=dt=>{window.__vt+=dt;return e(dt)}}"""
+ let lt=0;const lg=()=>{if(window.__vt-lt>1||window.__vt<lt){lt=window.__vt;SND.log.push(['#lv',mxLv(),+lt.toFixed(2),0,1,0])}};const s=step;step=dt=>{window.__vt+=dt;lg();return s(dt)};const e=__en.step;__en.step=dt=>{window.__vt+=dt;lg();return e(dt)}}"""
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--no-sandbox'])
     for kind,L in(('run',['c3','c7','c10','c11']),('en',[('mage','火焰派','fire'),('mage','寒冰派','frost'),('paladin','守護派','guard'),('ranger','箭雨派','arrow'),('necro','召喚派','summon')])):
       c=b.new_context(viewport={'width':402,'height':874},service_workers='block');c.route('**/*google*/**',lambda r:r.abort());c.add_init_script("if(!localStorage.pof_save_v2)localStorage.setItem('pof_save_v2',JSON.stringify(%s))"%json.dumps(SV))
-      pg=c.new_page();E=[];pg.on('pageerror',lambda e:E.append((str(e)+(e.stack or ''))[:500]));pg.goto(f'http://localhost:{port}/?dev=1');pg.wait_for_function("!document.getElementById('title').hidden",timeout=90000);pg.click('#startBtn');pg.wait_for_function("SND.buf",timeout=30000)
+      pg=c.new_page();E=[];pg.on('pageerror',lambda e:E.append((str(e)+(e.stack or ''))[:500]));pg.goto(f'http://localhost:{port}/?dev=1');pg.wait_for_function("!document.getElementById('title').hidden",timeout=90000);pg.click('#startBtn');pg.wait_for_function("SND.buf&&SND.ubuf",timeout=30000)
       pg.evaluate(FAKE)
       if kind=='run':
         pg.add_script_tag(path=H+'/bot.js');pg.evaluate("()=>{const k=sfx;BOT.install();sfx=k}")
