@@ -11,7 +11,7 @@ function ptLoad(n,o){if(PT.tex[n])return Promise.resolve(PT.tex[n]);if(PT.wait[n
     img.onerror=()=>{console.warn('手繪素材載入失敗',n);res(null)};img.src=ptUrl(n)})}
 
 /* ================= 載入 ================= */
-const PT_CORE=()=>['camp','props','fx1','fx2','fx3','c_minion','doll_d','doll_parts','doll_en4','look_x1',...PT.cfg.heroes.map(h=>'c_hero_'+h.id)];
+const PT_CORE=()=>['camp','props','fx1','fx2','fx3','c_minion','doll_d','doll_parts','doll_en4','look_x1','look_goat',...PT.cfg.heroes.map(h=>'c_hero_'+h.id)];
 const _ptLoadCore=loadCore;
 loadCore=function(onProg){if(!PT.on()){pfxLoad();return _ptLoadCore(onProg)}ptChrome();const L=PT_CORE();let d=0;return Promise.all(L.map(n=>ptLoad(n).then(()=>onProg(++d,L.length))))};
 const _ptStageAssets=stageAssets;

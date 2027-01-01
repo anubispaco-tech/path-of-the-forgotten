@@ -28,13 +28,13 @@ const LX_CLS=k=>{const q=LX_W[(k||'').replace(/^x_/,'')];if(q)return q.c;const m
   if(mogTab==='weapon'||mogTab==='neck'){const g=box.querySelector('.mogG');if(g)g.before(h('div',{cls:'dnote'},mogTab==='neck'?'翅膀在營地、關卡、無邊際都看得到。':'專屬武器選過就會記在那個職業，無邊際用該職業時自動拿上；選「跟隨裝備」全部取消。'))}}}
 {const f=mogList;mogList=function(sl){const L=f(sl),x=q=>/^(x_|backx_)/.test(q.k);return[...L.filter(x),...L.filter(q=>!x(q))]}}
 /* 舊的合成圖與縮圖也要認得新圖集 */
-const lxImg=k=>/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
+const lxImg=k=>LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
 {const f=partThumb;partThumb=function(k){const q=LOOK_X['w_'+k]||LOOK_X[k];if(!q||!PT.tex.look_x1)return f(k);const cv=document.createElement('canvas');cv.width=cv.height=96;const r=Math.min(90/q[2],90/q[3]);cv.getContext('2d').drawImage(PT.tex.look_x1.image,...q,48-q[2]*r/2,48-q[3]*r/2,q[2]*r,q[3]*r);return cv.toDataURL()}}
 
 /* ================= 拆件 ================= */
 const RG_S={W:850,H:670,X:150,Y:205,K:.78,hw:108.5};       // 畫布（原座標）、位移、實際解析度
 const RG_WING=k=>/^backx_|^back[23]_|^back0_2/.test(k||'');
-const rgKind=w=>/bow/.test(w)||w==='x_phoenix'||w==='x_eclipse'?'bow':/scythe/.test(w)||w==='x_soul'||w==='x_moon'?'scy':/hammer|blade|axe|seraph|thunder/.test(w)?'chop':'staff';
+const rgKind=w=>/bow/.test(w)||w==='x_phoenix'||w==='x_eclipse'?'bow':/scythe/.test(w)||w==='x_soul'||w==='x_moon'||w==='x_goat'?'scy':/hammer|blade|axe|seraph|thunder/.test(w)?'chop':'staff';
 const rgOn=()=>PT.on()&&!SAVE.noRig;
 const rgClamp=x=>x<0?0:x>1?1:x,rgSS=x=>{x=rgClamp(x);return x*x*(3-2*x)};
 const RG_IMG={};
@@ -58,7 +58,7 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   // 身體的座標系（繞著腳上方轉）
   const body=()=>{x.translate(sg*lean,bob);rot(296,372,sg*tilt)};
   const BT=(X,Y)=>{const a=sg*tilt,co=Math.cos(a),si=sin(a),dx=X-296,dy=Y-372;return[296+dx*co-dy*si+sg*lean,372+dx*si+dy*co+bob]};
-  const back=()=>{if(!L.back)return;const f=D.f[L.back],B=D.back[L.back],bi=lxImg(L.back);if(!f||!bi)return;const w=hw*B.w,hh=B.h?hw*B.h:f[3]*w/f[2],cx=bk?298:302,cy=60+hw*B.y;
+  const back=()=>{if(!L.back)return;const f=D.f[bk&&D.f[L.back+'b']?L.back+'b':L.back],B=D.back[L.back],bi=lxImg(L.back);if(!f||!bi)return;const w=hw*B.w,hh=B.h?hw*B.h:f[3]*w/f[2],cx=bk?298:302,cy=60+hw*B.y;
     x.save();body();
     if(RG_WING(L.back)){const wp=R.wp,A0=.06+.12*run+.07*spread,n=20,half=f[2]/2,cw=half/n,op=.84+.16*spread;
       for(const sd of[-1,1])for(let i=n-1;i>=0;i--){const d=i/n,e=d+.5/n,fl=sin(wp-e*1.5),dy=-hh*(A0*fl+.10*spread-.03)*Math.pow(e,1.35),fold=op+.13*sin(wp-.7),X=d*w/2*fold,W1=w/2/n*fold+.9,sxp=sd<0?f[0]+half-(i+1)*cw:f[0]+half+i*cw;x.drawImage(bi,sxp,f[1],cw,f[3],sd<0?cx-X-W1+.45:cx+X-.45,cy-hh*B.a+dy,W1,hh)}}
@@ -79,7 +79,7 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   if(!bk||af<.6)armF();if(!front)armW();
   x.save();body();if(!front)part(s+'collar');x.restore();if(bk)back();
   // 頭與頭飾
-  x.save();body();rot(bk?290:292,186,sg*hd);const hm=(bk?D.headb:D.head)[L.head],hf=D.f[(bk?'b_':'f_')+L.head];part(s+'head');R.em=bk?null:x.getTransform();{const k=hw*hm.w/hf[2],w=hf[2]*k,hh=hf[3]*k,fl=hm.flip&&!bk?-1:1,lag=run*.03*sin(2*ph-1.6)+(p<1?.05*spread:0);x.translate(300+hm.x*hw*fl,60+hm.y*hw);rot(0,hh*.8,sg*lag);if(fl<0)x.scale(-1,1);x.drawImage(PT.tex.doll_parts.image,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh)}x.restore();
+  x.save();body();rot(bk?290:292,186,sg*hd);const hm=(bk?D.headb:D.head)[L.head],hf=D.f[(bk?'b_':'f_')+L.head];part(s+'head');R.em=bk?null:x.getTransform();{const k=hw*hm.w/hf[2],w=hf[2]*k,hh=hf[3]*k,fl=hm.flip&&!bk?-1:1,lag=run*.03*sin(2*ph-1.6)+(p<1?.05*spread:0);x.translate(300+hm.x*hw*fl,60+hm.y*hw);rot(0,hh*.8,sg*lag);if(fl<0)x.scale(-1,1);x.drawImage(lxImg('f_'+L.head)||PT.tex.doll_parts.image,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh)}x.restore();
   x.save();body();if(bk){}else if(front)part(s+'collar');x.restore();if(front)armW();
   // 描邊：剪影往四個方向各貼一次（比每格算陰影省）
   const o=R.sil,y=o.getContext('2d');y.globalCompositeOperation='copy';y.drawImage(cv,0,0);y.globalCompositeOperation='source-in';y.fillStyle=L.ag||'#a79cd8';y.fillRect(0,0,o.width,o.height);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-over';x.globalAlpha=.8;for(const[a,b]of[[1.7,0],[-1.7,0],[0,1.7],[0,-1.7]])x.drawImage(o,a,b);x.globalAlpha=1;x.globalCompositeOperation='source-over';

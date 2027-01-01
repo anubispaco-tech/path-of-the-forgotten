@@ -25,16 +25,16 @@ function dollLook(){const g=sl=>SAVE.inv.find(i=>i.id===SAVE.eq[sl]),w=g('weapon
 /* 護甲圖用到才載入；還沒到之前先畫舊袍子 */
 function robeImg(k){const n=robeTex2(k);if(PT.tex[n])return PT.tex[n].image;if(!PT.wait[n])ptLoad(n).then(t=>{if(t&&PT.tex.c_hero_doll){DOLL.key='';dollSync()}});return null}
 function dollDraw(cv,L,cells){const M=PT.meta.doll,C=PT.meta.c_hero_doll,out=cv.getContext('2d'),tmp=document.createElement('canvas');tmp.width=C.w;tmp.height=C.h;const x=tmp.getContext('2d'),im=robeImg(L.robe),body=im||PT.tex.doll_d.image,pt=PT.tex.doll_parts.image,A=M.a[im?robeAn(L.robe):'d']||M.a.d;out.clearRect(0,0,cv.width,cv.height);
-  cells.forEach((i,n)=>{const[hx,hy,hw,fx,fy]=A[i],bk=i>=4,W=M.weap[L.weap],wf=M.f['w_'+L.weap],H=(bk?M.headb:M.head)[L.head],hf=M.f[(bk?'b_':'f_')+L.head],bf=L.back&&M.f[L.back],B=L.back&&M.back[L.back];
+  cells.forEach((i,n)=>{const[hx,hy,hw,fx,fy]=A[i],bk=i>=4,W=M.weap[L.weap],wf=M.f['w_'+L.weap],H=(bk?M.headb:M.head)[L.head],hf=M.f[(bk?'b_':'f_')+L.head],bf=L.back&&M.f[bk&&M.f[L.back+'b']?L.back+'b':L.back],B=L.back&&M.back[L.back];
     x.clearRect(0,0,C.w,C.h);
     const glowed=(col,b,fn)=>{if(col){x.save();x.shadowColor=col;x.shadowBlur=b;fn();fn();fn();x.restore()}fn()};
     // 背飾：正面畫在最後面，背面畫在身體上；走路時輕輕擺動、攻擊時張開
-    const back=()=>{const pt=bf&&(/^backx_/.test(L.back)?PT.tex.look_x1&&PT.tex.look_x1.image:PT.tex.doll_parts.image);if(!pt)return;const p=i%4,w=hw*B.w*(p===3?1.08:p===1?.97:1),hh=B.h?hw*B.h:bf[3]*w/bf[2];x.save();x.translate(hx+(bk?0:hw*.05),hy+hw*B.y);x.rotate((p===1?2.2:p===2?-2.2:0)*Math.PI/180);x.drawImage(pt,bf[0],bf[1],bf[2],bf[3],-w/2,-hh*B.a,w,hh);x.restore()};
+    const back=()=>{const pt=bf&&lxImg(L.back);if(!pt)return;const p=i%4,w=hw*B.w*(p===3?1.08:p===1?.97:1),hh=B.h?hw*B.h:bf[3]*w/bf[2];x.save();x.translate(hx+(bk?0:hw*.05),hy+hw*B.y);x.rotate((p===1?2.2:p===2?-2.2:0)*Math.PI/180);x.drawImage(pt,bf[0],bf[1],bf[2],bf[3],-w/2,-hh*B.a,w,hh);x.restore()};
     if(!bk)back();
     // 武器畫在身體後面，拳頭自然蓋住握把
-    x.save();x.translate(fx,fy);x.rotate(-W.a[i%4===0?0:i%4===3?2:1]*(bk?-1:1)*Math.PI/180);glowed(L.wg,15,()=>x.drawImage(/^x_/.test(L.weap)&&PT.tex.look_x1?PT.tex.look_x1.image:DOLL_EN[L.weap]&&PT.tex.doll_en4?PT.tex.doll_en4.image:pt,wf[0],wf[1],wf[2],wf[3],-wf[2]*(W.x||.5)*(W.s||1),-wf[3]*W.g*(W.s||1),wf[2]*(W.s||1),wf[3]*(W.s||1)));x.restore();
+    x.save();x.translate(fx,fy);x.rotate(-W.a[i%4===0?0:i%4===3?2:1]*(bk?-1:1)*Math.PI/180);glowed(L.wg,15,()=>x.drawImage(lxImg('w_'+L.weap)||pt,wf[0],wf[1],wf[2],wf[3],-wf[2]*(W.x||.5)*(W.s||1),-wf[3]*W.g*(W.s||1),wf[2]*(W.s||1),wf[3]*(W.s||1)));x.restore();
     x.drawImage(body,i*C.w,0,C.w,C.h,0,0,C.w,C.h);if(bk)back();
-    const k=hw*H.w/hf[2],w=hf[2]*k,hh=hf[3]*k;x.save();x.translate(hx+H.x*hw*(H.flip&&i<3?-1:1),hy+H.y*hw);if(H.flip&&i<3)x.scale(-1,1);x.drawImage(pt,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh);x.restore();
+    const k=hw*H.w/hf[2],w=hf[2]*k,hh=hf[3]*k;x.save();x.translate(hx+H.x*hw*(H.flip&&i<3?-1:1),hy+H.y*hw);if(H.flip&&i<3)x.scale(-1,1);x.drawImage(lxImg('f_'+L.head)||pt,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh);x.restore();
     // 整個人描一圈邊：平常是淡紫（暗房間裡看得清楚），傳說以上護甲用稀有度顏色
     out.save();out.beginPath();out.rect(n*C.w,0,C.w,C.h);out.clip();out.shadowColor=L.ag||'#a79cd8';out.shadowBlur=L.ag?5:4;for(let k=0;k<2;k++)out.drawImage(tmp,n*C.w,0);out.restore()})}
 /* 裝備有變才重畫 */
