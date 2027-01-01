@@ -109,7 +109,7 @@ const gtHow=k=>{const B=gtRec();return k==='h_bone'?'第一次打倒羊王':k===
 const GT_K=['h_bone','h_obs','h_lava','h_gold','backg_ram','x_goat'],gtHas=k=>!!(SAVE.looks&&SAVE.looks[LOOK_SP[k].sl+':'+k]);
 function gtResult(win){const B=gtRec(),S=EN.gt,cls=EN.cls;G.paused=true;const left=GT.dry+1-B.dry,more=GT_R.some(q=>!gtOwn(q[0])&&(q[0]!=='gold'||GT.season()));
   enShow(win?'羊年大吉！':'倒在牧場',win?'羊王倒下':'羊群 '+Math.min(EN.kills,GT.goal)+' / '+GT.goal,[h('div',{cls:'sheet enP'},h('div',{cls:'enSt'},...[['擊殺',EN.kills],['時間',dgMs(EN.t)],['等級',EN.lvl],['魂晶','+'+S.cry]].map(([a,b])=>h('div',null,h('b',null,b),h('small',null,a)))),
-    S.got.length?h('div',{cls:'gtGot'},...S.got.map(k=>gtPic(k,1))):null,S.got.length?h('p',{cls:'enNote gd'},'新造型已收進外觀頁的「幻化」'):h('p',{cls:'enNote'},win?more?`這場沒有掉新造型，最多再 ${Math.max(1,left)} 場必得`:'羊角已經全部收集完成':'打倒羊王才會掉羊角；擊殺數照樣累積'),
+    S.got.length?h('div',{cls:'gtGot'+(S.got.length>2?' m n'+S.got.length:'')},...S.got.map(k=>gtPic(k,1))):null,S.got.length?h('p',{cls:'enNote gd'},'新造型已收進外觀頁的「幻化」'):h('p',{cls:'enNote'},win?more?`這場沒有掉新造型，最多再 ${Math.max(1,left)} 場必得`:'羊角已經全部收集完成':'打倒羊王才會掉羊角；擊殺數照樣累積'),
     h('p',{cls:'enNote'},`累積擊殺 ${B.kills} 隻`+(B.kills<GT.cape?`，${GT.cape} 隻送紅披風`:B.kills<GT.scythe?`，${GT.scythe} 隻送大鐮刀`:'')),
     h('div',{cls:'row'},gtOpen()?h('button',{type:'button',cls:'btn gold',on:{click:()=>{enClean();gtStart(cls)}}},'再刷一場'):null,h('button',{type:'button',cls:'btn pri',on:{click:()=>{$('enCh').hidden=true;enLeave()}}},'返回營地')))])}
 
