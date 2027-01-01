@@ -18,7 +18,7 @@ function gsRound(){const V=EN.gt.sv,n=++V.n,X=['run','fire','rage'];EN.wave=Math
   if(n>1)EN.hp=Math.min(EN.max,EN.hp+EN.max*.06);if(e.includes('king'))enLater(1.5,()=>{if(gsOn()&&EN.state==='fight'&&!EN.boss){EN.lastB=null;enBoss(Math.min(1.1,.34+n*.045))}});if(n%3===1&&n>1)enLater(4,()=>gsOn()&&EN.state==='fight'&&enGoblin());if(n%2===0)enChest()}
 /* 一排羊衝過去：場地的招，不需要羊王在場 */
 function gsLane(D){const a=rnd(0,TAU),s=Math.sin(a),c=Math.cos(a),W=2.5,L=VW>VH&&Math.abs(s)>.5?17:13,m=Math.min(4,2+(EN.gt.sv.n>6)+(EN.gt.sv.n>11)),o0=ri(-m+1,0);gtBaa(.7,.5);
-  for(let i=0;i<m;i++){const o=(o0+i)*W,x=P.x+c*o-s*L,z=P.z-s*o-c*L;tele('line',x,z,{a,w:W*.84,len:L*2,col:'#ff4a32'},1.15,()=>{if(!gtOn()||EN.state!=='fight')return;for(let j=0;j<3;j++)EN.gt.run.push({x:x-s*(1+j*2.3),z:z-c*(1+j*2.3),s,c,t:0,id:j?'goatman':'goatram',D,ph:Math.random()*4})})}}
+  for(let i=0;i<m;i++){const o=(o0+i)*W,x=P.x+c*o-s*L,z=P.z-s*o-c*L;tele('line',x,z,{a,w:W*.84,len:L*2,col:'#ff4a32'},1.15,()=>{if(!gtOn()||EN.state!=='fight')return;gtPack(x,z,s,c,L,D)})}}
 function gsTick(dt){const V=EN.gt.sv,n=V.n,D0=12*enDK(EN.wave);V.t+=dt;if(V.t>=n*GS.sec)return gsRound();
   const m=gsRk(V.t);if(m>V.m){V.m=m;const r=GS.rank[m-1];toast('天梯段位：'+r[1]);floatTxt(P.x,3.4,P.z,r[1],r[2],'big');sfx('lvl')}
   for(const H of EN.gt.H)if((H.age=(H.age||0)+dt)>1.1)gtWake(H);if(V.ev.includes('rage'))for(const e of EN.en)if(!e.boss&&!e.gz)e.hs=Math.max(e.hs||0,.3);

@@ -11,17 +11,17 @@ const GT={goal:888,w:[4,17],wb:15,lv:6,
   cape:3000,scythe:8000,dry:2};                               // 累積擊殺給披風、鐮刀；連續幾場沒拿到新羊角，下一場必給
 const GT_R=[['obs',.34],['lava',.2],['gold',.12]];            // 通關時的掉落機率
 Object.assign(ED.mobs,{
-  goatman:{ai:'chase',hp:17,dmg:9,spd:2.55,r:.44,xp:1},
-  goatram:{ai:'dash',hp:78,dmg:14,spd:1.9,r:.62,xp:4,heavy:1,ram:1},
-  goatpri:{ai:'shoot',hp:26,dmg:10,spd:2.0,r:.42,xp:3,buff:1},
-  goatkid:{ai:'chase',hp:9,dmg:13,spd:3.5,r:.34,xp:1,kid:1}});
+  goatman:{ai:'chase',hp:17,dmg:9,spd:2.55,r:.5,xp:1},
+  goatram:{ai:'dash',hp:78,dmg:14,spd:1.9,r:.76,xp:4,heavy:1,ram:1},
+  goatpri:{ai:'shoot',hp:26,dmg:10,spd:2.0,r:.48,xp:3,buff:1},
+  goatkid:{ai:'chase',hp:9,dmg:13,spd:3.5,r:.39,xp:1,kid:1}});
 Object.assign(ED.decoC,{gfence:{r:.85,h:2.3},ghay:{r:.95,h:2.6},glant:{r:.4,h:4,glow:'#ff5a3a'},gtree:{r:.5,h:5.2,glow:'#ff5a3a'},gcrack:{r:.4,h:4.2},gate:{r:.3,h:5},gram:{r:.85,h:2.9},gtrof:{r:.8,h:1.7},gcart:{r:1,h:2.7},grock:{r:.95,h:2.1},gbone:{r:.8,h:1.9,glow:'#ffb04a'},gplum:{r:.45,h:4.8}});
 ED.regions.goat={hid:1,n:'羊魔牧場',s:'牧場',ic:'crown',d:'',tex:'gtprops',floor:'floor_goat',bgm:'stage2',mid:'',win:'羊王倒下',lose:'倒在牧場',won:'羊年大吉！',sum:['goatman'],hunt:['goatram'],
   chars:['goatman','goatram','goatpri','goatkid','goldgoat'],deco:[['gfence',5],['ghay',3.4],['glant',2.4],['gtree',1.5],['gcrack',1.5],['gate',.7],['gram',.8],['gtrof',1.5],['gcart',1.3],['grock',1.6],['gbone',1.4],['gplum',1.8]],
   waves:Array(20).fill([['goatman',6],['goatkid',2],['goatram',.5]]),pool:['goatking'],bg:'#0c0407'};
 D.ENEMIES.goatking={n:'百角之王 · 卡普羅斯',boss:1};
 ED.moves.goatking=['charge','reap','crack','fan','leap'];
-Object.assign(PT.cfg.chars,{goatman:{h:2.35},goatram:{h:2.7},goatpri:{h:2.4},goatkid:{h:1.55},goldgoat:{h:2.05},goatking:{h:6.6}});
+Object.assign(PT.cfg.chars,{goatman:{h:2.8},goatram:{h:3.45},goatpri:{h:2.85},goatkid:{h:1.85},goldgoat:{h:2.85},goatking:{h:7.5}});
 PT.cfg.bossFace.goatking='goatking';BU.K.goatking=['fire',1];ST_B.goatking=ST_B.magmaking;
 SND_MT.unshift(['flesh',/^goat|^goldgoat/]);
 BF.sig.goatking=['herd','doom'];BF.n.herd='萬羊奔騰';BF.tip.herd='站到沒有紅線的空隙';
@@ -31,7 +31,7 @@ const gtOn=()=>!!(EN&&EN.gt),gtRec=()=>SAVE.goat||(SAVE.goat={n:0,win:0,t:0,kill
 /* ================= 1. 場景 ================= */
 {const f=rgSet;rgSet=function(k){f(k);if(RG.k==='goat')Object.assign(SN_M,{w:GT_M.w,h2:GT_M.h2,f:GT_M.f,b:GT_M.b})}}
 {const f=enAssets;enAssets=cls=>{const r=rgNow();return Promise.all([f(cls),...(RG.k==='goat'?[ptLoad(r.floor,{mip:1,rep:'r'}),ptLoad(r.tex)]:[])])}}
-{const f=enScene;enScene=function(){if(RG.k!=='goat')return f();const c=ER.cap;ER.cap=GT.cap()+20;try{f()}finally{ER.cap=c}const o=EN.ground.material;EN.ground.material=new T.ShaderMaterial({uniforms:o.uniforms,vertexShader:TF_V,fragmentShader:EN_GF.replace('smoothstep(.44,.72,','smoothstep(.30,.56,').replace('s*.62)','s*.80)'),depthWrite:false});o.dispose();EN.ground.material.uniforms.map.value=PT.tex.floor_goat;scene.background=new T.Color(rgNow().bg);moteMat.color.set('#ffb0a0')}}
+{const f=enScene;enScene=function(){if(RG.k!=='goat')return f();const c=ER.cap;ER.cap=GT.cap()+60;try{f()}finally{ER.cap=c}const o=EN.ground.material;EN.ground.material=new T.ShaderMaterial({uniforms:o.uniforms,vertexShader:TF_V,fragmentShader:EN_GF.replace('smoothstep(.44,.72,','smoothstep(.30,.56,').replace('s*.62)','s*.80)'),depthWrite:false});o.dispose();EN.ground.material.uniforms.map.value=PT.tex.floor_goat;scene.background=new T.Color(rgNow().bg);moteMat.color.set('#ffb0a0')}}
 {const f=enClean;enClean=function(){const g=EN&&RG.k==='goat';f();if(g)for(const k of['gtprops','floor_goat'])if(PT.tex[k])PT.tex[k].dispose()}}
 {const f=bgmWant;bgmWant=function(){const w=f();return w&&G.mode==='endless'&&gtOn()&&(EN.intro||EN.boss)?'epic2':w}}
 
@@ -43,7 +43,7 @@ function gtBaa(k,v){const c=SFX.ctx;if(!sfxOn()||!c||c.state!=='running'||window
 const gtP=()=>Math.min(1,EN.kills/GT.goal);
 function gtHerd(near){const p=gtP(),L=VW>VH,mv=Math.hypot(EN.mvx||0,EN.mvz||0)>1,a=mv&&Math.random()<.7?Math.atan2(EN.mvx,EN.mvz)+rnd(-.8,.8):rnd(0,TAU),k=near||1,c={x:P.x+Math.sin(a)*(L?11.5:9)*k,z:P.z+Math.cos(a)*14*k},n=Math.round(9+p*9+rnd(0,4)),H={x:c.x,z:c.z,on:0,id:EN.gt.hid=(EN.gt.hid||0)+1},T0=[];
   enPush(c,1);for(let i=0;i<n;i++){let id='goatman';const x=Math.random();if(p>.1&&x<.15)id='goatkid';else if(p>.16&&x<.15+.05+p*.07)id='goatram';else if(p>.25&&x<.36)id='goatpri';T0.push(id)}
-  const el=p>.25&&Math.random()<.16+p*.2;T0.forEach((id,i)=>{const r=.86*Math.sqrt(i+.3),q=i*2.4+rnd(-.2,.2),e=enAdd(id,c.x+Math.sin(q)*r,c.z+Math.cos(q)*r,el&&!i?{elite:1}:null);e.st='go';e.t=1;e.hd=H;e.gz=1;e.s0=e.spd;e.spd=0;e.gf=Math.random()<.5?1:-1;e.cd=9});EN.gt.H.push(H)}
+  const el=p>.25&&Math.random()<.16+p*.2;T0.forEach((id,i)=>{const r=1.0*Math.sqrt(i+.3),q=i*2.4+rnd(-.2,.2),e=enAdd(id,c.x+Math.sin(q)*r,c.z+Math.cos(q)*r,el&&!i?{elite:1}:null);e.st='go';e.t=1;e.hd=H;e.gz=1;e.s0=e.spd;e.spd=0;e.gf=Math.random()<.5?1:-1;e.cd=9});EN.gt.H.push(H)}
 function gtWake(H){if(H.on)return;H.on=1;let n=0;for(const e of EN.en)if(e.hd===H&&e.gz){e.wk=rnd(0,.55);n++}if(n){gtBaa(1,.5);setTimeout(()=>gtBaa(.8,.4),160);setTimeout(()=>gtBaa(1.25,.35),330);floatTxt(H.x,2.9,H.z,'咩！','#ffe0c0','big')}}
 /* 進引擎之前：吃草的羊站著不動；離太遠的羊群直接收掉；清醒的羊算速度 */
 function gtPre(dt){const L=EN.en;for(let i=EN.gt.H.length-1;i>=0;i--){const H=EN.gt.H[i];if(!H.on&&Math.hypot(H.x-P.x,(H.z-P.z)*.9)<7.6)gtWake(H);if(H.on)EN.gt.H.splice(i,1)}
@@ -90,9 +90,12 @@ const _gtBoss=enBossAI;enBossAI=function(e,dt,d,ux,uz,sp){const m=e.st;if(m!=='r
     const n=rage?4:3;if(e.k<n&&e.t>=e.k*.55*f){const s=e.k%2?1:-1;e.k++;e.atkT=.5;let x=e.x,z=e.z,a=Math.atan2(P.x-x,P.z-z)+s*.7;for(let i=0;i<12;i++){const q=Math.atan2(P.x+(EN.mvx||0)*.3-x,P.z+(EN.mvz||0)*.3-z);let g=q-a;g=Math.atan2(Math.sin(g),Math.cos(g));a+=Math.max(-.34,Math.min(.34,g));x+=Math.sin(a)*1.55;z+=Math.cos(a)*1.55;const X=x,Z=z;enLater(i*.07,()=>EN&&e.st!=='dead'&&enCirc(X,Z,1.15,.85*f,D0*.9,e.id,{fx:'boom',fn:()=>{for(const c of['#ff3a2a','#ffd04a'])emit(X,.4,Z,c,4,4,.5,{up:4,gr:8});sfx('boom')}}))}}if(e.t>n*.55*f+1.9)go(1.4)}};
 /* 萬羊奔騰：一排一排的羊衝過全場，留一條空隙 */
 BF_S.herd=(e,b,D0)=>{const n=b.p>1?4:3,W=2.5,m=8;if(e.k<n&&e.t>=.3+e.k*1.9){const a=pick([0,1,2,3])*Math.PI/2+(b.p>1&&e.k%2?Math.PI/4:0),s=Math.sin(a),c=Math.cos(a),g=ri(2,m-3),L=VW>VH&&Math.abs(s)>.5?17:13;e.k++;e.atkT=1.2;gtBaa(.6,.7);sfx('elite');
-    for(let i=0;i<m;i++){if(i===g||b.p<2&&i===g+1)continue;const o=(i-(m-1)/2)*W,x=P.x+c*o-s*L,z=P.z-s*o-c*L;tele('line',x,z,{a,w:W*.84,len:L*2,col:'#ff4a32'},1.15,()=>{if(!EN||!gtOn())return;for(let j=0;j<3;j++)EN.gt.run.push({x:x-s*(1+j*2.3),z:z-c*(1+j*2.3),s,c,t:0,id:j?'goatman':'goatram',D:D0*1.05,ph:Math.random()*4});if(i===0||i===m-1)shake=.4})}}return e.t>.3+n*1.9+.9};
-function gtRun(dt){const R=EN.gt.run,V=25;for(let i=R.length-1;i>=0;i--){const q=R[i];q.t+=dt;q.x+=q.s*V*dt;q.z+=q.c*V*dt;if(Math.random()<dt*9)emit(q.x,.2,q.z,'#cbb8a4',1,1.6,.5,{up:1.6,gr:3});if(EN.state==='fight'&&Math.hypot(q.x-P.x,q.z-P.z)<1.05)enHurt(q.D,'goatking');if(q.t>1.5)R.splice(i,1)}}
-{const f=ENX.draw;ENX.draw=(sh,lit,uv0)=>{if(gtOn())for(const q of EN.gt.run)enMob({id:q.id,d:{},x:q.x,z:q.z,sc:1.08,r:.5,st:q.id==='goatram'?'act':'go',run:1,atkT:0,ft:q.t*16+q.ph,ph:q.ph,face:q.s>=0?1:-1,hp:1,max:1,t:1,y:Math.abs(Math.sin(q.t*13+q.ph))*.35},sh,lit,uv0);f(sh,lit,uv0)}}
+    for(let i=0;i<m;i++){if(i===g||b.p<2&&i===g+1)continue;const o=(i-(m-1)/2)*W,x=P.x+c*o-s*L,z=P.z-s*o-c*L;tele('line',x,z,{a,w:W*.84,len:L*2,col:'#ff4a32'},1.15,()=>{if(!EN||!gtOn())return;gtPack(x,z,s,c,L,D0*1.05)})}}return e.t>.3+n*1.9+.9};
+/* 一條道上的整群：領頭撞角羊，後面兩隻並排、前後交錯。命中只看有沒有站在道上（q.o 是偏離道中央多少，純畫面） */
+function gtPack(x,z,s,c,L,D){const lo=SAVE.fxl==='lo',n=lo?4:6;for(let j=0;j<n;j++)for(const k of j&&!lo?[-1,1]:[0]){const o=k*.44+rnd(-.07,.07),b=.6+j*1.5+(k>0?.7:0)+rnd(-.15,.15);EN.gt.run.push({x:x-s*b+c*o,z:z-c*b-s*o,s,c,o,t:0,life:(L*2+b+3)/25,id:!j||!lo&&j===3&&k>0?'goatram':'goatman',D,ph:Math.random()*4,sc:rnd(.98,1.1)})}EN.gt.rum=Math.max(EN.gt.rum||0,(L*2+8)/25)}
+function gtRun(dt){const S=EN.gt,R=S.run,V=25,lo=SAVE.fxl==='lo';if(S.rum>0){S.rum-=dt;shake=Math.max(shake,.22);if((S.rs=(S.rs||0)-dt)<=0){S.rs=.16;sfx('land');if(Math.random()<.5)gtBaa(rnd(.6,1.2),.35)}}
+  for(let i=R.length-1;i>=0;i--){const q=R[i];q.t+=dt;q.x+=q.s*V*dt;q.z+=q.c*V*dt;if(Math.random()<dt*(lo?2:5))emit(q.x-q.s*.6,.15,q.z-q.c*.6,Math.random()<.5?'#d8c8b8':'#a8968a',1,2.2,.55,{up:2.4,gr:4});const dx=P.x-q.x,dz=P.z-q.z;if(EN.state==='fight'&&Math.abs(dx*q.s+dz*q.c)<1&&Math.abs(dx*q.c-dz*q.s+q.o)<1)enHurt(q.D,'goatking');if(q.t>q.life)R.splice(i,1)}}
+{const f=ENX.draw;ENX.draw=(sh,lit,uv0)=>{if(gtOn())for(const q of EN.gt.run){if(SAVE.fxl!=='lo')ebUp(EB.glow,q.x-q.s*1.1,-.2,q.z-q.c*1.1-.06,2.6,1.7,uv0,[.62,.5,.42],.3);enMob({id:q.id,d:{},x:q.x,z:q.z,sc:q.sc,r:.5,st:q.id==='goatram'?'act':'go',run:1,atkT:0,ft:q.t*16+q.ph,ph:q.ph,face:q.s>=0?1:-1,hp:1,max:1,t:1,y:Math.abs(Math.sin(q.t*13+q.ph))*.45},sh,lit,uv0)}f(sh,lit,uv0)}}
 
 /* ================= 5. 掉落、結算 ================= */
 Object.assign(LOOK_SP,{h_bone:{sl:'head',n:GT_H.bone.n,how:'第一次打倒羊王'},h_obs:{sl:'head',n:GT_H.obs.n,how:'羊魔牧場隨機掉落'},h_lava:{sl:'head',n:GT_H.lava.n,how:'羊魔牧場隨機掉落（較稀有）'},h_gold:{sl:'head',n:GT_H.gold.n,how:'2027 新年限定：羊王或金羊掉落'},x_goat:{sl:'weapon',n:'羊王大鐮刀',how:`在羊魔牧場累積擊殺 ${GT.scythe} 隻`},backg_ram:{sl:'neck',n:'羊年紅披風',how:`在羊魔牧場累積擊殺 ${GT.cape} 隻`}});
