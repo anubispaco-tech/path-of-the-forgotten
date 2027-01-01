@@ -5,8 +5,10 @@
 'use strict';
 const NM=D.RULES.nightmare;
 function nmState(){if(!SAVE.nm)SAVE.nm={max:1,sel:1};SAVE.nm.sel=clamp(SAVE.nm.sel||1,1,SAVE.nm.max);return SAVE.nm}
-function nmHp(t){return NM.hp*Math.pow(NM.gHp,t-1)}
-function nmDmg(t){return NM.dmg*Math.pow(NM.gDmg,t-1)}
+/* 第 soft.from 階以後：血量長得慢、傷害長得快，難在躲，不是磨血（v1.51.0，Yomi：「打起來不難，就是久」） */
+const nmG=(t,a,b)=>{const S=NM.soft,f=S?S.from:1e9;return Math.pow(a,Math.min(t,f)-1)*Math.pow(b,Math.max(0,t-f))};
+function nmHp(t){return NM.hp*nmG(t,NM.gHp,NM.soft&&NM.soft.gHp)}
+function nmDmg(t){return NM.dmg*nmG(t,NM.gDmg,NM.soft&&NM.soft.gDmg)}
 function nmLoot(t){return+Math.min(NM.lootMax,2.4+NM.loot*t).toFixed(1)}
 function nmGear(t){return Math.round(NM.gear+NM.gearPer*t)}
 function nmDiff(t){return Object.assign({},D.DIFFS.find(d=>d.id==='m'),{n:'夢魘 '+t,loot:nmLoot(t),gearLv:nmGear(t),tier:t})}

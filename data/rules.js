@@ -52,7 +52,7 @@ D.RULES = {
   // skip：整局受傷總量（以最大生命為 1）低於這兩個數字，一次解鎖 3 階、2 階
   // 勇者小怪：p 每波出現機率（依難度），n 最多幾隻，hp／dmg 倍率
   champ: { p:{ n:.2, h:.4, x:.55, m:.6, tower:.4 }, n:3, hp:2.4, dmg:1.1 },
-  nightmare: { lv:22, hp:3, gHp:1.5, dmg:2.2, gDmg:1.22, loot:.12, lootMax:6, gear:24, gearPer:5, rampHp:[.6,1.9], rampDmg:[.75,1.2], skip:[.6,1.5] },
+  nightmare: { lv:22, hp:3, gHp:1.5, dmg:2.2, gDmg:1.22, loot:.12, lootMax:6, gear:24, gearPer:5, rampHp:[.6,1.9], rampDmg:[.75,1.2], skip:[.6,1.5], soft:{ from:6, gHp:1.41, gDmg:1.27 } },
   // 第九章場地流星（js/chapter9.js）：every 平均間隔秒、dmg 砸到玩家（最大生命比例）、foe 砸到敵人（攻擊力倍率）、碎片 life 秒、buff 傷害倍率 buffT 秒
   sky: { every:5.5, r:1.5, dmg:.14, foe:4, life:7, buff:1.35, buffT:6 },
   // 第十章王令（js/chapter10.js）：from 第幾間開始、every 平均間隔秒、warn 預警秒、dmg 抗命傷害（最大生命比例）
