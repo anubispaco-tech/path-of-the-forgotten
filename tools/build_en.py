@@ -15,7 +15,8 @@ def cells(im,c,r,inset):
     return o
 rd=lambda n:np.asarray(Image.open(R+n+'.png').convert('RGB'))
 IC={'ic5':(4,'hbolt hammer smite cons brand hwave judge wings gslash bash spin thornA bulwark charge quake aegis'),'ic6':(4,'sbolt skel smage golemS corpse hands frenzy army pbolt cloud spread swarm frail rot spit pking'),'ic7':(4,'abolt volley split barrage trapS focus hawkS pierceall sblade boomer sstep bleed fan clone veil thousand'),'ic8':(2,'bdrag pandemic rainall night')}
-names=[]
+names=[]   # 法師 18 招的圖示由 build_mageicons.py 產生，寫入 EN_ICONS 時補在最後（MAGE）
+MAGE=['s_'+k for k in 'fbolt ring scorch rain orbs ignite breath comet avatar ibolt nova bliz lance ward shatter spikes zero orb'.split()]
 for s,(n,ids) in IC.items():
     if not os.path.exists(R+s+'.png'):continue
     for k,q in zip(ids.split(),cells(rd(s),n,n,.05)):m=min(q.shape[:2]);Image.fromarray(cv2.resize(q[:m,:m],(144,144),interpolation=cv2.INTER_AREA)).save(A+f'i_s_{k}.webp',quality=86,method=6);names.append('s_'+k)
@@ -36,4 +37,4 @@ W=Image.new('RGBA',(1400,372));X=2;M={}
 for n,h,k in zip(['whammer','wfrost','wscythe','wbow'],(318,356,350,322),big):
     q=im.copy();q[(own!=k)|(bd>34)]=0;m=q[...,3]>60;ys=np.where(m.any(1))[0];xs=np.where(m.any(0))[0];p=Image.fromarray(q[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]);p=p.resize((round(p.width*h/p.height),h),Image.LANCZOS);W.paste(p,(X,2));M[n]=[X,2,p.width,h];X+=p.width+6
 W.crop((0,0,X,360)).save(A+'doll_en2.webp',quality=92,method=6,exact=True)
-open(O+'data/en_meta.js','w').write('/* tools/build_en.py 自動產生：專屬武器位置、派別技能圖示 */\nconst DOLL_EN='+json.dumps(M)+';\nconst EN_ICONS='+json.dumps(names)+';\nif(window.POF_PAINT_META&&POF_PAINT_META.icons)POF_PAINT_META.icons.push(...EN_ICONS);\n');print(M,len(names))
+open(O+'data/en_meta.js','w').write('/* tools/build_en.py 自動產生：專屬武器位置、派別技能圖示 */\nconst DOLL_EN='+json.dumps(M)+';\nconst EN_ICONS='+json.dumps(names+MAGE)+';\nif(window.POF_PAINT_META&&POF_PAINT_META.icons)POF_PAINT_META.icons.push(...EN_ICONS);\n');print(M,len(names))

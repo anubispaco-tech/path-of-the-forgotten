@@ -21,10 +21,10 @@ const _4Ent=enEntry;enEntry=function(){_4Ent();const cl=document.querySelector('
 
 /* ================= 2. 技能組合：兩招都到 5 級，下次升級必定出現 ================= */
 const KB={
-  k_inf:{s:'fire',a:['ring','scorch'],n:'煉獄',ic:'demon',cd:5,d:'每 5 秒在四周點燃四片烈焰',f:(A)=>{for(let i=0;i<4;i++){const a=i/4*TAU+EN.t;EN.zones.push({k:'fire',x:P.x+Math.sin(a)*3.2*A,z:P.z+Math.cos(a)*3.2*A,r:2*A,t:0,dur:3.6,tk:0,m:1.1,s:'k_inf'})}sfx('boom')}},
-  k_met:{s:'fire',a:['rain','ignite'],n:'末日流星',ic:'meteor',cd:6,d:'每 6 秒降下 10 顆大流星',f:A=>{for(let i=0;i<10;i++)enLater(i*.11,()=>{const e=pick(kNear(11));if(e)enMeteor(e.x+rnd(-.6,.6),e.z+rnd(-.6,.6),1.9*A,2.6,.45,'k_met')})}},
-  k_thr:{s:'frost',a:['nova','ward'],n:'冰封王座',ic:'nova',cd:3.8,d:'每 3.8 秒爆發大範圍冰環，凍結並重創敵人',f:A=>{const r=4.4*A;burst({circ:[[P.x,P.z,r*.6],[P.x,P.z,r,.06]],pal:'ice',st:2,h:3});enArea(P.x,P.z,r,2.8,{fz:1.3,s:'k_thr'});sfx('shard')}},
-  k_cry:{s:'frost',a:['lance','shatter'],n:'冰晶風暴',ic:'crystal',cd:2.8,d:'每 2.8 秒向四周射出 12 支冰槍',f:()=>{const a0=rnd(0,TAU);for(let i=0;i<12;i++)enBolt(P.x,P.z,a0+i/12*TAU,{k:'bi',sp:19,life:.7,m:1.9,pierce:99,ice:1.6,sz:3.2,r:.5,s:'k_cry'});sfx('shard')}},
+  k_inf:{s:'fire',a:['ring','scorch'],n:'煉獄',ic:'s_scorch',cd:5,d:'每 5 秒在四周點燃四片烈焰',f:(A)=>{for(let i=0;i<4;i++){const a=i/4*TAU+EN.t;EN.zones.push({k:'fire',x:P.x+Math.sin(a)*3.2*A,z:P.z+Math.cos(a)*3.2*A,r:2*A,t:0,dur:3.6,tk:0,m:1.1,s:'k_inf'})}sfx('boom')}},
+  k_met:{s:'fire',a:['rain','ignite'],n:'末日流星',ic:'s_comet',cd:6,d:'每 6 秒降下 10 顆大流星',f:A=>{for(let i=0;i<10;i++)enLater(i*.11,()=>{const e=pick(kNear(11));if(e)enMeteor(e.x+rnd(-.6,.6),e.z+rnd(-.6,.6),1.9*A,2.6,.45,'k_met')})}},
+  k_thr:{s:'frost',a:['nova','ward'],n:'冰封王座',ic:'s_zero',cd:3.8,d:'每 3.8 秒爆發大範圍冰環，凍結並重創敵人',f:A=>{const r=4.4*A;burst({circ:[[P.x,P.z,r*.6],[P.x,P.z,r,.06]],pal:'ice',st:2,h:3});enArea(P.x,P.z,r,2.8,{fz:1.3,s:'k_thr'});sfx('shard')}},
+  k_cry:{s:'frost',a:['lance','shatter'],n:'冰晶風暴',ic:'s_nova',cd:2.8,d:'每 2.8 秒向四周射出 12 支冰槍',f:()=>{const a0=rnd(0,TAU);for(let i=0;i<12;i++)enBolt(P.x,P.z,a0+i/12*TAU,{k:'bi',sp:19,life:.7,m:1.9,pierce:99,ice:1.6,sz:3.2,r:.5,s:'k_cry'});sfx('shard')}},
   k_ham:{s:'holy',a:['hammer','cons'],n:'聖錘風暴',ic:'s_hammer',cd:4,d:'每 4 秒召喚 6 把聖錘繞著你旋轉，撞飛敵人',f:A=>{for(let i=0;i<6;i++){const q0=i/6*TAU;enBolt(P.x,P.z,0,{it:0,m:1.5,pierce:999,life:3,sz:1.8*Math.sqrt(A),r:.7,spin:16,sp:0,s:'k_ham',ag:0,rt:.45,mv:(b,d)=>{b.ag+=d;b.rt-=d;if(b.rt<=0){b.rt=.45;b.hit=null}const w=q0+b.ag*4,r=Math.min(1,b.ag*3)*2.9*Math.sqrt(A);b.x=P.x+Math.sin(w)*r;b.z=P.z+Math.cos(w)*r}})}}},
   k_smi:{s:'holy',a:['smite','brand'],n:'天罰',ic:'s_smite',cd:3.6,d:'每 3.6 秒，天罰光柱同時落在 10 個敵人身上',f:A=>{kNear(11).slice(0,10).forEach((e,i)=>enLater(i*.05,()=>{enPil(e.x,e.z,4);enArea(e.x,e.z,1.3*A,2.5,{pop:3.4,s:'k_smi'})}));sfx('crit')}},
   k_cyc:{s:'guard',a:['spin','thornA'],n:'聖光旋風',ic:'s_spin',cd:.4,d:'身邊永遠捲著聖光旋風，持續切割靠近的敵人',f:A=>{enArea(P.x,P.z,2.9*A,.95,{kb:2,pop:1.2,s:'k_cyc',wk:'holy'})}},
