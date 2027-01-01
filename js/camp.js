@@ -57,7 +57,7 @@ function cpClose(){if(!CP.win)return;CP.win='';document.body.classList.remove('c
 {const f=renderHub;renderHub=function(){const r=f.apply(this,arguments);cpSync();return r}}
 {const f=dkCheck;dkCheck=function(){f();cpSync()}}
 /* 下方遊玩模式：沿用出征頁的入口，狀態文字也一樣 */
-const CP_MD=[['出征','','sc_crypt'],['無盡模式','.enStrip:not(.tkStrip):not(.dgStrip)','sc_snowf'],['遠征','.tkStrip','sc_trial'],['亡者競技場','.arStrip','sc_colo'],['走位生存','.dgStrip','sc_volc']];
+const CP_MD=[['出征','','sc_crypt'],['無盡模式','.enStrip:not(.tkStrip):not(.dgStrip):not(.gtStrip)','sc_snowf'],['遠征','.tkStrip','sc_trial'],['亡者競技場','.arStrip','sc_colo'],['走位生存','.dgStrip','sc_volc']];
 function cpMode(){const b=$('cpMode');if(!b)return;const box=$('tabStage'),S=scList(),k=SC.i==null?scStart():SC.i,run=SAVE.run;b.replaceChildren(...CP_MD.map(([n,q,im],i)=>{const e=q&&box.querySelector(q),bt=e&&e.querySelector('button'),off=q&&(!bt||bt.disabled),tx=!q?run?'副本進行中':S[k]?S[k].name:'':e?e.querySelector('span').textContent:'通關第一章解鎖';
   return h('button',{type:'button',cls:'cpM'+(off?' off':''),disabled:off,on:{click:()=>{if(!q)return cpOpen('tabStage');const z=$('tabStage').querySelector(q),y=z&&z.querySelector('button');if(y)y.click()}}},h('i',{style:`background-image:url(${ptUrl(!q&&S[k]?'sc_'+S[k].theme:im)})`}),h('b',null,n),h('small',null,tx.split('，')[0].slice(0,16)))}))}
 function cpSync(){const on=campOn(),b=document.body;if(CP.flag&&!CP.ok&&DK.on&&typeof SAVE!=='undefined'&&SAVE)cpLoad();if(on&&!$('camp')){const hb=$('hub'),cv=h('canvas',{id:'camp'});hb.prepend(cv);CP.cv=cv;CP.c=cv.getContext('2d',{alpha:false});CP.lc=cpCv(8,8);CP.lx=CP.lc.getContext('2d');cpInput(cv);
