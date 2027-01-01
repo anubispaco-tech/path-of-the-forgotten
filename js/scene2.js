@@ -3,7 +3,7 @@
  * 用在：召喚（寶箱在祭壇上）、任務、天賦、裝備、外觀、標題，以及無盡／遠征／走位生存／競技場的入口。 */
 'use strict';
 Object.assign(SC_FT,{summon:'v',hall:'r',snowf:'i',volc:'r',dune:'r',trial:'i',colo:'i'});
-const SC_FX={abbey:'e',abyss:'e',goblin:'e',volc:'e',hall:'e',trial:'e',desert:'s',dune:'s',sky:'v',summon:'v',frost:'n',snowf:'n',colo:'s',drown:'n'};
+const SC_FX={abbey:'e',abyss:'e',goblin:'e',volc:'e',hall:'e',trial:'e',desert:'s',dune:'s',sky:'v',summon:'v',frost:'n',snowf:'n',colo:'s',drown:'n',garden:'n'};
 const scU=n=>`url(../${ptUrl(n)})`;
 function scAtm(t,o={}){const f=o.tint||SC_FT[t]||'g',st=`--fg:${scU('fog_'+f)};--ry:${scU('ray_'+f)};`+(t?`--im:${scU('sc_'+t)};--if:${scU('sc_'+t+'_f')};--il:${scU('sc_'+t+'_l')};`:'');
   const w=h('div',{cls:'scW'+(t?'':' bare')+(o.cls?' '+o.cls:''),'data-t':t||'camp'},h('div',{cls:'scS scC',style:st},t?h('div',{cls:'scBg'}):null,h('div',{cls:'scRay'}),h('div',{cls:'scFog a'}),o.boss?scBoss({boss:o.boss}):null,h('div',{cls:'scFog b'}),t?h('div',{cls:'scFg'}):null,t?h('div',{cls:'scLow'}):null,t?h('div',{cls:'scShade'}):null),

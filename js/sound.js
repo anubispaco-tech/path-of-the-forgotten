@@ -23,7 +23,7 @@ function snd(n,o){const c=SFX.ctx,U=!SND_M[n],L=SND_M[n]||SND_U[n],B=U?SND.ubuf:
 
 /* ================= 打擊 ================= */
 /* 怪物的材質：先看名字，沒有就是骷髏（這款遊戲大多是骨頭） */
-const SND_MT=[['stone',/golem|goyle|colossus|statue|magmaking|iceguard|lavahulk|coralgiant|crab/],['ghost',/hywirl|ghost|wisp|banshee|dustdevil|wraith|spirit|frostghost|sandwraith/],['slime',/jelly|mush|toad|shroom|slime|eel|hydra|puffer|urchin|leech/],['armor',/knight|guard|gladiator|scrapbot|scarab|inquis|templar|warden|goblinking/],['flesh',/^wasp|^brute|goblin|gshaman|bomber|shaman|hexer|demon|imp|wyrm|dragon|salamander|bat|spider|mimic|worm|drake/]];
+const SND_MT=[['stone',/golem|goyle|colossus|statue|magmaking|iceguard|lavahulk|coralgiant|crab/],['ghost',/^gwind|hywirl|ghost|wisp|banshee|dustdevil|wraith|spirit|frostghost|sandwraith/],['slime',/jelly|mush|toad|shroom|slime|eel|hydra|puffer|urchin|leech/],['armor',/knight|guard|gladiator|scrapbot|scarab|inquis|templar|warden|goblinking/],['flesh',/^g(crow|rose|bee|scare|bear)|^wasp|^brute|goblin|gshaman|bomber|shaman|hexer|demon|imp|wyrm|dragon|salamander|bat|spider|mimic|worm|drake/]];
 const sndMat=e=>{const k=(e.key||e.id||'')+'';return SND.mt[k]||(SND.mt[k]=(SND_MT.find(q=>q[1].test(k))||['bone'])[0])};SND.mt={};
 /* 主角的武器：無邊際看派別，章節看拿的武器 */
 const SND_W={mage:'magic',necro:'magic',paladin:'chop',ranger:'arrow'};

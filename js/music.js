@@ -6,7 +6,7 @@ const BGM={buf:{},ld:{},cur:null,k:'',use:[],vol:.5};
 const bgmOn=()=>!SAVE||SAVE.bgm!==false;
 function bgmWant(){if(!SAVE||!bgmOn()||document.hidden)return'';const m=G.mode;if(m==='run'||m==='endless')BGM.md=m;
   if(m==='endless')return EN&&(EN.intro||EN.boss)?bgmBoss(EN,EN.t>0?EN.wave:0):rgNow().bgm;
-  if(m==='run'&&RUN){const st=RUN.stage,t=st.type;return enemies.some(e=>e.boss&&!e.dead)?(st.id==='c10'?'epicf':bgmBoss(RUN,RUN.roomN)):RUN.tw||t==='tower'||t==='arena'?'tower':st.id==='c11'?'drown':/^c([6-9]|10)$/.test(st.id)?'stage2':'stage'}
+  if(m==='run'&&RUN){const st=RUN.stage,t=st.type;return enemies.some(e=>e.boss&&!e.dead)?(st.id==='c10'?'epicf':bgmBoss(RUN,RUN.roomN)):RUN.tw||t==='tower'||t==='arena'?'tower':st.id==='c11'?'drown':st.id==='c12'?{w:'snow',s:'stage2',a:'desert',x:'lava'}[GDN.sea||'w']:/^c([6-9]|10)$/.test(st.id)?'stage2':'stage'}
   return m==='hub'||m==='title'?bgmCamp():BGM.k}
 /* 首領曲兩首輪流：同一場戰鬥固定，下一場換另一首 */
 function bgmBoss(o,key){if(o._bk!==key){o._bk=key;BGM.bn=(BGM.bn||0)+1}return BGM.bn%2?'epic1':'epic2'}

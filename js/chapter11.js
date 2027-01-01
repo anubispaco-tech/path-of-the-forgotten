@@ -4,15 +4,15 @@
 'use strict';
 const K11=D.RULES.drown,k11on=()=>!!RUN&&RUN.stage.id==='c11';
 /* ================= 素材 ================= */
-{const f=stageAssets;stageAssets=function(st){const L=f(st);if(PT.on()&&D.THEMES[st.theme]&&D.THEMES[st.theme].terr)L.push('paint:dkprops');return L}}
-{const f=ptProp;ptProp=function(g,k,x,z,sc,flip){if(!DK_M.f[k])return f(g,k,x,z,sc,flip);if(!PT.tex.dkprops)return null;const p=PT.cfg.props[k]||{h:2},h1=p.h*(sc||1),m=trSpr(g,k,x,z,{h:h1,flip,sh:1.3});if(p.glow){const w=glow(p.glow,h1*1.1,g,.32);w.position.set(x,h1*.62,z+.15)}return m}}
+{const f=stageAssets;stageAssets=function(st){const L=f(st);if(PT.on()&&D.THEMES[st.theme]&&D.THEMES[st.theme].terr)L.push(st.theme==='garden'?'paint:gdprops':'paint:dkprops');return L}}
+{const f=ptProp;ptProp=function(g,k,x,z,sc,flip){const gd=!!GD_M.f[k];if(!gd&&!DK_M.f[k])return f(g,k,x,z,sc,flip);if(!PT.tex[gd?'gdprops':'dkprops'])return null;const p=PT.cfg.props[k]||{h:2},h1=p.h*(sc||1),m=trSpr(g,k,x,z,{h:h1,flip,sh:1.3});if(p.glow){const w=glow(p.glow,h1*1.1,g,.32);w.position.set(x,h1*.62,z+.15)}return m}}
 
 /* ================= 隊伍 ================= */
 {const f=crowdMul;crowdMul=function(){return f()*(RUN.stage.few||1)}}
-{const f=genWaves;genWaves=function(n,type){const W=f(n,type),st=RUN.stage;if(!st.packs||type==='boss')return W;const R=seeded(RUN.seed+n*977),pr=n/RUN.total,ok=st.packs.filter(p=>pr>=p[0]);
+{const f=genWaves;genWaves=function(n,type){const W=f(n,type),st=RUN.stage;if(!st.packs||type==='boss')return W;const R=seeded(RUN.seed+n*977),pr=n/RUN.total,ok=st.packs.filter(p=>pr>=p[0]&&(p[3]==null||pr<p[3]));
     return W.map(w=>{const el=w.filter(g=>g.elite);let b=w.reduce((s,g)=>g.elite?s:s+(D.ENEMIES[g.k].cost||1)*g.n,0)*(el.length?.75:1);const cnt={},co=p=>Object.entries(p).reduce((s,[k,c])=>s+D.ENEMIES[k].cost*c,0);let g=0;
       while(g++<12){const L=ok.filter(p=>co(p[2])<=b+1);if(!L.length)break;const p=wpick(L.map(q=>[q[2],q[1]]),R);b-=co(p);for(const k in p)cnt[k]=(cnt[k]||0)+p[k]}
-      if(!Object.keys(cnt).length)cnt[['teel','tarcher','tjelly'][Math.floor(R()*3)]]=el.length?1:2;
+      if(!Object.keys(cnt).length)cnt[(st.solo||['teel','tarcher','tjelly'])[Math.floor(R()*3)]]=el.length?1:2;
       return el.concat(Object.entries(cnt).map(([k,c])=>({k,n:c,aff:RUN.diff.affix*.6})))})}}
 
 /* ================= 出招名額 ================= */

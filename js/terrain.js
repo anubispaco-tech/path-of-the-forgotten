@@ -26,11 +26,13 @@ const TR_BOSS=[['p',-4.6,.86,2.7,1.8],['p',4.6,.86,2.7,1.8]];
 const trZ=f=>-HZ+4.3+(RD-9.6)*f;
 
 /* ================= 物件與水面 ================= */
-const TR_G={};let trPM=null;
-function trMat(){return trPM||(trPM=new T.MeshBasicMaterial({map:PT.tex.dkprops,transparent:true,alphaTest:.35,fog:false}))}
-function trGeo(k,flip){const id=k+(flip?'-':'');if(TR_G[id])return TR_G[id];const r=DK_M.f[k],g=new T.PlaneGeometry(1,1).translate(0,.5,0),uv=g.attributes.uv;let a=(r[0]+.5)/DK_M.w,b=(r[0]+r[2]-.5)/DK_M.w;const v1=1-(r[1]+.5)/DK_M.h,v0=1-(r[1]+r[3]-.5)/DK_M.h;if(flip)[a,b]=[b,a];uv.setXY(0,a,v1);uv.setXY(1,b,v1);uv.setXY(2,a,v0);uv.setXY(3,b,v0);return TR_G[id]=g}
+const TR_G={},trPM={};
+/* 圖集：第十一章 dkprops、第十二章 gdprops，依圖名自動判斷 */
+const trAt=k=>k&&GD_M.f[k]?GD_M:DK_M;
+function trMat(k){const g=trAt(k)===GD_M?'gdprops':'dkprops';return trPM[g]||(trPM[g]=new T.MeshBasicMaterial({map:PT.tex[g],transparent:true,alphaTest:.35,fog:false}))}
+function trGeo(k,flip){const id=k+(flip?'-':'');if(TR_G[id])return TR_G[id];const M=trAt(k),r=M.f[k],g=new T.PlaneGeometry(1,1).translate(0,.5,0),uv=g.attributes.uv;let a=(r[0]+.5)/M.w,b=(r[0]+r[2]-.5)/M.w;const v1=1-(r[1]+.5)/M.h,v0=1-(r[1]+r[3]-.5)/M.h;if(flip)[a,b]=[b,a];uv.setXY(0,a,v1);uv.setXY(1,b,v1);uv.setXY(2,a,v0);uv.setXY(3,b,v0);return TR_G[id]=g}
 /* 直立圖：w 或 h 給一個 */
-function trSpr(g,k,x,z,o){const r=DK_M.f[k],hh=o.h||o.w*r[3]/r[2],w=o.w||hh*r[2]/r[3],m=new T.Mesh(trGeo(k,o.flip),o.mat||trMat());m.position.set(x,(o.y||0)-.03*hh,z);m.scale.set(w,hh*upK,1);g.add(m);if(o.sh!==0){const s=new T.Mesh(shadowGeo,shadowMat);s.position.set(x,.035,z-.25);s.scale.set(w*1.25,1,o.sh||1.5);g.add(s)}return m}
+function trSpr(g,k,x,z,o){const r=trAt(k).f[k],hh=o.h||o.w*r[3]/r[2],w=o.w||hh*r[2]/r[3],m=new T.Mesh(trGeo(k,o.flip),o.mat||trMat(k));m.position.set(x,(o.y||0)-.03*hh,z);m.scale.set(w,hh*upK,1);g.add(m);if(o.sh!==0){const s=new T.Mesh(shadowGeo,shadowMat);s.position.set(x,.035,z-.25);s.scale.set(w*1.25,1,o.sh||1.5);g.add(s)}return m}
 const TR_WV='varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}';
 const TR_WF=`precision highp float;varying vec2 vP;uniform vec4 uR[4];uniform float uN,uT;uniform sampler2D uF;
 float hs(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -64,9 +66,10 @@ function trClear(){TRR.on=false;TRR.L.length=0;TRR.V.length=0;TRR.nav=TRR.navS=n
 function trWall(g,x0,x1,z0,z1){TRR.L.push({x0,x1,z0,z1,k:'w'})}
 function trBuild(g,L,R){const fx=R()<.5?-1:1,flip=()=>R()<.5,rects=[];
   for(const q of L){const k=q[0],x=q[1]*fx,z=trZ(q[2]);
-    if(TR_W[k]){const w=TR_W[k];trSpr(g,'k'+k,x,z+TR_D/2,{w,h:1.62,flip:flip(),sh:2.2});trWall(g,x-w/2,x+w/2,z-TR_D/2,z+TR_D/2)}
-    else if(k==='b'){const n=q[3],s=1.22,z0=z-(n-1)*s/2;for(let i=0;i<n;i++)trSpr(g,['kb1','kb3','kb2'][Math.floor(R()*3)],x,z0+i*s+TR_D/2,{w:TR_B,h:1.62,flip:flip(),sh:2});trWall(g,x-TR_B/2,x+TR_B/2,z0-TR_D/2,z0+(n-1)*s+TR_D/2)}
+    if(TR_W[k]){const w=TR_W[k];trSpr(g,(TRR.px||'k')+k,x,z+TR_D/2,{w,h:1.62,flip:flip(),sh:2.2});trWall(g,x-w/2,x+w/2,z-TR_D/2,z+TR_D/2)}
+    else if(k==='b'){const n=q[3],s=1.22,z0=z-(n-1)*s/2;for(let i=0;i<n;i++)trSpr(g,(TRR.px||'k')+['b1','b3','b2'][Math.floor(R()*3)],x,z0+i*s+TR_D/2,{w:TR_B,h:1.62,flip:flip(),sh:2});trWall(g,x-TR_B/2,x+TR_B/2,z0-TR_D/2,z0+(n-1)*s+TR_D/2)}
     else if(k==='p'){const w=q[3],d=q[4]*clamp((RD-9.6)/13,.85,1.35),r={x0:Math.max(-HX-.3,x-w/2),x1:Math.min(HX+.3,x+w/2),z0:z-d/2,z1:z+d/2,k:'p'};TRR.L.push(r);rects.push(new T.Vector4(r.x0,r.z0,r.x1,r.z1))}
+    else if(k==='s'||k==='n')gdPiece(g,q,x,z);
     else if(k==='v'){const m=trSpr(g,'kvent',x,z+.62,{w:2.05,sh:0,y:.02});m.material=trVM||(trVM=Object.assign(trMat().clone(),{depthWrite:false}));m.renderOrder=-1;
       const f=new T.Mesh(GEO.plane,new T.ShaderMaterial({vertexShader:TR_FV,fragmentShader:TR_FF,transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uT:{value:R()*9},uK:{value:0},uS:{value:R()*20}}}));f.userData.own=1;f.scale.set(2.1,3.9*upK,1);f.position.set(x,1.95*upK-.1,z+.1);f.visible=false;f.renderOrder=2;g.add(f);const gl=glow('#5affe6',2.6,g,.8);gl.position.set(x,.5,z);gl.visible=false;TRR.V.push({x,z,f,gl,t:q[3]*TRV.per,r:TRV.r})}}
   if(rects.length){while(rects.length<4)rects.push(new T.Vector4());const m=new T.Mesh(GEO.plane,new T.ShaderMaterial({vertexShader:TR_WV,fragmentShader:TR_WF,transparent:true,depthWrite:false,uniforms:{uR:{value:rects},uN:{value:TRR.L.filter(r=>r.k==='p').length},uT:{value:R()*20},uF:{value:PT.tex.floor_drown}}}));m.userData.own=1;m.rotation.x=-Math.PI/2;m.scale.set(RW+1,RD+2,1);m.position.set(0,.045,.5);m.renderOrder=-2;m.frustumCulled=false;g.add(m);TRR.water=m}
@@ -122,6 +125,6 @@ function trFree(o){const sw=!!(o.d&&o.d.swim),s=TRR.swim;TRR.swim=sw;if(trHit(o.
 {const f=updWorld;updWorld=function(dt){f(dt);if(!TRR.on)return;if(TRR.water)TRR.water.material.uniforms.uT.value+=dt;trVents(dt)}}
 
 /* ================= 進房間時套用房型 ================= */
-{const f=buildRoom;buildRoom=function(key,seed,opts){trClear();f(key,seed,opts);opts=opts||{};if(!D.THEMES[key].terr||!PT.on()||!PT.tex.dkprops||!room.g)return;const R=seeded(seed+77);if(opts.event)return;
+{const f=buildRoom;buildRoom=function(key,seed,opts){trClear();f(key,seed,opts);opts=opts||{};if(!D.THEMES[key].terr||!PT.on()||!room.g)return;if(key==='garden'){if(PT.tex.gdprops)gdRoom(opts);return}TRR.px='k';if(!PT.tex.dkprops)return;const R=seeded(seed+77);if(opts.event)return;
     if(opts.boss){trBuild(room.g,TR_BOSS,R);return}const n=RUN?RUN.roomN:1;TRR.i=opts.lay!=null?opts.lay:n===1?0:Math.floor(R()*TR_L.length);if(TRR.i===TRR.last)TRR.i=(TRR.i+1)%TR_L.length;TRR.last=TRR.i;trBuild(room.g,TR_L[TRR.i],R)}}
 {const f=clearGroup;clearGroup=function(g){f(g);if(g&&g===room.g)trClear()}}

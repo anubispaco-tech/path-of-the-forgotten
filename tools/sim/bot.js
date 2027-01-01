@@ -1,4 +1,5 @@
 // 自動玩家：10Hz 決策、0.25 秒反應、看預警與彈道走位；技能照遙測的選擇率加權
+const hitLineAt=(X,Z,x,z,a,L,w)=>{const dx=X-x,dz=Z-z,al=dx*Math.sin(a)+dz*Math.cos(a);return al>-.3&&al<L&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<w/2+.3};
 window.BOT=(()=>{
  const W={big:9,barrage:9,thunder:9,fortress:9,multi:8.6,chain:7.5,bounce:7.2,diag:7.1,side:6.7,back:6.7,steam:6.7,front:6.5,minion:5.8,wall:5.8,atk:5.4,orbit:5.4,spd:5,phantom:5,xpup:4.3,move:3.4,fire:3.3,armor:2.9,leech:2.7,frost:2.7,mcast:2.5,bshield:2.5,dodge:2.4,hp:2.2,elem:2.2,pierce:2,raise:2,nova:2,crit:1.9,trail:1.9,thorns:1.7,ambush:1.4,regen:1.2,command:1.2,plague:.9,corpse:.9,heal:4,L_lich:9,L_rain:8,L_storm:8,L_eclipse:7,L_phoenix:7,L_army:6,legion:7};
  const none=()=>{};let decGo=0,SK=.5,prof=null,ax=0,az=0,log=null,greed=0;
@@ -22,6 +23,7 @@ window.BOT=(()=>{
   if(typeof TDW!=='undefined'){for(const w of TDW){const A=w.ax==='z'?z:x,B=w.ax==='z'?x:z,go=Math.max(0,w.t+t-w.warn),p=w.p+w.dir*w.sp*Math.min(t,go),eta=(A-p)*w.dir/w.sp+Math.max(0,w.warn-w.t);if(eta<-.15)continue;const o=Math.max(0,Math.abs(B-w.gap)-w.gw+.35);if(eta<1.8)c+=o*(eta<.7?3:1.2);if(Math.abs(A-p)<.75&&o>0)c+=8}
    for(const v of WPL)if(v.t<v.dur){const d=Math.hypot(x-v.x,z-v.z);if(d<v.r+.5)c+=v.dur-v.t<1.6?6:2}
    for(const v of TRR.V){if(Math.hypot(x-v.x,z-v.z)<v.r+.4&&(v.on||v.t+t>=TRV.per-TRV.on-.1))c+=6}}
+  if(typeof THN!=='undefined'){for(const q of THN){const d=Math.hypot(x-q.x,z-q.z)-q.r-.2;if(d<0)c+=2.2}for(const w of WHR){const d=Math.hypot(x-w.x-Math.sin(w.a)*w.sp*t,z-w.z-Math.cos(w.a)*w.sp*t);if(d<1.5)c+=(1.5-d)*5}for(const e of enemies)if(e.state==='beam'){const g=e.ai.ang+e.ai.dir*1.2*t;if(hitLineAt(x,z,e.x,e.z,g,e.ai.len||8,1.1))c+=5}}
   for(const p of puddles)if(p.kind==='toxic'){const d=Math.hypot(x-p.x,z-p.z)-p.r-.3;if(d<0)c+=1.5}
   return c}
  function think(){const F=fighting();if(F&&typeof decree!=='undefined'&&decree&&decree.warn-decree.t<.45&&Math.random()<.93){if(decree.kind==='stop'){ax=az=0;return}decGo=1}else decGo=0;if(F&&greed>0){greed--;ax=az=0;return}if(F&&Math.random()<.1*(1-SK)){greed=2+Math.floor(Math.random()*4);ax=az=0;return}
@@ -48,7 +50,7 @@ window.BOT=(()=>{
   while(n<max&&!RUN.ended&&RUN.state!=='dead'){if(RUN.choosing){choose();RUN.lastOffer=RUN.choosing?RUN.lastOffer:null;if(RUN.choosing&&++idle>30){await wait(1);if(idle>200)break}continue}idle=0;
    if(RUN.state==='trans'){await wait(1);if(++wt>9000)break;continue}wt=0;
    if(RUN.roomN!==rm){rm=RUN.roomN;rt=RUN.time;if(o.stopSeg&&RUN.tw&&RUN.tw.segs>=o.stopSeg)break}
-   if(n%(SK>.6?3:5)===0)think();G.time+=dt;hitStopT=0;if(!G.paused)step(dt);else G.paused=RUN.choosing;const B=enemies.find(e=>e.boss&&!e.dead);if(B&&fighting())log.boss+=dt;n++;if(n%600===0)await wait(0);if(RUN.state==='won'&&RUN.stage.type!=='tower')break}
+   if(n%(SK>.6?3:5)===0)think();G.time+=dt;hitStopT=0;if(!G.paused){step(dt);trVents(dt);if(gdOn())gdTick(dt)}else G.paused=RUN.choosing;const B=enemies.find(e=>e.boss&&!e.dead);if(B&&fighting())log.boss+=dt;n++;if(n%600===0)await wait(0);if(RUN.state==='won'&&RUN.stage.type!=='tower')break}
   const r={rule:RUN.stage.rule,bs:RUN.stage.boss&&[].concat(RUN.stage.boss).join('+'),id,win:!!(RUN.state==='won'||(RUN.tw&&RUN.tw.segs>0)),room:RUN.roomN,segs:RUN.tw?RUN.tw.segs:0,t:Math.round(RUN.time),rlv:RUN.rlv,kills:RUN.kills,dmg:+log.dmg.toFixed(2),boss:+log.boss.toFixed(1),ph:log.phases,phHits:log.phHits,by:RUN.state==='dead'?RUN.lastBy:'',src:log.src,hurt:+(RUN.hurt||0).toFixed(2),nmax:SAVE.nm&&SAVE.nm.max,loot:[RUN.gold,RUN.shards,RUN.dust,RUN.crystals,RUN.chest.length,RUN.elites],steps:n};
   RUN.ended=true;$('perk').hidden=true;G.paused=false;clearRun();P.dead=false;await wait(1);return r}
  return{install,run}})();

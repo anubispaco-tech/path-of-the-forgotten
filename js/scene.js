@@ -3,7 +3,7 @@
  * 地圖收進右側按鈕。舊的出征頁照常產生，再把各個零件搬到新位置，所以規則與按鈕行為不變。 */
 'use strict';
 const SC={i:null,map:false,acts:false,x:0,to:0,v:0,run:0,go:0,an:0,drag:false};
-const SC_FT={crypt:'g',grove:'g',swamp:'g',throne:'g',abbey:'r',abyss:'r',goblin:'r',desert:'r',frost:'i',sky:'v',drown:'g'};
+const SC_FT={crypt:'g',grove:'g',swamp:'g',throne:'g',abbey:'r',abyss:'r',goblin:'r',desert:'r',frost:'i',sky:'v',drown:'g',garden:'i'};
 const scOn=()=>PT.on()&&(uiPort()||document.body.classList.contains('desk'));
 const scList=()=>D.STAGES.filter(s=>s.type==='main');
 const scOpen=s=>!s.req||!!SAVE.clear[s.req];
