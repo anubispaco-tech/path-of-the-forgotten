@@ -28,13 +28,13 @@ const LX_CLS=k=>{const q=LX_W[(k||'').replace(/^x_/,'')];if(q)return q.c;const m
   if(mogTab==='weapon'||mogTab==='neck'){const g=box.querySelector('.mogG');if(g)g.before(h('div',{cls:'dnote'},mogTab==='neck'?'翅膀在營地、關卡、無邊際都看得到。':'專屬武器選過就會記在那個職業，無邊際用該職業時自動拿上；選「跟隨裝備」全部取消。'))}}}
 {const f=mogList;mogList=function(sl){const L=f(sl),x=q=>/^(x_|backx_)/.test(q.k);return[...L.filter(x),...L.filter(q=>!x(q))]}}
 /* 舊的合成圖與縮圖也要認得新圖集 */
-const lxImg=k=>LOOK_LW[k]?PT.tex.look_lw&&PT.tex.look_lw.image:LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
+const lxImg=k=>LOOK_W2[k]?PT.tex.look_w2&&PT.tex.look_w2.image:LOOK_LW[k]?PT.tex.look_lw&&PT.tex.look_lw.image:LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
 {const f=partThumb;partThumb=function(k){const q=LOOK_X['w_'+k]||LOOK_X[k];if(!q||!PT.tex.look_x1)return f(k);const cv=document.createElement('canvas');cv.width=cv.height=96;const r=Math.min(90/q[2],90/q[3]);cv.getContext('2d').drawImage(PT.tex.look_x1.image,...q,48-q[2]*r/2,48-q[3]*r/2,q[2]*r,q[3]*r);return cv.toDataURL()}}
 
 /* ================= 拆件 ================= */
 const RG_S={W:850,H:670,X:150,Y:205,K:.78,hw:108.5};       // 畫布（原座標）、位移、實際解析度
 const RG_WING=k=>/^backx_|^back[23]_|^back0_2/.test(k||'');
-const rgKind=w=>/bow/.test(w)||w==='x_phoenix'||w==='x_eclipse'?'bow':/scythe/.test(w)||w==='x_soul'||w==='x_moon'||w==='x_goat'?'scy':/hammer|blade|axe|seraph|thunder/.test(w)?'chop':'staff';
+const rgKind=w=>/bow/.test(w)||w==='x_phoenix'||w==='x_eclipse'?'bow':/scythe|qsickle|qtwin/.test(w)||w==='x_soul'||w==='x_moon'||w==='x_goat'?'scy':/hammer|blade|axe|seraph|thunder/.test(w)?'chop':'staff';
 const rgOn=()=>PT.on()&&!SAVE.noRig;
 const rgClamp=x=>x<0?0:x>1?1:x,rgSS=x=>{x=rgClamp(x);return x*x*(3-2*x)};
 const RG_IMG={};
@@ -42,7 +42,7 @@ function rgAtlas(robe){const n='rig_'+robeTex2(robe).slice(5);const q=RG_IMG[n];
   ptLoad(n).then(t=>{if(!t)return;o.im=t.image;o.M=RIG_M[robeAn(robe)]||RIG_M[0];const M=o.M;o.dk=document.createElement('canvas');o.dk.width=t.image.width;o.dk.height=t.image.height;const x=o.dk.getContext('2d');for(const k of['l_thigh','l_shin','l_foot']){const r=M[k];x.drawImage(t.image,r[0],r[1],r[2],r[3],r[0],r[1],r[2],r[3])}x.globalCompositeOperation='source-atop';x.fillStyle='rgba(14,10,24,.42)';x.fillRect(0,0,o.dk.width,o.dk.height);o.ok=1});return null}
 /* 武器先連同稀有度光暈畫成一張小圖，每格直接貼 */
 function rgWeap(c,L){const R=c.rig,k=L.weap+'|'+L.wg;if(R.wk===k)return R.wc;const M=PT.meta.doll,W=M.weap[L.weap],f=M.f['w_'+L.weap],im=lxImg('w_'+L.weap);if(!im)return null;const s=(W.s||1)*340/260,p=26,w=f[2]*s,hh=f[3]*s,cv=R.wc||(R.wc=document.createElement('canvas')),q=RG_S.K;cv.width=Math.ceil((w+p*2)*q);cv.height=Math.ceil((hh+p*2)*q);const x=cv.getContext('2d');x.setTransform(q,0,0,q,0,0);
-  const d=()=>x.drawImage(im,f[0],f[1],f[2],f[3],p,p,w,hh);if(L.wg){x.save();x.shadowColor=L.wg;x.shadowBlur=14*q;d();d();x.restore()}d();R.wk=k;R.wi={w:w+p*2,h:hh+p*2,gx:p+w*(W.x||.5),gy:p+hh*W.g,top:hh*W.g,a:W.a[0]*Math.PI/180,kind:rgKind(L.weap),gl:(LX_W[L.weap.slice(2)]||{}).gl};return cv}
+  const d=()=>x.drawImage(im,f[0],f[1],f[2],f[3],p,p,w,hh);if(L.wg){x.save();x.shadowColor=L.wg;x.shadowBlur=14*q;d();d();x.restore()}d();R.wk=k;R.wi={w:w+p*2,h:hh+p*2,gx:p+w*(W.x||.5),gy:p+hh*W.g,top:hh*W.g,a:W.a[0]*Math.PI/180,kind:rgKind(L.weap),gl:(LX_W[L.weap.slice(2)]||{}).gl||WP_GL[L.weap]};return cv}
 const RG_HP=[318,292],RG_KN=[300,328],RG_AN=[286,377],RG_AF=[279,367],RG_L1=Math.hypot(18,36),RG_L2=Math.hypot(14,49),RG_A1=Math.atan2(36,-18),RG_A2=Math.atan2(49,-14);
 function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.getContext('2d'),bk=c.back,im=A.im,S=RG_S,TAU=Math.PI*2,sin=Math.sin,sg=bk?-1:1,hw=S.hw;
   const run=R.run,ph=R.ph,br=sin(R.t*2.6),cheer=c.one==='Cheer',wc=rgWeap(c,L),wi=R.wi;

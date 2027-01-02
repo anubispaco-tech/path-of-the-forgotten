@@ -29,7 +29,8 @@ D.RARITY = [
  * look：裝備外觀（weapon 對應 LOOKS.weapon、head 對應 LOOKS.head、armor 對應 LOOKS.robe 的編號）
  * 項鍊的 stat：elem 元素傷害、sum 召喚傷害、xp 局內經驗、critM 爆擊傷害 */
 D.GEAR = {
-  weapon:[ {n:'墓窖骨杖',look:'staff'}, {n:'裂魂骨刃',look:'blade'}, {n:'碎顱骨斧',look:'axe'}, {n:'怨魂骨弩',look:'crossbow'} ],
+  weapon:[ {n:'墓窖骨杖',look:'staff'}, {n:'裂魂骨刃',look:'blade'}, {n:'碎顱骨斧',look:'axe'}, {n:'怨魂骨弩',look:'crossbow'},
+           {n:'震地巨鎚',look:'qhammer'}, {n:'迴旋雙刃',look:'qtwin'}, {n:'鎖魂鐮',look:'qsickle'}, {n:'巨骨弩',look:'qcrossbow'}, {n:'引魂燈',look:'qlamp'} ],
   head:  [ {n:'尖頂法師帽',look:'hat'}, {n:'盜賊兜帽',look:'hood'}, {n:'骸骨戰盔',look:'helmet'} ],
   armor: [ {n:'緋紅法袍',look:0}, {n:'墓苔長袍',look:1}, {n:'深淵法袍',look:2}, {n:'暗影斗篷',look:3} ],
   ring:  [ {n:'裂骨指環'}, {n:'凋零戒指'}, {n:'亡語徽記'}, {n:'黑曜指環'} ],

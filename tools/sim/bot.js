@@ -42,7 +42,7 @@ window.BOT=(()=>{
   if(b.length&&b.length===k.length&&b.length>=2){let w=k.map(id=>Math.pow(W[id]||3,2)),r=Math.random()*w.reduce((a,c)=>a+c),i=0;for(;i<w.length-1;i++){r-=w[i];if(r<=0)break}b[i].click()}
   else __pof.pick(b.length?Math.floor(Math.random()*b.length):0)}
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
- async function run(id,o){prof=o;SK=o.sk==null?.5:o.sk;log={src:{},dmg:0,phases:0,phHits:0,boss:0,rooms:[]};SAVE.key=o.key||{};SAVE.lvl=o.lvl||1;SAVE.tal=o.tal||{};SAVE.inv=[];SAVE.eq={};if(o.gear)for(const sl of['weapon','head','armor','ring','neck']){const it=genGear(o.gear.lv,sl,null,{r:o.gear.r});it.fx=null;it.up=o.gear.up;SAVE.inv.push(it);SAVE.eq[sl]=it.id}SAVE.actEq=o.acts||['burst'];if(!SAVE._big){SAVE._big=1}
+ async function run(id,o){prof=o;SK=o.sk==null?.5:o.sk;log={src:{},dmg:0,phases:0,phHits:0,boss:0,rooms:[]};SAVE.key=o.key||{};SAVE.lvl=o.lvl||1;SAVE.tal=o.tal||{};SAVE.inv=[];SAVE.eq={};if(o.gear)for(const sl of['weapon','head','armor','ring','neck']){const it=genGear(o.gear.lv,sl,null,{r:o.gear.r});it.fx=null;it.up=o.gear.up;if(sl==='weapon')it.base=o.wp||0;SAVE.inv.push(it);SAVE.eq[sl]=it.id}SAVE.actEq=o.acts||['burst'];if(!SAVE._big){SAVE._big=1}
   if(o.df){const i=D.DIFFS.findIndex(d=>d.id==='zz');if(i>=0)D.DIFFS.splice(i,1);D.DIFFS.push(Object.assign({},D.DIFFS.find(d=>d.id==='x'),{id:'zz'},o.df))}
   if(/^ar/.test(id)){SAVE.arena=null;const w=20270000+Math.floor(Math.random()*9000);arKey=()=>w}if(o.nm)SAVE.nm={max:o.nm,sel:o.nm};
   startRun(id,{diff:o.df?'zz':o.diff||'n'});for(let i=0;i<4000&&!(RUN&&RUN.roomN>=1&&RUN.keys);i++)await wait(3);RUN.keys=Object.values(o.key||{}).filter(Boolean);if(o.pre)for(let i=0;i<o.pre;i++)RUN.cq.push('lv');
