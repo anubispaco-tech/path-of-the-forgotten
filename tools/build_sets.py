@@ -18,16 +18,24 @@ def grn(im):      # 綠底：反相後用洋紅去背
     k=unkey(255-im).copy();k[...,:3]=255-k[...,:3];f=k.astype(np.float32);f[...,3][f[...,1]>np.maximum(f[...,0],f[...,2])*1.12+3]=0;m=np.maximum(f[...,0],f[...,2]);f[...,3]*=np.clip(1-(f[...,1]-m*1.25-14)/30,0,1);f[...,1]=np.minimum(f[...,1],m*.96);return np.clip(f,0,255).astype(np.uint8)
 def rows(o,cols):o=sorted(o,key=lambda t:t[1]);return[sorted(o[i:i+cols],key=lambda t:t[0]) for i in range(0,len(o),cols)]
 def nothin(q):a=(q[...,3]>60).astype(np.uint8);k=cv2.dilate(cv2.morphologyEx(a,cv2.MORPH_OPEN,np.ones((7,7),np.uint8)),np.ones((9,9),np.uint8));q=q.copy();q[k==0]=0;return q
+def lining(q,col):   # 頭盔內襯：臉洞裡、上面有盔、左右也有盔的地方，畫在頭骨後面；沒有它，臉旁邊會透出背景
+    a=q[...,3]>110;up=np.maximum.accumulate(a,0);l=np.maximum.accumulate(a,1);r=np.maximum.accumulate(a[:,::-1],1)[:,::-1];g=up&l&r&~a;g[:int(a.shape[0]*.4)]&=False;L,c=nd.label(nd.binary_opening(g,iterations=2));sz=nd.sum(g,L,range(1,c+1));m=np.isin(L,[j+1 for j in range(c) if sz[j]>sz.max()*.06])
+    ys=np.where(m.any(1))[0];y0,y1=ys[0],ys[-1];yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]];xs=np.where(m.any(0))[0];cx,hw=(xs[0]+xs[-1])/2,(xs[-1]-xs[0])/2+1;m&=yy<y1-(y1-y0)*.16*(1-np.clip(abs(xx-cx)/hw,0,1)**2)
+    m=nd.binary_dilation(m,iterations=5)&(m|a);o=np.zeros_like(q);t=np.clip((yy-y0)/(y1-y0),0,1)[...,None];o[...,:3]=np.clip(np.float32(col)*(.10+.20*t)+8,0,255).astype(np.uint8);o[...,3]=(cv2.GaussianBlur(m.astype(np.float32),(0,0),1)*255).astype(np.uint8);return o
 def main():
     have=[n for n in N if os.path.exists(f'{R}set_{n}.png')];O={}
     H=rows(blobs(unkey(cv2.imread(R+'s_helm.png')),8),4);C=[q for _,_,q in rows(blobs(unkey(cv2.imread(R+'s_cape.png')),4),4)[0]];D=rows(blobs(unkey(cv2.imread(R+'s_dhelm.png')),2),2)[0]
     X1=rows(blobs(unkey(cv2.imread(R+'s_temple.png')),6),3)      # 第五套起：頭盔正反、披風、脛甲、靴子一張圖（3×2）
     X6=rows(blobs(grn(cv2.imread(R+'s_eclipse.png')),6),3);X1=dict(temple=X1,eclipse=X6)
+    K=rows(blobs(unkey(cv2.imread(R+'s_helm34.png')),4),2);HX=dict(temple=K[0],eclipse=K[1])      # 側 45 度重畫的頭盔（v1.59.1）；新套裝也要照這個角度畫，不能畫正面
     for i,n in enumerate(N):
-        if n in X1:f,b=nothin(X1[n][0][0][2])[:,::-1],X1[n][1][0][2]
+        if n in HX:f,b=nothin(HX[n][0][2])[:,::-1],HX[n][1][2][:,::-1]
+        elif n in X1:f,b=nothin(X1[n][0][0][2])[:,::-1],X1[n][1][0][2]
         elif n=='dragon':f,b=nothin(D[0][2]),nothin(D[1][2])[:,::-1]
         else:f,b=nothin(H[0][i][2])[:,::-1],H[1][i][2]
-        O[f'f_hs_{n}']=fit(f,round(f.shape[0]*300/f.shape[1]));O[f'b_hs_{n}']=fit(b,round(b.shape[0]*300/b.shape[1]));O[f'backs_{n}']=fit(X1[n][0][1][2] if n in X1 else C[i],460)
+        O[f'f_hs_{n}']=fit(f,round(f.shape[0]*300/f.shape[1]));
+        if n!='dragon':O[f'l_hs_{n}']=lining(O[f'f_hs_{n}'],COL[n])
+        O[f'b_hs_{n}']=fit(b,round(b.shape[0]*300/b.shape[1]));O[f'backs_{n}']=fit(X1[n][0][1][2] if n in X1 else C[i],460)
     LEG=None
     if os.path.exists(R+'s_leg.png'):LEG=rows(blobs(unkey(cv2.imread(R+'s_leg.png')),8),4)
     W=1400;x=y=rh=0;pos={}
@@ -36,7 +44,7 @@ def main():
         pos[k]=[x,y,s.shape[1],s.shape[0]];x+=s.shape[1]+3;rh=max(rh,s.shape[0])
     A=np.zeros((y+rh,W,4),np.uint8)
     for k,(x,y,w,h) in pos.items():A[y:y+h,x:x+w]=O[k]
-    br.save('look_set3',A);print('look_set3',A.shape)
+    br.save('look_set4',A);print('look_set4',A.shape)
     LP=br.legs();LG=dict(thigh=[(309,288),(323,292),(318,312),(315,331),(306,336),(294,336),(289,325),(293,314),(303,303)],shin=[(289,316),(312,316),(314,334),(306,360),(299,384),(291,386),(277,377),(285,350),(289,334)],foot=[(230,372),(258,363),(269,353),(289,353),(291,372),(287,389),(262,402),(230,402)]);FT=br.norm(doll.grid(cv2.imread(br.RAW+'doll0.png'),4,2)[0][0])
     def prem(q):q=q.astype(np.float32);q[...,:3]*=q[...,3:]/255;return q
     def place(q,box,rot=0):      # 把零件放進腿的座標（x0,y0,x1,y1）

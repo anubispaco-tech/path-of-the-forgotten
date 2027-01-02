@@ -16,9 +16,9 @@ const ERO_R={base:{h:12,x:11,m:12},boss:60,tick:.5,dmg:.009,up:.0022,max:.035};
 const chName=id=>{const s=D.STAGES.find(q=>q.id===id);return s?s.ch:'下一章（未開放）'};
 
 /* ================= 1. 造型 ================= */
-if(PT.meta.doll){const M=PT.meta.doll,HF={drown:{w:1.62,x:-.02,y:-.58},rose:{w:2.12,x:-.03,y:-.8},void:{w:1.86,x:0,y:-.56},dragon:{w:1.94,x:.03,y:-.52},temple:{w:2.1,x:0,y:-.62},eclipse:{w:2.1,x:0,y:-.6}},HB={drown:{w:1.58,x:.02,y:-.56},rose:{w:2.06,x:.02,y:-.76},void:{w:1.84,x:0,y:-.56},dragon:{w:1.86,x:-.02,y:-.5},temple:{w:2.1,x:0,y:-.62},eclipse:{w:2.1,x:0,y:-.6}};
+if(PT.meta.doll){const M=PT.meta.doll,HF={drown:{w:1.62,x:.03,y:-.58},rose:{w:2.12,x:.07,y:-.8},void:{w:1.86,x:.07,y:-.56},dragon:{w:1.94,x:.03,y:-.52},temple:{w:2.06,x:.29,y:-.66},eclipse:{w:2.16,x:.04,y:-.64}},HB={drown:{w:1.58,x:.02,y:-.56},rose:{w:2.06,x:.02,y:-.76},void:{w:1.84,x:0,y:-.56},dragon:{w:1.86,x:-.02,y:-.5},temple:{w:2.06,x:-.16,y:-.64},eclipse:{w:2.16,x:-.02,y:-.64}};
   Object.assign(RIG_M,RIG_S);Object.assign(M.a,DOLL_S);
-  for(const k in SETS){const q=SETS[k];M.f['f_hs_'+k]=LOOK_S['f_hs_'+k];M.f['b_hs_'+k]=LOOK_S['b_hs_'+k];M.head['hs_'+k]=HF[k];M.headb['hs_'+k]=HB[k];M.f['backs_'+k]=LOOK_S['backs_'+k];M.back['backs_'+k]={w:2.35,h:2.62,y:.62,a:.05};
+  for(const k in SETS){const q=SETS[k];M.f['f_hs_'+k]=LOOK_S['f_hs_'+k];M.f['b_hs_'+k]=LOOK_S['b_hs_'+k];if(LOOK_S['l_hs_'+k])M.f['l_hs_'+k]=LOOK_S['l_hs_'+k];M.head['hs_'+k]=HF[k];M.headb['hs_'+k]=HB[k];M.f['backs_'+k]=LOOK_S['backs_'+k];M.back['backs_'+k]={w:2.35,h:2.62,y:.62,a:.05};
     const how=`${chName(q.ch)}困難以上掉落`;LOOK_SP['hs_'+k]={sl:'head',n:q.head,how};LOOK_SP['s'+k]={sl:'armor',n:q.armor,how};LOOK_SP['backs_'+k]={sl:'neck',n:q.neck,how};for(const sl of SET_SL)PT_IC.add('gs_'+k+'_'+sl)}}
 const setKey=(k,sl)=>sl==='head'?'hs_'+k:sl==='armor'?'s'+k:'backs_'+k;
 {const f=lookOf;lookOf=function(it){return it&&it.set&&SETS[it.set]?setKey(it.set,it.slot):f(it)}}
