@@ -445,7 +445,34 @@ def temple():   # 第十三章 金紋神殿：管風琴與合唱，鋼片琴的�
     for c,o in((13,0),(5,-1),(10,0)):s.mel(c,'F5:3 D5 | E5:2 G5:2 | F5:3 D5 | C5:4 | D5:2 G5:2 | F5:3 D5 | E5:2 C#5:2 | A4:4',106,at=24,oct=o)
     dyn(s,[(0,.68),(8,.86),(16,.98),(24,1.08)]);swell(s,4,0,8,66,92);swell(s,4,8,16,80,106);swell(s,4,16,30,100,127);swell(s,4,30,32,127,66);swell(s,13,16,30,84,122);swell(s,13,30,32,122,70);swell(s,1,0,8,70,88);swell(s,1,8,30,88,116);swell(s,1,30,32,116,70)
     return render('temple',s,{0:48,1:19,2:46,3:43,4:52,5:60,6:8,7:116,8:47,9:48,10:61,12:14,13:53},{0:(66,40,80),1:(52,64,95),2:(72,86,80),3:(92,64,40),4:(106,64,105),5:(88,50,85),6:(78,78,95),7:(106,64,60),8:(74,64,70),9:(66,64,80),10:(56,80,80),12:(84,60,110),13:(84,64,110)},.4,(.92,.98))
+def rift():   # 第十四章 虛空祭壇：低音弦樂與人聲墊底，玻璃音色忽遠忽近，E 弗里吉亞，鼓像很慢的心跳（v1.59.0）
+    s=S(76,32);s.C=C=('Em F Em F Am Bb F B '+'Em F Dm Em C F Am B '+'Am F C G Dm Bb F B '+'Em C F Dm Am Bb F B').split()
+    for b,q in enumerate(C):
+        sec=b//8;r=bass(q,28)
+        s.note(3,r,b*4,3.95,88+sec*4);s.note(1,r+12,b*4,3.95,64+sec*5)
+        if sec:s.note(1,r+19 if b%2 else r+24,b*4+2,1.9,52+sec*5)
+        # 玻璃：稀疏、不對稱，像有東西在眨眼
+        ta=tones(q,71,6);pt=[0,None,None,3,None,1,None,None,4,None,None,2,None,None,None,None] if b%2==0 else [None,None,5,None,None,None,3,None,None,1,None,None,2,None,4,None]
+        if sec>1:pt=[0,None,2,3,None,1,None,4,5,None,3,2,None,1,None,2]
+        for k,x in enumerate(pt):
+            if x is None:continue
+            s.note(6,ta[x],b*4+k*.25,1.1,(58,62,68,72)[sec]+random.randint(-5,4))
+            if sec and k%3==0:s.note(2,ta[x]-12,b*4+k*.25,1.4,(0,54,62,66)[sec]+random.randint(-4,4))
+        # 心跳
+        for t,v in(((0,112),(.5,82)),((0,114),(.5,84),(2.5,70)),((0,118),(.5,88),(2,98),(3.25,76)),((0,122),(.5,92),(1.5,80),(2,110),(2.5,86),(3.5,94)))[sec]:s.note(7,36 if v>92 else 41,b*4+t,1.1,v)
+        if sec>1:s.note(9,49 if b%8==0 else 51,b*4,2,72 if b%8==0 else 36)
+        if b%8==7:
+            s.note(12,bass(q,54),b*4,6,90)
+            for k in range(8):s.note(8,r+12,b*4+2+k*.25,.24,50+k*8)
+        if sec>1:arp(s,0,q,b,[0,None,2,0,None,1,0,None] if sec==2 else [0,2,1,0,3,1,2,0],47,58+sec*6,.5,.4)
+    s.pad(4,C,67,44,n=4);s.pad(1,C,57,52,n=3);s.pad(10,C[16:],60,58,at=16,n=3)
+    s.mel(13,'E4:3 G4 | F4:4 | E4:2 B3:2 | C4:4 | A3:3 C4 | D4:2 Bb3:2 | C4:2 A3:2 | B3:4',84)
+    s.mel(5,'B4:3 G4 | A4:2 F4:2 | D4:3 F4 | E4:4 | G4:2 E4:2 | A4:3 C5 | C5:2 A4:2 | B4:4',98,at=8)
+    for c,o in((13,0),(5,-1)):s.mel(c,'E5:3 C5 | A4:2 C5:2 | G4:3 C5 | D5:4 | F5:3 D5 | D5:2 Bb4:2 | C5:2 A4:2 | D#5:4',102,at=16,oct=o)
+    for c,o in((13,0),(5,-1),(10,0)):s.mel(c,'E5:2 G5:2 | G5:3 E5 | F5:2 A5:2 | F5:2 D5:2 | E5:3 C5 | D5:2 F5:2 | C5:2 A4:2 | B4:4',106,at=24,oct=o)
+    dyn(s,[(0,.7),(8,.84),(16,.98),(24,1.08)]);swell(s,4,0,8,58,90);swell(s,4,8,16,74,104);swell(s,4,16,30,96,127);swell(s,4,30,32,127,58);swell(s,13,0,8,70,92);swell(s,13,16,30,84,122);swell(s,13,30,32,122,66);swell(s,1,0,8,66,90);swell(s,1,8,30,86,116);swell(s,1,30,32,116,66)
+    return render('rift',s,{0:48,1:44,2:46,3:43,4:52,5:60,6:92,7:116,8:47,9:48,10:61,12:14,13:53},{0:(66,40,80),1:(56,64,95),2:(60,86,100),3:(94,64,40),4:(104,64,115),5:(84,50,95),6:(70,78,115),7:(108,64,70),8:(74,64,70),9:(60,64,90),10:(54,80,80),12:(78,60,118),13:(86,64,118)},.4,(.92,.98))
 if __name__=='__main__':
     random.seed(7);F=O+'data/bgm_meta.js';old=open(F).read() if os.path.exists(F) else '';J=json.loads(re.search(r'\{.*\}',old)[0]) if old else {}
-    for n in sys.argv[1:] or ['camp','stage','snow','lava','desert','camp2','stage2','dodge','tower','epic1','epic2','epicf','drown','temple']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
+    for n in sys.argv[1:] or ['camp','stage','snow','lava','desert','camp2','stage2','dodge','tower','epic1','epic2','epicf','drown','temple','rift']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
     open(F,'w').write('/* tools/compose.py 自動產生：每首循環長度（秒） */\nconst BGM_L='+json.dumps(J)+';\n')

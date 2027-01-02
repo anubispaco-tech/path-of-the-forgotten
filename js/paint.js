@@ -11,7 +11,7 @@ function ptLoad(n,o){if(PT.tex[n])return Promise.resolve(PT.tex[n]);if(PT.wait[n
     img.onerror=()=>{console.warn('手繪素材載入失敗',n);res(null)};img.src=ptUrl(n)})}
 
 /* ================= 載入 ================= */
-const PT_CORE=()=>['camp','props','fx1','fx2','fx3','c_minion','doll_d','doll_parts','doll_en4','look_x1','look_goat','look_lw','look_w2','look_set2','fxhalo2',...PT.cfg.heroes.map(h=>'c_hero_'+h.id)];
+const PT_CORE=()=>['camp','props','fx1','fx2','fx3','c_minion','doll_d','doll_parts','doll_en4','look_x1','look_goat','look_lw','look_w2','look_set3','fxhalo3',...PT.cfg.heroes.map(h=>'c_hero_'+h.id)];
 const _ptLoadCore=loadCore;
 loadCore=function(onProg){if(!PT.on()){pfxLoad();return _ptLoadCore(onProg)}ptChrome();const L=PT_CORE();let d=0;return Promise.all(L.map(n=>ptLoad(n).then(()=>onProg(++d,L.length))))};
 const _ptStageAssets=stageAssets;
@@ -115,7 +115,7 @@ buildRoom=function(key,seed,opts){if(!PT.on()||!PT.tex['floor_'+key])return _ptB
   for(const sx of[-1,1])for(let z=-HZ+1.6;z<HZ-1;z+=rr(2.3,3.8))if(R()<.72)ptProp(g,pk(C.deco),sx*(HX-rr(.15,.4)),z,rr(.5,.66),sx>0);
   for(const x of[-HX+1.5,HX-1.5])if(R()<.8)ptProp(g,pk(C.deco),x,-HZ+.55,rr(.6,.72),x>0);
   if(opts.event)ptEvent(g,th,opts.event);else{const spots=[];let tries=0;
-    if(opts.boss)[[-3.6,-4.5],[3.6,-4.5],[-3.6,4],[3.6,4]].forEach(p=>spots.push(p));
+    if(opts.boss)key!=='rift'&&[[-3.6,-4.5],[3.6,-4.5],[-3.6,4],[3.6,4]].forEach(p=>spots.push(p));
     else{const n=C.open?0:opts.elite?2:ri(2,4);while(spots.length<n&&tries++<200){const x=Math.round(rr(-HX+2,HX-2)*2)/2,z=Math.round(rr(-HZ+4,HZ-5.5)*2)/2;if(Math.abs(x)<1.3&&z<-HZ+5)continue;if(spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<3.4))continue;spots.push([x,z])}}
     for(const[x,z]of spots){const k=opts.boss?C.boss:pk(C.ob);ptProp(g,k,x,z,1,R()<.5);addColl(x,z-.05,(PT.cfg.props[k]||{}).r||.65)}}
   seedMotes(0,0,HX,HZ,th.kit&&th.kit.snow)};

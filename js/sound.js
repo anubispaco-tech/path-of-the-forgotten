@@ -23,7 +23,7 @@ function snd(n,o){const c=SFX.ctx,U=!SND_M[n],L=SND_M[n]||SND_U[n],B=U?SND.ubuf:
 
 /* ================= 打擊 ================= */
 /* 怪物的材質：先看名字，沒有就是骷髏（這款遊戲大多是骨頭） */
-const SND_MT=[['stone',/^z(owl|lion)|seraph|golem|goyle|colossus|statue|magmaking|iceguard|lavahulk|coralgiant|crab/],['ghost',/^gwind|hywirl|ghost|wisp|banshee|dustdevil|wraith|spirit|frostghost|sandwraith/],['slime',/jelly|mush|toad|shroom|slime|eel|hydra|puffer|urchin|leech/],['armor',/^z(guard|mirror)|knight|guard|gladiator|scrapbot|scarab|inquis|templar|warden|goblinking/],['flesh',/^g(crow|rose|bee|scare|bear)|^wasp|^brute|goblin|gshaman|bomber|shaman|hexer|demon|imp|wyrm|dragon|salamander|bat|spider|mimic|worm|drake/]];
+const SND_MT=[['stone',/^z(owl|lion)|seraph|golem|goyle|colossus|statue|magmaking|iceguard|lavahulk|coralgiant|crab/],['ghost',/^gwind|hywirl|ghost|wisp|banshee|dustdevil|wraith|spirit|frostghost|sandwraith/],['slime',/^r(tent|maw|eye|pod)|sleepless|jelly|mush|toad|shroom|slime|eel|hydra|puffer|urchin|leech/],['armor',/^z(guard|mirror)|^rface|knight|guard|gladiator|scrapbot|scarab|inquis|templar|warden|goblinking/],['flesh',/^g(crow|rose|bee|scare|bear)|^wasp|^brute|goblin|gshaman|bomber|shaman|hexer|demon|imp|wyrm|dragon|salamander|bat|spider|mimic|worm|drake/]];
 const sndMat=e=>{const k=(e.key||e.id||'')+'';return SND.mt[k]||(SND.mt[k]=(SND_MT.find(q=>q[1].test(k))||['bone'])[0])};SND.mt={};
 /* 主角的武器：無邊際看派別，章節看拿的武器 */
 const SND_W={mage:'magic',necro:'magic',paladin:'chop',ranger:'arrow'};
@@ -38,7 +38,7 @@ function sndHit(cr){const e=SND.e,t=SFX.ctx.currentTime,x=e.x;SND.rec=SND.rec.fi
 const SND_E={fire:1,ice:.95,bolt:1,zap:.8,poison:.95,water:1,splash:.85,holy:.95,shadow:1,soul:.9,sand:.95,star:.9,bomb:1,slam:1,erupt:1,nova:.9,w_scy:.9};let sndE=[];
 function sndEl(k,x,r,o){if(!SND.buf||!SFX.ctx)return;const t=SFX.ctx.currentTime;sndE=sndE.filter(q=>t-q<.16);if(sndE.length>=4)return;const R=Math.max(1,Math.min(5,r||2)),v=(SND_E[k]||.9)*(.42+R*.11)/(1+sndE.length*.3)*((o&&o.v)||1);
   if(snd(k,Object.assign({x,gap:.15,p:1,r:1.1-R*.035},o,{v})))sndE.push(t);SND.bmOk=t}
-const SND_P={star:'star',void:'shadow',holy:'holy',soul:'soul',ice:'ice',fire:'fire',spark:'fire',toxic:'poison',tide:'shadow',sand:'sand',blood:'w_scy'};
+const SND_P={star:'star',void:'shadow',holy:'holy',soul:'soul',ice:'ice',fire:'fire',spark:'fire',toxic:'poison',rift:'shadow',tide:'shadow',sand:'sand',blood:'w_scy'};
 const sndPal=o=>{const c=o.circ&&o.circ[0],s=o.segs&&o.segs[0];return c?[c[0],Math.max(...o.circ.map(q=>q[2]||0))]:s?[(s[0]+s[2])/2,3.4]:[P.x,2]};
 {const f=burst;burst=function(o){const[x,r]=sndPal(o);sndEl(SND_P[o.pal]||'star',x,r);return f(o)}}
 {const f=ptFx,K={elec:'zap',fireX:'fire',frost:'ice',shadow:'shadow',soul:'soul',boltv:'bolt'};ptFx=function(k,x,z,s,o){const r=f(k,x,z,s,o);if(r&&K[k]&&s>=2)sndEl(K[k],x,s*.42,{v:.8});return r}}

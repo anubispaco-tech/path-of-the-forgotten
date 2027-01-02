@@ -1,0 +1,8 @@
+S=lambda n:pg.screenshot(path=f'/home/claude/work/tw_{n}.png')
+ev("()=>{SAVE.lvl=52;SAVE.telOff=true;for(let i=1;i<=13;i++){SAVE.clear['c'+i]=1;SAVE.clear['c'+i+':h']=1}SAVE.cbs=0;SAVE.ending=1;SAVE.turnTip=2;for(const u of['slot:neck','sys:runes','diff:x'])if(!SAVE.unl.includes(u))SAVE.unl.push(u);SAVE.clear.c14=1;SAVE.diffSel={c14:'h'};SAVE.inv=[];for(const sl of SET_SL){const it=setMake('eclipse',sl,50,4);addGear(it);SAVE.eq[sl]=it.id}const w=genGear(46,'weapon',null,{r:5});w.base=4;w.n=D.GEAR.weapon[4].n;SAVE.inv.push(w);SAVE.eq.weapon=w.id;save();rebuildHero();showHubScene(true);renderHub();SC.i=null}");pg.wait_for_timeout(1500)
+ev("()=>switchTab('tabLook')");pg.wait_for_timeout(2500);S('f');ev("()=>{TURN.to=1}");pg.wait_for_timeout(1200);S('b')
+ev("()=>{switchTab('tabStage');const i=scList().findIndex(s=>s.id==='c14');SC.i=i;SC.x=i;renderStages()}");pg.wait_for_timeout(3000);S('go')
+ev("()=>{SC.map=true;renderStages()}");pg.wait_for_timeout(1500);S('map')
+ev("()=>{SC.map=false;codex('set')}");pg.wait_for_timeout(600);ev("()=>{const c=document.querySelector('.cx');const s=c.closest('#modalBox')||c;for(const e of[c,s,c.parentElement])e.scrollTop=99999}");pg.wait_for_timeout(700);S('cx');ev("()=>closeModal()")
+ev("()=>{const s=D.STAGES.find(s=>s.id==='c14');typeof npcModal==='function'?npcModal('ocho'):0}");pg.wait_for_timeout(900);S('npc');ev("()=>closeModal()")
+ev("()=>startRun('c14',{diff:'h'})");pg.wait_for_function("RUN&&RUN.roomN>=1&&enemies.length>0",timeout=60000);pg.wait_for_timeout(3800);S('run')

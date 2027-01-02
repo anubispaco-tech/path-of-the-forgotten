@@ -27,7 +27,7 @@ const uiEnd=w=>{uiSnd(w?'u_win':'u_lose',{v:.9,p:2,gap:2,at:.15});sndDuck(.3,w?2
 {const f=dgEnd;dgEnd=function(){const go=EN&&EN.state!=='end';const r=f();if(go)uiEnd(0);return r}}
 
 /* ================= 戰況音樂 ================= */
-const MX_BPM={stage:108,stage2:122,snow:126,lava:116,desert:104,tower:100,dodge:140,drown:72,temple:88};
+const MX_BPM={stage:108,stage2:122,snow:126,lava:116,desert:104,tower:100,dodge:140,drown:72,temple:88,rift:76};
 /* 每小節 16 格：[鼓, 格, 力道] */
 const MX_P=[[],[['t_low',0,.85],['t_low',10,.45]],[['t_low',0,.9],['t_mid',6,.5],['t_low',8,.75],['t_mid',12,.5],['t_rim',14,.4]],[['t_low',0,1],['t_mid',3,.4],['t_mid',6,.55],['t_low',8,.85],['t_rim',10,.45],['t_mid',11,.4],['t_mid',12,.6],['t_mid',14,.6],['t_rim',15,.5]]],MX_F=[['t_low',0,1],['t_mid',4,.5],['t_low',8,.8],['t_mid',10,.45],['t_mid',12,.55],['t_mid',13,.6],['t_mid',14,.7],['t_low',15,.75]];
 /* 戰況：0 平常 1 開打 2 激烈 3 被包圍 */

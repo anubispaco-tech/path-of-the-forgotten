@@ -8,14 +8,15 @@ const SETS={
   dragon:{n:'龍骨',ch:'c10',to:'c11',c:'#ff8a3a',head:'龍骨顱盔',armor:'龍骨肋甲',neck:'龍骨披風',b2:'攻擊 +12%',b3:'擊殺時 20% 機率炸出龍焰',st:s=>{s.atk=Math.round(s.atk*1.12)}},
   drown:{n:'溺亡',ch:'c11',to:'c12',c:'#4affe6',head:'溺亡珊瑚冠',armor:'溺亡潮甲',neck:'溺亡披風',b2:'生命 +15%',b3:'每清完一波敵人回復 6% 生命',st:s=>{s.hp=Math.round(s.hp*1.15)}},
   rose:{n:'荊棘',ch:'c12',to:'c13',c:'#ff5a8a',head:'荊棘花冠',armor:'荊棘玫瑰甲',neck:'荊棘披風',b2:'爆擊率 +8%',b3:'受傷時荊棘向四周反擊（每 2 秒一次）',st:s=>{s.crit+=.08}},
-  temple:{n:'神殿',ch:'c13',to:'c14',c:'#ffd86a',head:'神殿日冕盔',armor:'神殿聖甲',neck:'神殿羽披',b2:'減傷 +8%',b3:'每 9 秒一面光盾，擋下一次攻擊',st:s=>{s.def=Math.min(.75,(s.def||0)+.08)}}};
+  temple:{n:'神殿',ch:'c13',to:'c14',c:'#ffd86a',head:'神殿日冕盔',armor:'神殿聖甲',neck:'神殿羽披',b2:'減傷 +8%',b3:'每 9 秒一面光盾，擋下一次攻擊',st:s=>{s.def=Math.min(.75,(s.def||0)+.08)}},
+  eclipse:{n:'蝕星',ch:'c14',to:'c15',c:'#c46aff',head:'蝕星觸角盔',armor:'蝕星黑曜甲',neck:'蝕星夜披',b2:'攻擊速度 +10%',b3:'每 7 秒從虛空伸出觸手，拍打最近的敵人',st:s=>{s.aspd*=1.1}}};
 const SET_SL=['head','armor','neck'],SET_CH=Object.fromEntries(Object.entries(SETS).map(([k,q])=>[q.ch,k])),SET_RES=.3;      // 每件抗性
-const ERO={c10:{n:'王權威壓',c:'#ffd04a'},c11:{n:'深海水壓',c:'#4affe6'},c12:{n:'時序錯亂',c:'#ff8ab0'},c13:{n:'聖光灼痕',c:'#ffd86a'}};
+const ERO={c10:{n:'王權威壓',c:'#ffd04a'},c11:{n:'深海水壓',c:'#4affe6'},c12:{n:'時序錯亂',c:'#ff8ab0'},c13:{n:'聖光灼痕',c:'#ffd86a'},c14:{n:'虛空凝視',c:'#c46aff'}};
 const ERO_R={base:{h:12,x:11,m:12},boss:60,tick:.5,dmg:.009,up:.0022,max:.035};
 const chName=id=>{const s=D.STAGES.find(q=>q.id===id);return s?s.ch:'下一章（未開放）'};
 
 /* ================= 1. 造型 ================= */
-if(PT.meta.doll){const M=PT.meta.doll,HF={drown:{w:1.62,x:-.02,y:-.58},rose:{w:2.12,x:-.03,y:-.8},void:{w:1.86,x:0,y:-.56},dragon:{w:1.94,x:.03,y:-.52},temple:{w:2.1,x:0,y:-.62}},HB={drown:{w:1.58,x:.02,y:-.56},rose:{w:2.06,x:.02,y:-.76},void:{w:1.84,x:0,y:-.56},dragon:{w:1.86,x:-.02,y:-.5},temple:{w:2.1,x:0,y:-.62}};
+if(PT.meta.doll){const M=PT.meta.doll,HF={drown:{w:1.62,x:-.02,y:-.58},rose:{w:2.12,x:-.03,y:-.8},void:{w:1.86,x:0,y:-.56},dragon:{w:1.94,x:.03,y:-.52},temple:{w:2.1,x:0,y:-.62},eclipse:{w:2.1,x:0,y:-.6}},HB={drown:{w:1.58,x:.02,y:-.56},rose:{w:2.06,x:.02,y:-.76},void:{w:1.84,x:0,y:-.56},dragon:{w:1.86,x:-.02,y:-.5},temple:{w:2.1,x:0,y:-.62},eclipse:{w:2.1,x:0,y:-.6}};
   Object.assign(RIG_M,RIG_S);Object.assign(M.a,DOLL_S);
   for(const k in SETS){const q=SETS[k];M.f['f_hs_'+k]=LOOK_S['f_hs_'+k];M.f['b_hs_'+k]=LOOK_S['b_hs_'+k];M.head['hs_'+k]=HF[k];M.headb['hs_'+k]=HB[k];M.f['backs_'+k]=LOOK_S['backs_'+k];M.back['backs_'+k]={w:2.35,h:2.62,y:.62,a:.05};
     const how=`${chName(q.ch)}困難以上掉落`;LOOK_SP['hs_'+k]={sl:'head',n:q.head,how};LOOK_SP['s'+k]={sl:'armor',n:q.armor,how};LOOK_SP['backs_'+k]={sl:'neck',n:q.neck,how};for(const sl of SET_SL)PT_IC.add('gs_'+k+'_'+sl)}}
@@ -25,12 +26,12 @@ const setKey=(k,sl)=>sl==='head'?'hs_'+k:sl==='armor'?'s'+k:'backs_'+k;
 {const f=dollLook;dollLook=function(){const L=f(),a=SAVE.inv.find(i=>i.id===SAVE.eq.armor),k=(L.robe||'').slice(1);if(SETS[k]&&L.robe[0]==='s')L.ag=SETS[k].c;return L}}
 /* 三件同套：頭後面有旋轉的光環，胸口寶石會呼吸，身上飄光點 */
 const setFull=L=>{if(!L||!L.robe||L.robe[0]!=='s')return null;const k=L.robe.slice(1);return SETS[k]&&L.head==='hs_'+k?k:null};
-const HALO_I={drown:0,rose:1,void:2,dragon:3,temple:4};
-{const f=rgDraw;rgDraw=function(c){f(c);const R=c.rig,k=setFull(R.L);if(!k||SAVE.fxl==='lo'||!PT.tex.fxhalo2)return;const S=RG_S,q=LW_Q,t=R.t,L=R.lw||(R.lw={cv:lwCan(S.W*q,S.H*q)}),x=L.cv.getContext('2d'),i=HALO_I[k],col=SETS[k].c,bk=c.back,sp=R.ap<1?Math.sin(R.ap*Math.PI):0,bob=R.run?-Math.abs(Math.sin(R.ph))*6:Math.sin(t*2.6)*1.4;
+const HALO_I={drown:0,rose:1,void:2,dragon:3,temple:4,eclipse:5};
+{const f=rgDraw;rgDraw=function(c){f(c);const R=c.rig,k=setFull(R.L);if(!k||SAVE.fxl==='lo'||!PT.tex.fxhalo3)return;const S=RG_S,q=LW_Q,t=R.t,L=R.lw||(R.lw={cv:lwCan(S.W*q,S.H*q)}),x=L.cv.getContext('2d'),i=HALO_I[k],col=SETS[k].c,bk=c.back,sp=R.ap<1?Math.sin(R.ap*Math.PI):0,bob=R.run?-Math.abs(Math.sin(R.ph))*6:Math.sin(t*2.6)*1.4;
   if(!R.lwOn){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,L.cv.width,L.cv.height)}
   x.setTransform(q,0,0,q,0,0);x.translate(S.X+(bk?304:296),S.Y+112+bob);x.globalCompositeOperation='lighter';
   const g=x.createRadialGradient(0,0,20,0,0,190);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');x.globalAlpha=(.55+.15*Math.sin(t*2.2)+.3*sp)*(bk?.5:1);x.fillStyle=g;x.fillRect(-190,-190,380,380);
-  const ring=(r,a,al)=>{x.save();x.rotate(a);x.globalAlpha=al;x.drawImage(PT.tex.fxhalo2.image,(i%2)*256,(i>>1)*256,256,256,-r,-r,r*2,r*2);x.restore()},r=142*(1+.02*Math.sin(t*2)+.08*sp);ring(r,t*.35,bk?.6:.95);ring(r*1.0,t*.35,(.25+.25*Math.sin(t*3.1)+.4*sp)*(bk?.5:1));
+  const ring=(r,a,al)=>{x.save();x.rotate(a);x.globalAlpha=al;x.drawImage(PT.tex.fxhalo3.image,(i%2)*256,(i>>1)*256,256,256,-r,-r,r*2,r*2);x.restore()},r=142*(1+.02*Math.sin(t*2)+.08*sp);ring(r,t*.35,bk?.6:.95);ring(r*1.0,t*.35,(.25+.25*Math.sin(t*3.1)+.4*sp)*(bk?.5:1));
   x.globalAlpha=1;if(!R.lwM)lwMesh(c);R.lwT.needsUpdate=true;R.lwM.position.z=bk?.05:-.05;R.lwOn=true;
   // 胸口寶石
   if(!bk){const y=R.cv.getContext('2d'),s=34*(1+.12*Math.sin(t*3.2)+.5*sp);y.save();y.setTransform(S.K,0,0,S.K,0,0);y.translate(S.X,S.Y);y.globalCompositeOperation='lighter';y.globalAlpha=.42+.2*Math.sin(t*3.2)+.3*sp;y.drawImage(gfSpr(col),291-s,239+bob-s,s*2,s*2);y.restore()}
@@ -62,8 +63,12 @@ function eroHud(k,over){let e=$('eroH');const q=eroOn();if(!q||k==null){if(e)e.h
 const FXN={fx_sk:'喚骨',fx_burst:'靈爆',fx_orb:'環顱',fx_guard:'護主',fx_gold:'貪婪',fx_reroll:'改命'};
 for(const[id,n,d]of[['fx_frz','凍魂','主攻擊命中時 10% 機率讓小怪定住 0.8 秒'],['fx_arc','雷噬','主攻擊命中時 12% 機率跳出兩道閃電'],['fx_heal','噬血','擊殺時 5% 機率回復 3% 生命'],['fx_met','墜星','戰鬥中每 8 秒有一顆隕星砸向敵人'],['fx_first','先發','對滿血的敵人傷害 +40%'],['fx_exec','終結','對生命低於 30% 的敵人傷害 +30%'],['fx_still','磐石','站著不動時每秒傷害 +8%，最多 +32%'],['fx_run','疾影','移動中受到的傷害 -20%'],['fx_ward','骨盾','進入每間房時獲得一面骨盾，擋下一次攻擊'],['fx_act','喚能','主動技冷卻 -20%'],['fx_xp','慧眼','局內經驗 +15%']]){D.GEAR_FX.push({id,d});FXN[id]=n}
 const fxOn=id=>!!(RUN&&RUN.st&&RUN.st.fx&&RUN.st.fx.has(id));
+/* 蝕星三件：觸手朝最近的敵人拍下去，整條線都算 */
+function setLash(e){const a=Math.atan2(e.x-P.x,e.z-P.z),L=8,x=P.x,z=P.z;once(P.c,'Spellcast_Raise',1.4);if(typeof rvSlap==='function'&&PT.tex.rvbig)rvSlap(x,z,a,L,1.9);else burst({segs:[[x,z,x+Math.sin(a)*L,z+Math.cos(a)*L,0,.5]],pal:'void',st:0,h:1.4});
+  later(.1,()=>{if(!RUN)return;shake=Math.max(shake,.1);sfx('boom',1.2);for(const q of enemies.slice()){if(q.dead||q.phInv||q.state==='rise')continue;const dx=q.x-x,dz=q.z-z,f=dx*Math.sin(a)+dz*Math.cos(a),s=Math.abs(dx*Math.cos(a)-dz*Math.sin(a));if(f>-.3&&f<L&&s<.9+(q.r||.5))hitEnemy(q,RUN.st.atk*3*RUN.st.elemM,a,'#c46aff',{src:'set'})}})}
 function setTick(dt){const fl=RUN.base&&RUN.base.full;P.stT=P.moving?0:(P.stT||0)+dt;if(!fighting()||P.dead)return;
   if(fl==='void'&&(P.vdT=(P.vdT==null?3:P.vdT)-dt)<=0){P.vdT=6;explode(P.x,P.z,4.2,RUN.st.atk*2.6*RUN.st.elemM,'#b48aff','set');ringShot(10,.7,'#c79aff')}
+  if(fl==='eclipse'&&(P.ecT=(P.ecT==null?3:P.ecT)-dt)<=0){const e=nearestEnemy();if(e&&Math.hypot(e.x-P.x,e.z-P.z)<9){P.ecT=7;setLash(e)}}
   if(fl==='temple'&&!P.shieldUp&&(P.tpT=(P.tpT==null?2:P.tpT)-dt)<=0){P.tpT=9;P.shieldUp=true;ringFx(P.x,P.z,1.3,'#ffe08a',.35)}
   if(fxOn('fx_met')&&(P.mtT=(P.mtT==null?4:P.mtT)-dt)<=0){const L=enemies.filter(e=>!e.dead&&e.state!=='rise'&&!e.phInv);if(L.length){P.mtT=8;const e=pick(L),x=e.x,z=e.z;ringFx(x,z,2.4,'#ffb04a',.5);if(typeof bxAdd==='function'&&PT.tex.bx_m)bxAdd('m',x,z,1.1,{s:.6});later(.5,()=>RUN&&explode(x,z,2.4,RUN.st.atk*4,'#ffa04a','set'))}}}
 {const f=hitEnemy;hitEnemy=function(e,b,a,col,o){const q=o&&o.src;if(e&&!e.dead&&q!=='dot'&&RUN&&RUN.st){if(fxOn('fx_first')&&e.hp>=e.max*.999)b*=1.4;if(fxOn('fx_exec')&&e.hp<e.max*.3)b*=1.3;if(fxOn('fx_still'))b*=1+Math.min(.32,(P.stT||0)*.08)}

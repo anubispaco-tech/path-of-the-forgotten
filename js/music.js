@@ -6,7 +6,7 @@ const BGM={buf:{},ld:{},cur:null,k:'',use:[],vol:.5};
 const bgmOn=()=>!SAVE||SAVE.bgm!==false;
 function bgmWant(){if(!SAVE||!bgmOn()||document.hidden)return'';const m=G.mode;if(m==='run'||m==='endless')BGM.md=m;
   if(m==='endless')return EN&&(EN.intro||EN.boss)?bgmBoss(EN,EN.t>0?EN.wave:0):rgNow().bgm;
-  if(m==='run'&&RUN){const st=RUN.stage,t=st.type;return enemies.some(e=>e.boss&&!e.dead)?(st.id==='c10'?'epicf':bgmBoss(RUN,RUN.roomN)):RUN.tw||t==='tower'||t==='arena'?'tower':st.id==='c11'?'drown':st.id==='c12'?{w:'snow',s:'stage2',a:'desert',x:'lava'}[GDN.sea||'w']:st.id==='c13'?'temple':/^c([6-9]|10)$/.test(st.id)?'stage2':'stage'}
+  if(m==='run'&&RUN){const st=RUN.stage,t=st.type;return enemies.some(e=>e.boss&&!e.dead)?(st.id==='c10'?'epicf':bgmBoss(RUN,RUN.roomN)):RUN.tw||t==='tower'||t==='arena'?'tower':st.id==='c11'?'drown':st.id==='c12'?{w:'snow',s:'stage2',a:'desert',x:'lava'}[GDN.sea||'w']:st.id==='c13'?'temple':st.id==='c14'?'rift':/^c([6-9]|10)$/.test(st.id)?'stage2':'stage'}
   return m==='hub'||m==='title'?bgmCamp():BGM.k}
 /* 首領曲兩首輪流：同一場戰鬥固定，下一場換另一首 */
 function bgmBoss(o,key){if(o._bk!==key){o._bk=key;BGM.bn=(BGM.bn||0)+1}return BGM.bn%2?'epic1':'epic2'}
@@ -20,7 +20,7 @@ function bgmTick(){const c=SFX.ctx;if(!c||c.state!=='running')return;const k=bgm
     bgmStop(/^epic/.test(k)?.5:1.6);const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=BGM.buf[k];s.loop=true;s.loopStart=.15;s.loopEnd=.15+BGM_L[k];if(!BGM.out){BGM.lp=c.createBiquadFilter();BGM.lp.type='lowpass';BGM.lp.frequency.value=18000;BGM.out=c.createGain();BGM.vol=.5*Math.max(.02,volG('bgm'));BGM.out.gain.value=BGM.vol;BGM.lp.connect(BGM.out);BGM.dk=c.createGain();BGM.out.connect(BGM.dk);BGM.dk.connect(c.destination)}
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(/^epic/.test(k)?.12:1.8));s.connect(g);g.connect(BGM.lp);s.start(t,.15);BGM.cur={s,g,t0:t};BGM.k=k;BGM.use=BGM.use.filter(x=>x!==k).concat(k)}
   if(BGM.lp){const p=(G.mode==='run'||G.mode==='endless')&&G.paused&&!(typeof EN!=='undefined'&&EN&&EN.intro);if(p!==BGM.p){BGM.p=p;BGM.lp.frequency.setTargetAtTime(p?700:18000,c.currentTime,.15);BGM.out.gain.setTargetAtTime(BGM.vol*(p?.7:1)*(G.mode==='hub'?1:.9),c.currentTime,.2)}}
-  /* 首領曲先備好，登場時才不會慢半拍 */if(/^(snow|stage2?|drown|temple|lava|desert|tower)$/.test(k)&&!BGM.buf[bgmNext()])bgmLoad(bgmNext())}
+  /* 首領曲先備好，登場時才不會慢半拍 */if(/^(snow|stage2?|drown|temple|rift|lava|desert|tower)$/.test(k)&&!BGM.buf[bgmNext()])bgmLoad(bgmNext())}
 setInterval(()=>bgmTick(),200);
 function bgmSet(v){SAVE.bgm=v;save();bgmTick();bgmSync()}
 const bgmRow=()=>volRow('bgm');
