@@ -98,7 +98,7 @@ function cpDraw(){const c=CP.c,d=CP.d,z=CP.z*d,W=CP.cv.width,H=CP.cv.height,ox=W
   const sh=(x,y,w,h2,a)=>{c.globalAlpha=a;c.drawImage(cpDot('0,0,0'),x-w/2,y-h2/2,w,h2);c.globalAlpha=1};
   const V=CP.E.filter(e=>e.x+e.w/2>vx0&&e.x-e.w/2<vx1&&e.y+40>vy0&&e.y-e.h<vy1);for(const e of V)sh(e.x,e.y-(e.f?e.f[1]*.7:6),e.w*1.18,(e.f?e.f[1]*3.4:26)+16,.85);sh(CP.x,CP.y,86,32,.9);
   if(CP.ping){const k=CP.ping.t/.5;c.globalAlpha=1-k;c.strokeStyle='#d8ffe0';c.lineWidth=2.5;c.beginPath();c.ellipse(CP.ping.x,CP.ping.y,8+26*k,4+12*k,0,0,TAU);c.stroke();c.globalAlpha=1}
-  const hero=()=>{const R=hubChar&&hubChar.rig;if(!R||!R.on)return;const s=.36,w=850*s,h2=670*s,f=hubChar.back?hubChar.face:-hubChar.face,b=CP.mv*Math.abs(Math.sin(t*11))*3;c.save();c.translate(CP.x,CP.y-b);c.scale(f,1);c.drawImage(R.cv,-450*s,-605*s,w,h2);c.restore()};
+  const hero=()=>{const R=hubChar&&hubChar.rig;if(!R||!R.on)return;const s=.36,w=850*s,h2=670*s,f=hubChar.back?hubChar.face:-hubChar.face,b=CP.mv*Math.abs(Math.sin(t*11))*3;c.save();c.translate(CP.x,CP.y-b);c.scale(f,1);const lw=lwCv(R),LD=()=>{if(lw){c.globalCompositeOperation='lighter';c.drawImage(lw,-450*s,-605*s,w,h2);c.globalCompositeOperation='source-over'}};if(!hubChar.back)LD();c.drawImage(R.cv,-450*s,-605*s,w,h2);if(hubChar.back)LD();c.restore()};
   const hl=CP.hov||CP.near;const AC=cfActs(hero);for(const e of V){while(AC.length&&e.y>AC[0].y)AC.shift().d(c);
     // 主角走到後面時，前面那棟變透明
     const cov=e.y>CP.y&&Math.abs(e.x-CP.x)<e.w*.42&&CP.y-20>e.y-e.h&&e.h>120;e.a+=((cov?.42:1)-e.a)*.12;c.globalAlpha=e.a;const im=CP.im[e.n];c.save();c.translate(e.x,e.y);if(e.fl)c.scale(-1,1);if(e.sw!=null&&!lo)c.transform(1,0,Math.sin(t*.8+e.sw)*.012+Math.sin(t*2.1+e.sw*3)*.004,1,0,0);c.drawImage(im,-e.w/2,-e.h,e.w,e.h);

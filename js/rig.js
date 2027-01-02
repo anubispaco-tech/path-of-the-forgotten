@@ -28,7 +28,7 @@ const LX_CLS=k=>{const q=LX_W[(k||'').replace(/^x_/,'')];if(q)return q.c;const m
   if(mogTab==='weapon'||mogTab==='neck'){const g=box.querySelector('.mogG');if(g)g.before(h('div',{cls:'dnote'},mogTab==='neck'?'翅膀在營地、關卡、無邊際都看得到。':'專屬武器選過就會記在那個職業，無邊際用該職業時自動拿上；選「跟隨裝備」全部取消。'))}}}
 {const f=mogList;mogList=function(sl){const L=f(sl),x=q=>/^(x_|backx_)/.test(q.k);return[...L.filter(x),...L.filter(q=>!x(q))]}}
 /* 舊的合成圖與縮圖也要認得新圖集 */
-const lxImg=k=>LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
+const lxImg=k=>LOOK_LW[k]?PT.tex.look_lw&&PT.tex.look_lw.image:LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
 {const f=partThumb;partThumb=function(k){const q=LOOK_X['w_'+k]||LOOK_X[k];if(!q||!PT.tex.look_x1)return f(k);const cv=document.createElement('canvas');cv.width=cv.height=96;const r=Math.min(90/q[2],90/q[3]);cv.getContext('2d').drawImage(PT.tex.look_x1.image,...q,48-q[2]*r/2,48-q[3]*r/2,q[2]*r,q[3]*r);return cv.toDataURL()}}
 
 /* ================= 拆件 ================= */
@@ -60,7 +60,8 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   const BT=(X,Y)=>{const a=sg*tilt,co=Math.cos(a),si=sin(a),dx=X-296,dy=Y-372;return[296+dx*co-dy*si+sg*lean,372+dx*si+dy*co+bob]};
   const back=()=>{if(!L.back)return;const f=D.f[bk&&D.f[L.back+'b']?L.back+'b':L.back],B=D.back[L.back],bi=lxImg(L.back);if(!f||!bi)return;const w=hw*B.w,hh=B.h?hw*B.h:f[3]*w/f[2],cx=bk?298:302,cy=60+hw*B.y;
     x.save();body();
-    if(RG_WING(L.back)){const wp=R.wp,A0=.06+.12*run+.07*spread,n=20,half=f[2]/2,cw=half/n,op=.84+.16*spread;
+    if(LOOK_LW[L.back]&&PT.tex.look_lw)R.lwP={k:L.back,m:x.getTransform(),w,hh,cx,cy,a:B.a,sp:spread,run,bk};   // 光翼另外畫（js/lightwing.js）
+    else if(RG_WING(L.back)){const wp=R.wp,A0=.06+.12*run+.07*spread,n=20,half=f[2]/2,cw=half/n,op=.84+.16*spread;
       for(const sd of[-1,1])for(let i=n-1;i>=0;i--){const d=i/n,e=d+.5/n,fl=sin(wp-e*1.5),dy=-hh*(A0*fl+.10*spread-.03)*Math.pow(e,1.35),fold=op+.13*sin(wp-.7),X=d*w/2*fold,W1=w/2/n*fold+.9,sxp=sd<0?f[0]+half-(i+1)*cw:f[0]+half+i*cw;x.drawImage(bi,sxp,f[1],cw,f[3],sd<0?cx-X-W1+.45:cx+X-.45,cy-hh*B.a+dy,W1,hh)}}
     else{const n=22,rh=f[3]/n;for(let i=0;i<n;i++){const d=i/n,e=Math.pow(d,1.6),dx=sg*(sway*(12*sin(ph*1-1.2-d*2.4+R.t*2)+run*20)*e-lean*.8*d),dw=w*(1+.10*run*e*sin(ph-d*2));x.drawImage(bi,f[0],f[1]+i*rh,f[2],rh,cx-dw/2+dx,cy-hh*B.a+d*hh,dw,hh/n+.8)}}
     x.restore()};

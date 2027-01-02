@@ -544,3 +544,5 @@ body.desk #title .logo h1{font-size:min(60px,calc(3.8vw / var(--dz,1)))}body.des
 
 /* 羊魔牧場：生存結算與天梯 */
 .gsBd{margin:8px 0 2px}.gsBd>div{grid-template-columns:22px 1fr auto}.gsBd span em{font-style:normal;font-size:12px;margin-left:8px}@media(max-height:640px){.gtGot.m .gtI{padding:3px 2px 5px}.gtGot.m .gtI i{width:42px;height:42px}}
+
+.scHero canvas{position:absolute;inset:0}.scHero canvas.lwC{mix-blend-mode:screen}

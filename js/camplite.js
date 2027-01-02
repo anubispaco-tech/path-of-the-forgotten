@@ -31,7 +31,7 @@ function ltDraw(){
   c.globalAlpha=.9;c.drawImage(cpDot('0,0,0'),CP.x-43,CP.y-16,86,32);if(CP.ping){const k=CP.ping.t/.5;c.globalAlpha=1-k;c.strokeStyle='#d8ffe0';c.lineWidth=2.5;c.beginPath();c.ellipse(CP.ping.x,CP.ping.y,8+26*k,4+12*k,0,0,TAU);c.stroke()}
   // 主角：依腳下的亮度調暗
   const lum=(X,Y)=>{const i=(clamp(Y*.2|0,0,LT.lh-1)*LT.lw+clamp(X*.2|0,0,LT.lw-1))*4,P=LT.px;return Math.min(1,(P[i]+P[i+1]+P[i+2])/765+.16)},R=hubChar&&hubChar.rig,hero=()=>{if(!R||!R.on)return;const x=LT.hx,hw=LT.hc.width,hh=LT.hc.height,i=(clamp(CP.y*.2|0,0,LT.lh-1)*LT.lw+clamp(CP.x*.2|0,0,LT.lw-1))*4,P=LT.px,li=Math.min(1,(P[i]+P[i+1]+P[i+2])/765+.16);x.globalCompositeOperation='source-over';x.clearRect(0,0,hw,hh);x.drawImage(R.cv,0,0,hw,hh);x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(6,12,24,${((1-li)*.85).toFixed(3)})`;x.fillRect(0,0,hw,hh);
-    const f=hubChar.back?hubChar.face:-hubChar.face,b=CP.mv*Math.abs(Math.sin(t*11))*3;c.globalAlpha=1;c.save();c.translate(CP.x,CP.y-b);c.scale(f,1);c.drawImage(LT.hc,-162,-217.8,306,241.2);c.restore()};
+    const f=hubChar.back?hubChar.face:-hubChar.face,b=CP.mv*Math.abs(Math.sin(t*11))*3;c.globalAlpha=1;c.save();c.translate(CP.x,CP.y-b);c.scale(f,1);const lw=lwCv(R),LD=()=>{if(lw){c.globalCompositeOperation='lighter';c.drawImage(lw,-162,-217.8,306,241.2);c.globalCompositeOperation='source-over'}};if(!hubChar.back)LD();c.drawImage(LT.hc,-162,-217.8,306,241.2);if(hubChar.back)LD();c.restore()};
   // 人和擋在前面的建築，依腳底位置一起排
   const AC=cfActs(hero,lum);
   const AL=AC.slice();for(const e of CP.E){let hit=0;for(const q of AL)if(e.y>q.y&&Math.abs(e.x-q.x)<e.w/2+80&&e.y-e.h<q.y+20)hit=1;const mine=e.y>CP.y&&Math.abs(e.x-CP.x)<e.w*.42&&CP.y-20>e.y-e.h&&e.h>120;if(!hit)continue;
