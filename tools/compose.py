@@ -419,7 +419,33 @@ def drown():   # 第十一章 沉沒的聖堂：低沉合唱、水聲、鐘聲�
     s.mel(5,'Eb4:4 | F4:4 | G4:2 D4:2 | D4:4 | G4:4 | Bb4:4 | F#4:4 | A4:4',92,at=16)
     dyn(s,[(0,.66),(8,.86),(16,1.06)]);swell(s,4,0,4,64,104);swell(s,4,4,8,104,84);swell(s,4,8,16,84,112);swell(s,4,16,22,108,127);swell(s,4,22,24,127,70);swell(s,0,8,24,70,118);swell(s,13,8,24,64,112)
     return render('drown',s,{0:48,1:45,2:46,3:43,4:52,5:42,6:60,7:116,8:47,9:48,10:58,12:14,13:53},{0:(64,58,85),1:(58,84,60),2:(66,38,95),3:(98,64,40),4:(112,64,100),5:(100,52,80),6:(78,78,85),7:(112,64,60),8:(76,64,70),9:(76,64,80),10:(62,70,60),12:(92,60,115),13:(74,64,110)},.4,(.95,.99),amb=.22)
+def temple():   # 第十三章 金紋神殿：管風琴與合唱，鋼片琴的十六分音符像金線流過，中段轉亮（v1.58.2）
+    s=S(88,32);s.C=C=('Dm Bb F C Dm Gm A A '+'Dm F C Gm Bb F A A '+'F C Dm Bb F C Gm A '+'Bb C Dm F Gm Bb A A').split()
+    for b,q in enumerate(C):
+        sec=b//8;r=bass(q,31)
+        s.note(3,r,b*4,3.9,84+sec*5);s.note(1,r+12,b*4,3.95,66+sec*4)
+        if b%4==0:s.note(12,bass(q,55),b*4,7,98)
+        if b%8==7:s.note(12,tones(q,64,2)[1],b*4+2,5,80)
+        # 金線：鋼片琴＋豎琴，往上流再落下
+        ta=tones(q,72,6);pt=[0,1,2,3,4,5,4,3,2,3,4,5,4,2,1,None] if b%2==0 else [5,4,3,2,1,2,3,4,5,4,3,2,1,None,2,None]
+        for k,x in enumerate(pt):
+            if x is None or (sec==0 and k%2):continue
+            s.note(6,ta[x],b*4+k*.25,.5,(66,64,72,76)[sec]+(8 if k%4==0 else 0)+random.randint(-4,4))
+            if k%2==0:s.note(2,ta[x]-12,b*4+k*.25,1.2,(62,62,68,70)[sec]+random.randint(-4,4))
+        # 鼓：行進，越後面越密
+        for t,v in(((0,108),(2.5,78)),((0,114),(1.5,76),(2,94),(3.5,80)),((0,118),(1.5,84),(2,104),(3,76),(3.5,86)),((0,122),(.75,84),(1.5,84),(2,110),(2.75,80),(3.5,94)))[sec]:s.note(7,36 if v>92 else 41,b*4+t,.9,v)
+        if sec:s.note(9,49 if b%8==0 else 51,b*4,2,74 if b%8==0 else 40)
+        if b%8==7:
+            for k in range(8):s.note(8,r+12,b*4+2+k*.25,.24,56+k*8)
+        if sec:arp(s,0,q,b,[0,None,1,0,2,None,1,None] if sec==1 else [0,1,2,1,3,2,1,2],50,58+sec*6,.5,.42)
+    s.pad(4,C,72,48,n=4);s.pad(1,C,60,55,n=3);s.pad(10,C[8:],62,55,at=8,n=3)
+    s.mel(5,'D4:3 F4 | F4:2 D4:2 | C4:3 A3 | G3:4 | A3:3 D4 | D4:2 Bb3:2 | C#4:2 E4:2 | A3:4',92)
+    s.mel(5,'F4:3 D4 | C4:2 F4:2 | E4:3 G4 | D4:4 | F4:3 Bb4 | A4:2 F4:2 | E4:2 C#4:2 | A4:4',100,at=8)
+    for c,o in((13,0),(5,-1)):s.mel(c,'A4:3 C5 | G4:2 C5:2 | D5:3 F5 | D5:4 | C5:3 F5 | E5:2 C5:2 | D5:2 Bb4:2 | C#5:4',102,at=16,oct=o)
+    for c,o in((13,0),(5,-1),(10,0)):s.mel(c,'F5:3 D5 | E5:2 G5:2 | F5:3 D5 | C5:4 | D5:2 G5:2 | F5:3 D5 | E5:2 C#5:2 | A4:4',106,at=24,oct=o)
+    dyn(s,[(0,.68),(8,.86),(16,.98),(24,1.08)]);swell(s,4,0,8,66,92);swell(s,4,8,16,80,106);swell(s,4,16,30,100,127);swell(s,4,30,32,127,66);swell(s,13,16,30,84,122);swell(s,13,30,32,122,70);swell(s,1,0,8,70,88);swell(s,1,8,30,88,116);swell(s,1,30,32,116,70)
+    return render('temple',s,{0:48,1:19,2:46,3:43,4:52,5:60,6:8,7:116,8:47,9:48,10:61,12:14,13:53},{0:(66,40,80),1:(52,64,95),2:(72,86,80),3:(92,64,40),4:(106,64,105),5:(88,50,85),6:(78,78,95),7:(106,64,60),8:(74,64,70),9:(66,64,80),10:(56,80,80),12:(84,60,110),13:(84,64,110)},.4,(.92,.98))
 if __name__=='__main__':
     random.seed(7);F=O+'data/bgm_meta.js';old=open(F).read() if os.path.exists(F) else '';J=json.loads(re.search(r'\{.*\}',old)[0]) if old else {}
-    for n in sys.argv[1:] or ['camp','stage','snow','lava','desert','camp2','stage2','dodge','tower','epic1','epic2','epicf','drown']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
+    for n in sys.argv[1:] or ['camp','stage','snow','lava','desert','camp2','stage2','dodge','tower','epic1','epic2','epicf','drown','temple']:J[n]=globals()[n]();print(n,J[n],os.path.getsize(O+f'assets/audio/bgm_{n}.mp3')//1024,'KB')
     open(F,'w').write('/* tools/compose.py 自動產生：每首循環長度（秒） */\nconst BGM_L='+json.dumps(J)+';\n')
