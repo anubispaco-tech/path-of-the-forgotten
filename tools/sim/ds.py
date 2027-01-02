@@ -4,7 +4,7 @@ VPW=402
 ev("()=>{sfx=()=>{};SAVE.en={wave:20,win:1};SAVE.enL={wave:20,win:1};renderStages()}")
 print(ev("()=>['s_sun','crown','soul','chest','dodge','meteor','fire'].map(k=>{try{return k+':'+svg(k).innerHTML.length+'/'+getComputedStyle(svg(k)).backgroundImage.length}catch(e){return k+' ERR'}})"))
 pg.wait_for_timeout(500);pg.screenshot(path='ds_hub.png')
-ev("()=>{const s=document.querySelector('.tkStrip');s.scrollIntoView({block:'center'})}");pg.wait_for_timeout(300);pg.screenshot(path='ds_hub.png')
+ev("()=>document.querySelector('.slG').click()");pg.wait_for_timeout(600);pg.screenshot(path='ds_hub.png');ev("()=>closeModal()")
 ev("()=>{RG.sel='desert';enEntry()}");pg.wait_for_timeout(400);pg.screenshot(path='ds_en.png');ev("()=>{closeModal();tkEntry()}");pg.wait_for_timeout(400);pg.screenshot(path='ds_tk.png')
 ev("()=>{closeModal();RG.sel='desert';enStart('mage')}");pg.wait_for_function("EN&&EN.rg==='desert'&&$('enHud')",timeout=60000);pg.wait_for_timeout(1500)
 ev("()=>{window.enF0=enFrame;EN.god=true;window.__run=(n,mv)=>{const f=enF0;for(let i=0;i<n;i++){G.paused=false;$('enCh').hidden=true;EN.queue=EN.queue.filter(q=>q==='gift'&&0);joy.x=mv?Math.sin(i/40)*.8:0;joy.y=mv?Math.cos(i/40)*.8:0;G.time+=1/60;f(1/60);updParts(1/60);if(banT>0){banT-=1/60;if(banT<=0)$('banner').classList.remove('on')}}joy.x=joy.y=0;updCam(1);renderer.render(scene,camera)};enFrame=()=>{};EN.sch='fire';EN.S={fbolt:4,ring:3,rain:3};EN.ult='comet';EN.wave=7;EN.wt=-99;enStats();enHero();enRow()}")
