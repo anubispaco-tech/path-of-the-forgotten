@@ -11,7 +11,7 @@ const WP={
   qlamp:{t:'引魂',d:'一次放出兩團鬼火，會自己轉彎追敵人。',as:.95,m:.53,c:'#4affe0',sz:2.7,f:4}};
 const WPB=[],WPX={dec:[],cur:null,mat:{},geo:{}};
 /* 造型：三個階級，接進紙娃娃與拆件 */
-if(PT.meta.doll){const M=PT.meta.doll,G0={qhammer:{h:1.12,g:.6,x:.5,a:[20,26,52]},qtwin:{h:1.2,g:.5,x:.5,a:[16,22,50]},qsickle:{h:1.24,g:.58,x:.5,a:[4,10,40]},qcrossbow:{h:.86,g:.76,x:.5,a:[30,34,58]},qlamp:{h:1.22,g:.56,x:.5,a:[8,12,28]}},X={qsickle0:.5,qsickle1:.48,qsickle2:.36,qlamp0:.2,qlamp2:.42,qtwin2:.5};
+if(PT.meta.doll){const M=PT.meta.doll,G0={qhammer:{h:1.12,g:.6,x:.5,a:[20,26,52]},qtwin:{h:1.2,g:.5,x:.5,a:[16,22,50]},qsickle:{h:1.24,g:.58,x:.5,a:[4,10,40]},qcrossbow:{h:.86,g:.76,x:.5,a:[30,34,58]},qlamp:{h:1.22,g:.56,x:.5,a:[8,12,28]}},X={qsickle0:.59,qsickle1:.53,qsickle2:.42,qlamp0:.2,qlamp2:.45,qtwin2:.5};
   for(const k in G0)for(let t=0;t<3;t++){const n=k+t,f=M.f['w_'+n]=LOOK_W2['w_'+n],q=G0[k],h=q.h*(t===2?1.14:t?1:.94);M.weap[n]={h,g:q.g,x:X[n]||q.x,a:q.a,s:260*h/f[3]}}
   Object.assign(LV,{qhammer2:{k:'flame',c:['#ff6a14','#ffe08a'],h:[6,54],y:[0,.34],n:1.1},qtwin2:{k:'flow',c:['#ff3a3a','#ffd0c8'],h:[340,16],y:[0,1],m:1},qsickle2:{k:'flame',c:['#2fe08a','#d8ffea'],h:[110,190],y:[0,.9],n:.9},qcrossbow2:{k:'bolt',c:['#58b8ff','#f0fbff'],h:[185,240],y:[0,.66],n:1.1},qlamp2:{k:'flame',c:['#2fe0d0','#d8fffa'],h:[150,205],y:[0,.4],n:1.3},
     qhammer1:{k:'holy',c:['#ff8a5a','#ffe0c8'],h:[0,40],y:[0,.24],n:.5},qlamp1:{k:'flame',c:['#3ac8e8','#d8f8ff'],h:[165,230],y:[0,.3],n:.7}})}

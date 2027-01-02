@@ -17,6 +17,9 @@ const chName=id=>{const s=D.STAGES.find(q=>q.id===id);return s?s.ch:'下一章�
 
 /* ================= 1. 造型 ================= */
 if(PT.meta.doll){const M=PT.meta.doll,HF={drown:{w:1.62,x:.03,y:-.58},rose:{w:2.12,x:.07,y:-.8},void:{w:1.86,x:.07,y:-.56},dragon:{w:1.94,x:.03,y:-.52},temple:{w:2.06,x:.29,y:-.66},eclipse:{w:2.16,x:.04,y:-.64}},HB={drown:{w:1.58,x:.02,y:-.56},rose:{w:2.06,x:.02,y:-.76},void:{w:1.84,x:0,y:-.56},dragon:{w:1.86,x:-.02,y:-.5},temple:{w:2.06,x:-.16,y:-.64},eclipse:{w:2.16,x:-.02,y:-.64}};
+  // 一般頭盔的內襯與位置（v1.59.2）：兜帽原本比頭骨小，後腦會露出來
+  for(const k in LOOK_S)if(/^l_h(ood|elm)|^l_glad/.test(k))M.f[k]=LOOK_S[k];
+  const HT=(k,o)=>M.head[k]=Object.assign({},M.head[k],o);HT('hood0',{w:1.74,x:-.03,y:-.27});HT('hood1',{w:1.74,x:-.03,y:-.27});HT('hood2',{w:1.9,x:-.02,y:-.27});HT('helmet0',{w:1.46,x:-.02,y:-.22});M.weap.axe0=Object.assign({},M.weap.axe0,{x:.42});
   Object.assign(RIG_M,RIG_S);Object.assign(M.a,DOLL_S);
   for(const k in SETS){const q=SETS[k];M.f['f_hs_'+k]=LOOK_S['f_hs_'+k];M.f['b_hs_'+k]=LOOK_S['b_hs_'+k];if(LOOK_S['l_hs_'+k])M.f['l_hs_'+k]=LOOK_S['l_hs_'+k];M.head['hs_'+k]=HF[k];M.headb['hs_'+k]=HB[k];M.f['backs_'+k]=LOOK_S['backs_'+k];M.back['backs_'+k]={w:2.35,h:2.62,y:.62,a:.05};
     const how=`${chName(q.ch)}困難以上掉落`;LOOK_SP['hs_'+k]={sl:'head',n:q.head,how};LOOK_SP['s'+k]={sl:'armor',n:q.armor,how};LOOK_SP['backs_'+k]={sl:'neck',n:q.neck,how};for(const sl of SET_SL)PT_IC.add('gs_'+k+'_'+sl)}}

@@ -33,7 +33,7 @@ function dollDraw(cv,L,cells){const M=PT.meta.doll,C=PT.meta.c_hero_doll,out=cv.
     if(!bk)back();
     // 武器畫在身體後面，拳頭自然蓋住握把
     x.save();x.translate(fx,fy);x.rotate(-W.a[i%4===0?0:i%4===3?2:1]*(bk?-1:1)*Math.PI/180);glowed(L.wg,15,()=>x.drawImage(lxImg('w_'+L.weap)||pt,wf[0],wf[1],wf[2],wf[3],-wf[2]*(W.x||.5)*(W.s||1),-wf[3]*W.g*(W.s||1),wf[2]*(W.s||1),wf[3]*(W.s||1)));x.restore();
-    const hat=hf=>{const k=hw*H.w/hf[2],w=hf[2]*k,hh=hf[3]*k;x.save();x.translate(hx+H.x*hw*(H.flip&&i<3?-1:1),hy+H.y*hw);if(H.flip&&i<3)x.scale(-1,1);x.drawImage(lxImg('f_'+L.head)||pt,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh);x.restore()};if(!bk&&M.f['l_'+L.head])hat(M.f['l_'+L.head]);
+    const li=!bk&&M.f['l_'+L.head],hat=hf=>{const k=hw*H.w/hf[2],w=hf[2]*k,hh=hf[3]*k;x.save();x.translate(hx+H.x*hw*(H.flip&&i<3?-1:1),hy+H.y*hw);if(H.flip&&i<3)x.scale(-1,1);x.drawImage(lxImg((hf===li?'l_':'f_')+L.head)||pt,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh);x.restore()};if(li)hat(li);
     x.drawImage(body,i*C.w,0,C.w,C.h,0,0,C.w,C.h);if(bk)back();hat(hf);
     // 整個人描一圈邊：平常是淡紫（暗房間裡看得清楚），傳說以上護甲用稀有度顏色
     out.save();out.beginPath();out.rect(n*C.w,0,C.w,C.h);out.clip();out.shadowColor=L.ag||'#a79cd8';out.shadowBlur=L.ag?5:4;for(let k=0;k<2;k++)out.drawImage(tmp,n*C.w,0);out.restore()})}

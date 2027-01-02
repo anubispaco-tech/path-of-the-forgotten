@@ -151,6 +151,6 @@ const _enMet=enMeteor;enMeteor=function(x,z,r,m,dur,s,big){_enMet(x,z,r,m,dur,s,
 Object.assign(LOOK_SP,{wfrost:{sl:'weapon',n:'永凍法杖',how:'用法師通關無盡雪原'},whammer:{sl:'weapon',n:'聖裁戰錘',how:'用聖騎士通關無盡雪原'},wscythe:{sl:'weapon',n:'收魂鐮刀',how:'用死靈法師通關無盡雪原'},wbow:{sl:'weapon',n:'影月長弓',how:'用遊俠通關無盡雪原'}});
 Object.assign(LOOK_AR,{en_mage:['wfrost'],en_paladin:['whammer'],en_necro:['wscythe'],en_ranger:['wbow']});
 /* 握點 g（由上往下的比例）、放大 s、握把左右位置 x、角度 a（站、走、攻擊） */
-const DOLL_ENP={whammer:{g:.42,s:1.18,a:[16,24,58]},wfrost:{g:.46,s:1.08,a:[13,19,36]},wscythe:{g:.4,s:1.08,x:.7,a:[4,10,44]},wbow:{g:.5,s:.95,x:.5,a:[12,16,26]}};
+const DOLL_ENP={whammer:{g:.42,s:1.18,a:[16,24,58]},wfrost:{g:.46,x:.59,s:1.08,a:[13,19,36]},wscythe:{g:.4,s:1.08,x:.63,a:[4,10,44]},wbow:{g:.5,s:.95,x:.5,a:[12,16,26]}};
 if(PT.meta.doll){const M=PT.meta.doll;for(const k in DOLL_EN){M.f['w_'+k]=DOLL_EN[k];M.weap[k]=Object.assign({h:1},DOLL_ENP[k])}}
 const _enE=enEnd;enEnd=function(win){const c=EN&&EN.cls,go=EN&&EN.state!=='end'&&win&&!EN.cont,lv=EN&&({lava:'lv_',desert:'ds_'})[EN.rg];_enE(win);if(go){const n=lookGrant((lv||'en_')+c);if(n.length)EN.gift=n.join('、')}};

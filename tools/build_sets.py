@@ -5,6 +5,7 @@ import sys,os,cv2,json,numpy as np
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,ROOT+'/tools')
 import doll,build_rig as br
 from build_weap2 import unkey,fit
+from PIL import Image
 from scipy import ndimage as nd
 R='/home/claude/work/raw/';N=['drown','rose','void','dragon','temple','eclipse'];COL=dict(drown=(190,200,40),rose=(90,50,230),void=(230,90,150),dragon=(40,120,255),temple=(70,180,235),eclipse=(235,110,150))
 def blobs(k,n,d=3):
@@ -18,8 +19,10 @@ def grn(im):      # 綠底：反相後用洋紅去背
     k=unkey(255-im).copy();k[...,:3]=255-k[...,:3];f=k.astype(np.float32);f[...,3][f[...,1]>np.maximum(f[...,0],f[...,2])*1.12+3]=0;m=np.maximum(f[...,0],f[...,2]);f[...,3]*=np.clip(1-(f[...,1]-m*1.25-14)/30,0,1);f[...,1]=np.minimum(f[...,1],m*.96);return np.clip(f,0,255).astype(np.uint8)
 def rows(o,cols):o=sorted(o,key=lambda t:t[1]);return[sorted(o[i:i+cols],key=lambda t:t[0]) for i in range(0,len(o),cols)]
 def nothin(q):a=(q[...,3]>60).astype(np.uint8);k=cv2.dilate(cv2.morphologyEx(a,cv2.MORPH_OPEN,np.ones((7,7),np.uint8)),np.ones((9,9),np.uint8));q=q.copy();q[k==0]=0;return q
-def lining(q,col):   # 頭盔內襯：臉洞裡、上面有盔、左右也有盔的地方，畫在頭骨後面；沒有它，臉旁邊會透出背景
-    a=q[...,3]>110;up=np.maximum.accumulate(a,0);l=np.maximum.accumulate(a,1);r=np.maximum.accumulate(a[:,::-1],1)[:,::-1];g=up&l&r&~a;g[:int(a.shape[0]*.4)]&=False;L,c=nd.label(nd.binary_opening(g,iterations=2));sz=nd.sum(g,L,range(1,c+1));m=np.isin(L,[j+1 for j in range(c) if sz[j]>sz.max()*.06])
+def lining(q,col,top=.4,mn=.06,xr=None):   # 頭盔內襯：臉洞裡、上面有盔、左右也有盔的地方，畫在頭骨後面；沒有它，臉旁邊會透出背景
+    a=q[...,3]>110;up=np.maximum.accumulate(a,0);l=np.maximum.accumulate(a,1);r=np.maximum.accumulate(a[:,::-1],1)[:,::-1];g=up&l&r&~a;g[:int(a.shape[0]*top)]&=False;
+    if xr:g[:,:int(a.shape[1]*xr[0])]=False;g[:,int(a.shape[1]*xr[1]):]=False
+    L,c=nd.label(nd.binary_opening(g,iterations=2));sz=nd.sum(g,L,range(1,c+1));m=np.isin(L,[j+1 for j in range(c) if sz[j]>sz.max()*mn])
     ys=np.where(m.any(1))[0];y0,y1=ys[0],ys[-1];yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]];xs=np.where(m.any(0))[0];cx,hw=(xs[0]+xs[-1])/2,(xs[-1]-xs[0])/2+1;m&=yy<y1-(y1-y0)*.16*(1-np.clip(abs(xx-cx)/hw,0,1)**2)
     m=nd.binary_dilation(m,iterations=5)&(m|a);o=np.zeros_like(q);t=np.clip((yy-y0)/(y1-y0),0,1)[...,None];o[...,:3]=np.clip(np.float32(col)*(.10+.20*t)+8,0,255).astype(np.uint8);o[...,3]=(cv2.GaussianBlur(m.astype(np.float32),(0,0),1)*255).astype(np.uint8);return o
 def main():
@@ -36,6 +39,9 @@ def main():
         O[f'f_hs_{n}']=fit(f,round(f.shape[0]*300/f.shape[1]));
         if n!='dragon':O[f'l_hs_{n}']=lining(O[f'f_hs_{n}'],COL[n])
         O[f'b_hs_{n}']=fit(b,round(b.shape[0]*300/b.shape[1]));O[f'backs_{n}']=fit(X1[n][0][1][2] if n in X1 else C[i],460)
+    # 一般頭盔與兜帽也補內襯（v1.59.2）：圖在 doll_parts，大小照原圖，位置和本體共用
+    DP=cv2.cvtColor(np.array(Image.open(ROOT+'/assets/paint/doll_parts.webp').convert('RGBA')),cv2.COLOR_RGBA2BGRA);DF=json.loads(open(ROOT+'/data/paint_meta.js').read().split('"doll":')[1].split('"f":')[1].split('}')[0]+'}')
+    for n,c,t,*xr in(('hood0',(120,140,150),.12),('hood1',(120,80,110),.12),('hood2',(90,110,60),.12),('helmet0',(130,125,120),.4),('helmet1',(110,150,170),.45),('helmet2',(50,130,190),.5,.38,1),('glad',(50,90,150),.45,.36,1)):x0,y0,w0,h0=DF['f_'+n];O['l_'+n]=lining(DP[y0:y0+h0,x0:x0+w0],c,t,.06,xr)
     LEG=None
     if os.path.exists(R+'s_leg.png'):LEG=rows(blobs(unkey(cv2.imread(R+'s_leg.png')),8),4)
     W=1400;x=y=rh=0;pos={}
@@ -44,7 +50,7 @@ def main():
         pos[k]=[x,y,s.shape[1],s.shape[0]];x+=s.shape[1]+3;rh=max(rh,s.shape[0])
     A=np.zeros((y+rh,W,4),np.uint8)
     for k,(x,y,w,h) in pos.items():A[y:y+h,x:x+w]=O[k]
-    br.save('look_set4',A);print('look_set4',A.shape)
+    br.save('look_set5',A);print('look_set5',A.shape)
     LP=br.legs();LG=dict(thigh=[(309,288),(323,292),(318,312),(315,331),(306,336),(294,336),(289,325),(293,314),(303,303)],shin=[(289,316),(312,316),(314,334),(306,360),(299,384),(291,386),(277,377),(285,350),(289,334)],foot=[(230,372),(258,363),(269,353),(289,353),(291,372),(287,389),(262,402),(230,402)]);FT=br.norm(doll.grid(cv2.imread(br.RAW+'doll0.png'),4,2)[0][0])
     def prem(q):q=q.astype(np.float32);q[...,:3]*=q[...,3:]/255;return q
     def place(q,box,rot=0):      # 把零件放進腿的座標（x0,y0,x1,y1）

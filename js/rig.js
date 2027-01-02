@@ -7,7 +7,7 @@
 /* ================= 新武器與翅膀 ================= */
 const RG_UNL={};
 const LX_W={void:{g:.60,a:[8,12,30],n:'虛空星杖',gl:'#7fa8ff',c:'mage',h:1.34},dragon:{g:.58,a:[8,12,30],n:'龍顱火杖',gl:'#ff9a3a',c:'mage',h:1.28},seraph:{g:.86,a:[26,32,52],n:'熾天聖劍',gl:'#ffe08a',c:'paladin',h:1.2},thunder:{g:.60,a:[20,26,52],n:'雷神戰鎚',gl:'#7fe6ff',c:'paladin',h:1.26},
-  soul:{g:.56,x:.63,a:[4,10,40],n:'魂河之鐮',gl:'#7affc4',c:'necro',h:1.38},moon:{g:.56,x:.62,a:[4,10,40],n:'血月之鐮',gl:'#ff5a4a',c:'necro',h:1.38},phoenix:{g:.5,x:.30,a:[4,8,14],n:'鳳凰長弓',gl:'#ffa64a',c:'ranger',h:1.12},eclipse:{g:.5,x:.50,a:[4,8,14],n:'蝕月長弓',gl:'#8fc4ff',c:'ranger',h:1.15}};
+  soul:{g:.56,x:.68,a:[4,10,40],n:'魂河之鐮',gl:'#7affc4',c:'necro',h:1.38},moon:{g:.56,x:.64,a:[4,10,40],n:'血月之鐮',gl:'#ff5a4a',c:'necro',h:1.38},phoenix:{g:.5,x:.30,a:[4,8,14],n:'鳳凰長弓',gl:'#ffa64a',c:'ranger',h:1.12},eclipse:{g:.5,x:.50,a:[4,8,14],n:'蝕月長弓',gl:'#8fc4ff',c:'ranger',h:1.15}};
 const LX_B={ghost:{n:'冥火骨翼',w:3.5,y:1.42,a:.60},drake:{n:'赤龍之翼',w:3.7,y:1.42,a:.56},frost:{n:'霜晶之翼',w:3.4,y:1.42,a:.55},phoenix:{n:'鳳凰之翼',w:3.5,y:1.44,a:.72},seraph:{n:'熾天六翼',w:3.7,y:1.42,a:.57},night:{n:'星夜蝶翼',w:3.3,y:1.42,a:.52}};
 const LX_CN={mage:'法師',paladin:'聖騎士',necro:'死靈法師',ranger:'遊俠'};
 if(PT.meta.doll){const M=PT.meta.doll,cl=k=>['en','enL','enD'].filter(r=>SAVE[r]&&SAVE[r].sc&&ED.classes[k].schools.some(q=>SAVE[r].sc[q])).length;
@@ -28,7 +28,7 @@ const LX_CLS=k=>{const q=LX_W[(k||'').replace(/^x_/,'')];if(q)return q.c;const m
   if(mogTab==='weapon'||mogTab==='neck'){const g=box.querySelector('.mogG');if(g)g.before(h('div',{cls:'dnote'},mogTab==='neck'?'翅膀在營地、關卡、無邊際都看得到。':'專屬武器選過就會記在那個職業，無邊際用該職業時自動拿上；選「跟隨裝備」全部取消。'))}}}
 {const f=mogList;mogList=function(sl){const L=f(sl),x=q=>/^(x_|backx_)/.test(q.k);return[...L.filter(x),...L.filter(q=>!x(q))]}}
 /* 舊的合成圖與縮圖也要認得新圖集 */
-const lxImg=k=>LOOK_S[k]?PT.tex.look_set4&&PT.tex.look_set4.image:LOOK_W2[k]?PT.tex.look_w2&&PT.tex.look_w2.image:LOOK_LW[k]?PT.tex.look_lw&&PT.tex.look_lw.image:LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
+const lxImg=k=>LOOK_S[k]?PT.tex.look_set5&&PT.tex.look_set5.image:LOOK_W2[k]?PT.tex.look_w2&&PT.tex.look_w2.image:LOOK_LW[k]?PT.tex.look_lw&&PT.tex.look_lw.image:LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
 {const f=partThumb;partThumb=function(k){const q=LOOK_X['w_'+k]||LOOK_X[k];if(!q||!PT.tex.look_x1)return f(k);const cv=document.createElement('canvas');cv.width=cv.height=96;const r=Math.min(90/q[2],90/q[3]);cv.getContext('2d').drawImage(PT.tex.look_x1.image,...q,48-q[2]*r/2,48-q[3]*r/2,q[2]*r,q[3]*r);return cv.toDataURL()}}
 
 /* ================= 拆件 ================= */
@@ -80,7 +80,7 @@ function rgDraw(c){const R=c.rig,L=R.L,A=R.at,M=A.M,D=PT.meta.doll,cv=R.cv,x=cv.
   if(!bk||af<.6)armF();if(!front)armW();
   x.save();body();if(!front)part(s+'collar');x.restore();if(bk)back();
   // 頭與頭飾
-  x.save();body();rot(bk?290:292,186,sg*hd);const hm=(bk?D.headb:D.head)[L.head],hf=D.f[(bk?'b_':'f_')+L.head];const hd1=hf=>{const k=hw*hm.w/hf[2],w=hf[2]*k,hh=hf[3]*k,fl=hm.flip&&!bk?-1:1,lag=run*.03*sin(2*ph-1.6)+(p<1?.05*spread:0);x.save();x.translate(300+hm.x*hw*fl,60+hm.y*hw);rot(0,hh*.8,sg*lag+(hm.r||0));if(fl<0)x.scale(-1,1);x.drawImage(lxImg('f_'+L.head)||PT.tex.doll_parts.image,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh);x.restore()},li=!bk&&D.f['l_'+L.head];if(li)hd1(li);part(s+'head');R.em=bk?null:x.getTransform();hd1(hf);x.restore();
+  x.save();body();rot(bk?290:292,186,sg*hd);const hm=(bk?D.headb:D.head)[L.head],hf=D.f[(bk?'b_':'f_')+L.head];const li=!bk&&D.f['l_'+L.head],hd1=hf=>{const k=hw*hm.w/hf[2],w=hf[2]*k,hh=hf[3]*k,fl=hm.flip&&!bk?-1:1,lag=run*.03*sin(2*ph-1.6)+(p<1?.05*spread:0);x.save();x.translate(300+hm.x*hw*fl,60+hm.y*hw);rot(0,hh*.8,sg*lag+(hm.r||0));if(fl<0)x.scale(-1,1);x.drawImage(lxImg((hf===li?'l_':'f_')+L.head)||PT.tex.doll_parts.image,hf[0],hf[1],hf[2],hf[3],-w/2,0,w,hh);x.restore()};if(li)hd1(li);part(s+'head');R.em=bk?null:x.getTransform();hd1(hf);x.restore();
   x.save();body();if(bk){}else if(front)part(s+'collar');x.restore();if(front)armW();
   // 描邊：剪影往四個方向各貼一次（比每格算陰影省）
   const o=R.sil,y=o.getContext('2d');y.globalCompositeOperation='copy';y.drawImage(cv,0,0);y.globalCompositeOperation='source-in';y.fillStyle=L.ag||'#a79cd8';y.fillRect(0,0,o.width,o.height);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-over';x.globalAlpha=.8;for(const[a,b]of[[1.7,0],[-1.7,0],[0,1.7],[0,-1.7]])x.drawImage(o,a,b);x.globalAlpha=1;x.globalCompositeOperation='source-over';
