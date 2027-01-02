@@ -11,8 +11,8 @@ let bfxBoom=(x,z,r)=>bfxUp(0,x,z,r*3.1,{dur:.6,fr:k=>k<.1?0:k<.42?1:k<.74?2:3});
 
 /* ================= 首領彈丸 ================= */
 /* 首領：[圖格, 長度, 飛行方式]。方式：spin 自轉、up 永遠直立，其他朝飛行方向 */
-const BFX_K={warden:[0,2.25,'spin'],inquis:[1,2.3],mushking:[2,1.9],wyrm:[3,2],demonR:[4,2.2],demonB:[5,2.1],hydra:[6,2.4],goblinking:[7,1.9],pharaoh:[8,1.9],stardragon:[9,1.9],boneking:[10,1.9,'up'],drownqueen:[11,2.45],gardenq:[10,1.9,'up']};
-const BFX_C={warden:['skull','#7dffa8'],inquis:['holy','#ffd86a'],mushking:['bone','#c8ff5a'],wyrm:['frost','#9fe0ff'],demonR:['skull','#ff7a3a'],demonB:['skull','#7ac8ff'],hydra:['bone','#d4ff4a'],goblinking:['horn','#ffb05a'],pharaoh:['holy','#ffd04a'],stardragon:['frost','#b8a8ff'],boneking:['skull','#9dffb0'],drownqueen:['frost','#6affea'],gardenq:['bone','#ffb86a']};
+const BFX_K={warden:[0,2.25,'spin'],inquis:[1,2.3],mushking:[2,1.9],wyrm:[3,2],demonR:[4,2.2],demonB:[5,2.1],hydra:[6,2.4],goblinking:[7,1.9],pharaoh:[8,1.9],stardragon:[9,1.9],boneking:[10,1.9,'up'],drownqueen:[11,2.45],gardenq:[10,1.9,'up'],seraph:[1,2.3]};
+const BFX_C={warden:['skull','#7dffa8'],inquis:['holy','#ffd86a'],mushking:['bone','#c8ff5a'],wyrm:['frost','#9fe0ff'],demonR:['skull','#ff7a3a'],demonB:['skull','#7ac8ff'],hydra:['bone','#d4ff4a'],goblinking:['horn','#ffb05a'],pharaoh:['holy','#ffd04a'],stardragon:['frost','#b8a8ff'],boneking:['skull','#9dffb0'],drownqueen:['frost','#6affea'],gardenq:['bone','#ffb86a'],seraph:['holy','#ffd86a']};
 {const f=eshoot;eshoot=function(e,a,sp,col,dmg,big){const n=ebolts.length;f(e,a,sp,col,dmg,big);const K=e.boss&&BFX_K[e.key];if(!K||!bfxOn())return;for(let i=n;i<ebolts.length;i++){const b=ebolts[i],c=K[0],L=K[1]*(big?1:.85);b.m.children.forEach((q,j)=>{q.visible=!j;if(!j)q.scale.multiplyScalar(1.15)});   // 底下留一團柔光，深色地板也看得到
       const m=new T.Mesh(bfxGeo('b'+c,(c%4)*256,Math.floor(c/4)*192,256,192,1),bfxMat());m.scale.set(L,1,L*.75*(K[2]==='up'?1.3:1));if(K[2]!=='up')m.rotation.y=Math.atan2(-b.vz,b.vx);m.renderOrder=4;b.m.add(m);b.pm=m;if(K[2]==='spin')b.spin=m}}}
 {const f=updEbolts;updEbolts=function(dt){f(dt);for(const b of ebolts)if(b.spin)b.spin.rotation.y-=dt*11}}

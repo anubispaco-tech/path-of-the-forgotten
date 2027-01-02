@@ -47,6 +47,7 @@ def put(p,m,col):          # 以 m（0–1）蓋上顏色（BGR 0–255）
     c=np.dstack([np.asarray(col,np.float32)*np.ones((H,W,3),np.float32),np.full((H,W),255,np.float32)]);return p*(1-m[...,None])+c*m[...,None]
 def fixmag(p):             # 手指縫裡沒去乾淨的洋紅
     f=rgbof(p).astype(np.int16);m=((np.minimum(f[...,0],f[...,2])-f[...,1])>26)&(p[...,3]>20);p=p.copy();g=f[...,1:2]*.7;q=np.dstack([g+14,g+6,g+12])*(p[...,3:]/255);p[m,:3]=q[m];return p
+PALE=False      # 白色長袍：不找骨頭，否則整片裙子會被當成腿骨塗黑
 def side(p,i,bk):
     aw,af=(armw_b,armf_b)if bk else(armw_f,armf_f);aw,af=mask(aw(i)),mask(af(i));hd=mask(HEAD_B if bk else HEAD_F);co=mask((collar_b if bk else collar_f)(i))*(1-np.clip(aw,0,1))*(1-np.clip(af,0,1))
     out=dict(head=p*hd[...,None],armw=fixmag(p*aw[...,None]),armf=fixmag(p*af[...,None]),collar=p*co[...,None])
@@ -60,7 +61,7 @@ def side(p,i,bk):
     if not bk:hull=mask([(256,205),(342,205),(341,262),(354,288),(368,330),(372,352),(256,352)] if i not in(2,3,7) else [(256,205),(352,205),(372,240),(392,300),(400,340),(388,350),(256,352)],0)
     else:hull=mask([(252,205),(336,205),(336,262),(350,320),(356,352),(232,352),(246,300),(252,262)],0)
     # 裙底的骨頭改成陰影
-    y=np.mgrid[0:H,0:W][0];bone=(hsv[...,0]>8)&(hsv[...,0]<34)&(hsv[...,1]<105)&(hsv[...,2]>95)&(y>300)&(p[...,3]>60);bone=cv2.dilate(cv2.morphologyEx(bone.astype(np.uint8),cv2.MORPH_OPEN,np.ones((2,2),np.uint8)),np.ones((7,7),np.uint8))>0
+    y=np.mgrid[0:H,0:W][0];bone=(hsv[...,0]>8)&(hsv[...,0]<34)&(hsv[...,1]<105)&(hsv[...,2]>95)&(y>300)&(p[...,3]>60)&(not PALE);bone=cv2.dilate(cv2.morphologyEx(bone.astype(np.uint8),cv2.MORPH_OPEN,np.ones((2,2),np.uint8)),np.ones((7,7),np.uint8))>0
     keep=(p[...,3]>200)&~hole&~(bone)
     near=cv2.dilate((hull>.5).astype(np.uint8),np.ones((25,25),np.uint8))>0;ip=cv2.inpaint(rgb,((~keep)&near).astype(np.uint8)*255,4,cv2.INPAINT_TELEA);ip=cv2.GaussianBlur(ip,(0,0),1.2)
     body=body*(1-np.clip(aw,0,1)[...,None])*(1-np.clip(af,0,1)[...,None]);m=(hole&(hull>.5)).astype(np.float32);m=cv2.GaussianBlur(m,(0,0),.6)*(hull>.5);shade=.82;body=put(body,np.clip(m*1.2,0,1),ip*shade)

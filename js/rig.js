@@ -28,7 +28,7 @@ const LX_CLS=k=>{const q=LX_W[(k||'').replace(/^x_/,'')];if(q)return q.c;const m
   if(mogTab==='weapon'||mogTab==='neck'){const g=box.querySelector('.mogG');if(g)g.before(h('div',{cls:'dnote'},mogTab==='neck'?'翅膀在營地、關卡、無邊際都看得到。':'專屬武器選過就會記在那個職業，無邊際用該職業時自動拿上；選「跟隨裝備」全部取消。'))}}}
 {const f=mogList;mogList=function(sl){const L=f(sl),x=q=>/^(x_|backx_)/.test(q.k);return[...L.filter(x),...L.filter(q=>!x(q))]}}
 /* 舊的合成圖與縮圖也要認得新圖集 */
-const lxImg=k=>LOOK_S[k]?PT.tex.look_set&&PT.tex.look_set.image:LOOK_W2[k]?PT.tex.look_w2&&PT.tex.look_w2.image:LOOK_LW[k]?PT.tex.look_lw&&PT.tex.look_lw.image:LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
+const lxImg=k=>LOOK_S[k]?PT.tex.look_set2&&PT.tex.look_set2.image:LOOK_W2[k]?PT.tex.look_w2&&PT.tex.look_w2.image:LOOK_LW[k]?PT.tex.look_lw&&PT.tex.look_lw.image:LOOK_G[k]?PT.tex.look_goat&&PT.tex.look_goat.image:/^(w_x_|backx_)/.test(k)?PT.tex.look_x1&&PT.tex.look_x1.image:DOLL_EN[k.slice(2)]&&PT.tex.doll_en4?PT.tex.doll_en4.image:PT.tex.doll_parts.image;
 {const f=partThumb;partThumb=function(k){const q=LOOK_X['w_'+k]||LOOK_X[k];if(!q||!PT.tex.look_x1)return f(k);const cv=document.createElement('canvas');cv.width=cv.height=96;const r=Math.min(90/q[2],90/q[3]);cv.getContext('2d').drawImage(PT.tex.look_x1.image,...q,48-q[2]*r/2,48-q[3]*r/2,q[2]*r,q[3]*r);return cv.toDataURL()}}
 
 /* ================= 拆件 ================= */

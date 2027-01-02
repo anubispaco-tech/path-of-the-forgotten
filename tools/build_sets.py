@@ -6,7 +6,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert
 import doll,build_rig as br
 from build_weap2 import unkey,fit
 from scipy import ndimage as nd
-R='/home/claude/work/raw/';N=['drown','rose','void','dragon'];COL=dict(drown=(190,200,40),rose=(90,50,230),void=(230,90,150),dragon=(40,120,255))
+R='/home/claude/work/raw/';N=['drown','rose','void','dragon','temple'];COL=dict(drown=(190,200,40),rose=(90,50,230),void=(230,90,150),dragon=(40,120,255),temple=(70,180,235))
 def blobs(k,n,d=3):
     b=k[...,3]>70;L,c=nd.label(nd.binary_dilation(b,iterations=d));sz=nd.sum(b,L,range(1,c+1));big=[i+1 for i in np.argsort(-sz)[:n]];I=np.zeros_like(L)
     for j,i in enumerate(big):I[L==i]=j+1
@@ -19,10 +19,12 @@ def nothin(q):a=(q[...,3]>60).astype(np.uint8);k=cv2.dilate(cv2.morphologyEx(a,c
 def main():
     have=[n for n in N if os.path.exists(f'{R}set_{n}.png')];O={}
     H=rows(blobs(unkey(cv2.imread(R+'s_helm.png')),8),4);C=[q for _,_,q in rows(blobs(unkey(cv2.imread(R+'s_cape.png')),4),4)[0]];D=rows(blobs(unkey(cv2.imread(R+'s_dhelm.png')),2),2)[0]
+    X1=rows(blobs(unkey(cv2.imread(R+'s_temple.png')),6),3)      # 第五套起：頭盔正反、披風、脛甲、靴子一張圖（3×2）
     for i,n in enumerate(N):
-        if n=='dragon':f,b=nothin(D[0][2]),nothin(D[1][2])[:,::-1]
+        if n=='temple':f,b=nothin(X1[0][0][2])[:,::-1],X1[1][0][2]
+        elif n=='dragon':f,b=nothin(D[0][2]),nothin(D[1][2])[:,::-1]
         else:f,b=nothin(H[0][i][2])[:,::-1],H[1][i][2]
-        O[f'f_hs_{n}']=fit(f,round(f.shape[0]*300/f.shape[1]));O[f'b_hs_{n}']=fit(b,round(b.shape[0]*300/b.shape[1]));O[f'backs_{n}']=fit(C[i],460)
+        O[f'f_hs_{n}']=fit(f,round(f.shape[0]*300/f.shape[1]));O[f'b_hs_{n}']=fit(b,round(b.shape[0]*300/b.shape[1]));O[f'backs_{n}']=fit(X1[0][1][2] if n=='temple' else C[i],460)
     LEG=None
     if os.path.exists(R+'s_leg.png'):LEG=rows(blobs(unkey(cv2.imread(R+'s_leg.png')),8),4)
     W=1400;x=y=rh=0;pos={}
@@ -31,7 +33,7 @@ def main():
         pos[k]=[x,y,s.shape[1],s.shape[0]];x+=s.shape[1]+3;rh=max(rh,s.shape[0])
     A=np.zeros((y+rh,W,4),np.uint8)
     for k,(x,y,w,h) in pos.items():A[y:y+h,x:x+w]=O[k]
-    br.save('look_set',A);print('look_set',A.shape)
+    br.save('look_set2',A);print('look_set2',A.shape)
     LP=br.legs();LG=dict(thigh=[(309,288),(323,292),(318,312),(315,331),(306,336),(294,336),(289,325),(293,314),(303,303)],shin=[(289,316),(312,316),(314,334),(306,360),(299,384),(291,386),(277,377),(285,350),(289,334)],foot=[(230,372),(258,363),(269,353),(289,353),(291,372),(287,389),(262,402),(230,402)]);FT=br.norm(doll.grid(cv2.imread(br.RAW+'doll0.png'),4,2)[0][0])
     def prem(q):q=q.astype(np.float32);q[...,:3]*=q[...,3:]/255;return q
     def place(q,box,rot=0):      # 把零件放進腿的座標（x0,y0,x1,y1）
@@ -39,13 +41,13 @@ def main():
     over=lambda a,b:b+a*(1-b[...,3:]/255)
     META={};ANC={}
     for n in have:
-        im=cv2.imread(f'{R}set_{n}.png');g=doll.grid(im,4,2);P={};i=N.index(n)
+        im=cv2.imread(f'{R}set_{n}.png');g=doll.grid(im,4,2);P={};i=N.index(n);br.PALE=n=='temple'
         for s,c in(('f',g[0][0]),('b',g[1][0])):
             for k,a in br.side(br.norm(c),6,s=='b').items():P[s+'_'+k]=a
         for k,L in LG.items():
             a=br.fixmag((FT if k=='foot' else LP)*br.mask(L)[...,None]);q=cv2.cvtColor(br.rgbof(a),cv2.COLOR_BGR2HSV);red=(q[...,1]>115)&((q[...,0]<14)|(q[...,0]>160))&(q[...,2]>40);a=a*(1-np.clip(cv2.GaussianBlur(red.astype(np.float32),(0,0),.7)*1.3,0,1))[...,None]
-            if LEG and k=='shin':a=over(a,place(LEG[0][i][2],(276,312,314,384),-9))
-            if LEG and k=='foot':a=place(LEG[1][i][2],(228,346,296,402))
+            if LEG and k=='shin':a=over(a,place(X1[1][1][2] if n=='temple' else LEG[0][i][2],(276,312,314,384),-9))
+            if LEG and k=='foot':a=place(X1[0][2][2] if n=='temple' else LEG[1][i][2],(228,346,296,402))
             P['l_'+k]=a
         Cc={};Oo={}
         for k,a in P.items():
@@ -57,9 +59,9 @@ def main():
             if q is None:q=br.unpre(br.norm(g[0][0]));m=(1-br.mask(br.HEAD_F,0));q=q.astype(np.float32);q[...,3]*=m;q=q.astype(np.uint8);ys,xs=np.where(q[...,3]>60);q=q[max(ys.min(),170):352,xs.min():xs.max()]
             S=288;q=prem(q);h,w=q.shape[:2];k=(1.12 if sl=='armor' else .96)*S/max(h,w*(.8 if sl=='armor' else 1));M=np.float32([[k,0,S/2-w*k/2],[0,k,S*.52-h*k/2]]);t=cv2.warpAffine(q,M,(S,S),flags=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC);t=np.clip(t,0,255);yy,xx=np.mgrid[0:S,0:S];d=np.hypot(xx-S*.5,yy-S*.45)/S;col=np.array(COL[n],np.float32);b=np.array((24,20,20),np.float32)+col*(np.clip(1-d*1.3,0,1)[...,None]**1.4)*.62+col*cv2.GaussianBlur(t[...,3],(0,0),16)[...,None]/255*.4
             o=b*(1-t[...,3:]/255)+t[...,:3];o=cv2.resize(np.clip(o,0,255),(144,144),interpolation=cv2.INTER_AREA).astype(np.uint8);br.save(f'i_gs_{n}_{sl}',np.dstack([o,np.full((144,144),255,np.uint8)]))
-    g=cv2.imread(R+'s_halo.png').astype(np.float32);Hh,Ww=g.shape[:2];F=np.zeros((512,512,4),np.uint8)
+    g=cv2.imread(R+'s_halo.png').astype(np.float32);Hh,Ww=g.shape[:2];F=np.zeros((768,512,4),np.uint8);G5=cv2.imread(R+'s_halo5.png').astype(np.float32)
     for i,n in enumerate(N):
-        r,c=divmod(i,2);q=g[r*Hh//2:(r+1)*Hh//2,c*Ww//2:(c+1)*Ww//2];m=q.max(2);b=m>60;ys=np.where(b.sum(1)>4)[0];xs=np.where(b.sum(0)>4)[0];cx,cy=(xs[0]+xs[-1])/2,(ys[0]+ys[-1])/2;M=np.float32([[256/370,0,128-cx*256/370],[0,256/370,128-cy*256/370]]);q=cv2.warpAffine(q,M,(256,256),flags=cv2.INTER_AREA);yy,xx=np.mgrid[0:256,0:256];q=q*np.clip((126-np.hypot(xx-128,yy-128))/10,0,1)[...,None];al=np.clip(q.max(2)*1.15-8,0,255);F[r*256:r*256+256,c*256:c*256+256]=np.dstack([np.clip(q*255/np.maximum(al[...,None],1),0,255),al]).astype(np.uint8)
-    br.save('fxhalo',F)
+        r,c=divmod(i,2);q=g[r*Hh//2:(r+1)*Hh//2,c*Ww//2:(c+1)*Ww//2] if i<4 else cv2.resize(G5,(400,400),interpolation=cv2.INTER_AREA);m=q.max(2);b=m>60;ys=np.where(b.sum(1)>4)[0];xs=np.where(b.sum(0)>4)[0];cx,cy=(xs[0]+xs[-1])/2,(ys[0]+ys[-1])/2;M=np.float32([[256/370,0,128-cx*256/370],[0,256/370,128-cy*256/370]]);q=cv2.warpAffine(q,M,(256,256),flags=cv2.INTER_AREA);yy,xx=np.mgrid[0:256,0:256];q=q*np.clip((126-np.hypot(xx-128,yy-128))/10,0,1)[...,None];al=np.clip(q.max(2)*1.15-8,0,255);F[r*256:r*256+256,c*256:c*256+256]=np.dstack([np.clip(q*255/np.maximum(al[...,None],1),0,255),al]).astype(np.uint8)
+    br.save('fxhalo2',F)
     open(ROOT+'/data/set_meta.js','w').write('/* tools/build_sets.py 自動產生 */\nconst LOOK_S='+json.dumps(pos)+',\n  RIG_S='+json.dumps(META,separators=(',',':'))+',\n  DOLL_S='+json.dumps(ANC,separators=(',',':'))+';\n')
 main()

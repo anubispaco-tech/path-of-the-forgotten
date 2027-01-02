@@ -53,7 +53,7 @@ function byBuild(key,seed){const g=room.g,th=D.THEMES[key],C=PT.cfg.themes[key]|
   byMesh(g,W,byMat('w'+key,wt,{alphaTest:.3}));
 
   /* 外面的物件：合併成一個網格，越遠越暗；有火光的加一點微光 */
-  const Q=byQ(),Mt=C.open?(key==='garden'?GD_M:DK_M):PT.meta.props,lit=/brazier|candel|lantern|lamp|braz|glamp|tbraz|spore|icecry|starcl|teal|runeped|armil|saltar|pitcher|wtotem|bogcage|cage|spike/;let glows=0;
+  const Q=byQ(),Mt=C.open?(key==='garden'?GD_M:key==='temple'?ZT_M:DK_M):PT.meta.props,lit=/brazier|candel|lantern|lamp|braz|glamp|zcand|zbraz|tbraz|spore|icecry|starcl|teal|runeped|armil|saltar|pitcher|wtotem|bogcage|cage|spike/;let glows=0;
   const put=(k,x,y,z,s,l)=>{const f=Mt.f[k];if(!f)return;const h=((PT.cfg.props[k]||{}).h||2)*s,w=h*f[2]/f[3]/2*(R()<.5?-1:1),u0=f[0]/Mt.w,u1=(f[0]+f[2])/Mt.w,v1=1-f[1]/Mt.h,v0=1-(f[1]+f[3])/Mt.h;
     byAdd(Q,[[x-w,y+h,z],[x+w,y+h,z],[x-w,y,z],[x+w,y,z]],[[u0,v1],[u1,v1],[u0,v0],[u1,v0]],[[l,1],[l,1],[l*.7,1],[l*.7,1]]);
     if(lit.test(k)&&glows<9&&l>.12){glows++;const o=glow(th.torch,h*1.7,g,.12+l*.3);o.position.set(x,y+h*.7,z+.1)}};
@@ -65,6 +65,6 @@ function byBuild(key,seed){const g=room.g,th=D.THEMES[key],C=PT.cfg.themes[key]|
     for(let i=0;i<14;i++){const d=rr(5.6,13);put(R()<.4?C.boss:pk(all),rr(-13,13),0,-HZ-d,rr(.9,1.2),.52*Math.exp(-(d-5)*.12))}
     // 深處的火光
     for(let i=0;i<5;i++){const o=glow(th.torch,rr(2,4),g,rr(.1,.2));o.position.set(rr(-11,11),rr(1.4,2.6),-HZ-rr(6.4,14))}}
-  BY.rub=null;byMesh(g,Q,C.open?byMat(key==='garden'?'pgd':'pdk',(key==='garden'?PT.tex.gdprops:PT.tex.dkprops)||PT.tex.props,{alphaTest:.35}):byMat('p',PT.tex.props,{alphaTest:.35}))}
+  BY.rub=null;byMesh(g,Q,C.open?byMat(key==='garden'?'pgd':key==='temple'?'pzt':'pdk',(key==='garden'?PT.tex.gdprops:key==='temple'?PT.tex.tmprops:PT.tex.dkprops)||PT.tex.props,{alphaTest:.35}):byMat('p',PT.tex.props,{alphaTest:.35}))}
 const _byRoom=buildRoom;
 buildRoom=function(key,seed,o){_byRoom(key,seed,o);if(BY.on&&PT.on()&&PT.tex['floor_'+key]&&PT.tex['wall_'+key]&&PT.tex['side_'+key])byBuild(key,seed)};

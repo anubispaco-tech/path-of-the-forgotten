@@ -28,8 +28,8 @@ const trZ=f=>-HZ+4.3+(RD-9.6)*f;
 /* ================= 物件與水面 ================= */
 const TR_G={},trPM={};
 /* 圖集：第十一章 dkprops、第十二章 gdprops，依圖名自動判斷 */
-const trAt=k=>k&&GD_M.f[k]?GD_M:DK_M;
-function trMat(k){const g=trAt(k)===GD_M?'gdprops':'dkprops';return trPM[g]||(trPM[g]=new T.MeshBasicMaterial({map:PT.tex[g],transparent:true,alphaTest:.35,fog:false}))}
+const trAt=k=>k&&GD_M.f[k]?GD_M:k&&ZT_M.f[k]?ZT_M:DK_M;
+function trMat(k){const A=trAt(k),g=A===GD_M?'gdprops':A===ZT_M?'tmprops':'dkprops';return trPM[g]||(trPM[g]=new T.MeshBasicMaterial({map:PT.tex[g],transparent:true,alphaTest:.35,fog:false}))}
 function trGeo(k,flip){const id=k+(flip?'-':'');if(TR_G[id])return TR_G[id];const M=trAt(k),r=M.f[k],g=new T.PlaneGeometry(1,1).translate(0,.5,0),uv=g.attributes.uv;let a=(r[0]+.5)/M.w,b=(r[0]+r[2]-.5)/M.w;const v1=1-(r[1]+.5)/M.h,v0=1-(r[1]+r[3]-.5)/M.h;if(flip)[a,b]=[b,a];uv.setXY(0,a,v1);uv.setXY(1,b,v1);uv.setXY(2,a,v0);uv.setXY(3,b,v0);return TR_G[id]=g}
 /* 直立圖：w 或 h 給一個 */
 function trSpr(g,k,x,z,o){const r=trAt(k).f[k],hh=o.h||o.w*r[3]/r[2],w=o.w||hh*r[2]/r[3],m=new T.Mesh(trGeo(k,o.flip),o.mat||trMat(k));m.position.set(x,(o.y||0)-.03*hh,z);m.scale.set(w,hh*upK,1);g.add(m);if(o.sh!==0){const s=new T.Mesh(shadowGeo,shadowMat);s.position.set(x,.035,z-.25);s.scale.set(w*1.25,1,o.sh||1.5);g.add(s)}return m}
@@ -125,6 +125,6 @@ function trFree(o){const sw=!!(o.d&&o.d.swim),s=TRR.swim;TRR.swim=sw;if(trHit(o.
 {const f=updWorld;updWorld=function(dt){f(dt);if(!TRR.on)return;if(TRR.water)TRR.water.material.uniforms.uT.value+=dt;trVents(dt)}}
 
 /* ================= 進房間時套用房型 ================= */
-{const f=buildRoom;buildRoom=function(key,seed,opts){trClear();f(key,seed,opts);opts=opts||{};if(!D.THEMES[key].terr||!PT.on()||!room.g)return;if(key==='garden'){if(PT.tex.gdprops)gdRoom(opts);return}TRR.px='k';if(!PT.tex.dkprops)return;const R=seeded(seed+77);if(opts.event)return;
+{const f=buildRoom;buildRoom=function(key,seed,opts){trClear();f(key,seed,opts);opts=opts||{};if(!D.THEMES[key].terr||!PT.on()||!room.g)return;if(key==='garden'){if(PT.tex.gdprops)gdRoom(opts);return}if(key==='temple'){if(PT.tex.tmprops)ztRoom(opts);return}TRR.px='k';if(!PT.tex.dkprops)return;const R=seeded(seed+77);if(opts.event)return;
     if(opts.boss){trBuild(room.g,TR_BOSS,R);return}const n=RUN?RUN.roomN:1;TRR.i=opts.lay!=null?opts.lay:n===1?0:Math.floor(R()*TR_L.length);if(TRR.i===TRR.last)TRR.i=(TRR.i+1)%TR_L.length;TRR.last=TRR.i;trBuild(room.g,TR_L[TRR.i],R)}}
 {const f=clearGroup;clearGroup=function(g){f(g);if(g&&g===room.g)trClear()}}
