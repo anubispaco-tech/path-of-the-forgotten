@@ -1,0 +1,10 @@
+S=lambda n:pg.screenshot(path=f'/home/claude/work/sv_{n}.png')
+ev("()=>{SAVE.lvl=45;SAVE.telOff=true;for(let i=1;i<=12;i++){SAVE.clear['c'+i]=1;SAVE.clear['c'+i+':h']=1}SAVE.cbs=0;SAVE.ending=1;for(const u of['slot:neck','sys:runes','diff:x'])if(!SAVE.unl.includes(u))SAVE.unl.push(u);SAVE.diffSel={c11:'h',c12:'h'};window.__eq=(k,ns)=>{SAVE.inv=SAVE.inv.filter(i=>!i.set);for(const sl of ns||SET_SL){const it=setMake(k,sl,40,4);addGear(it);SAVE.eq[sl]=it.id}save();rebuildHero();showHubScene(true);renderHub()};SC.i=null;__eq('void')}");pg.wait_for_timeout(1500)
+ev("()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='裝備').pop();b.click()}")
+for i,k in enumerate(('void','dragon','drown','rose')):
+    ev("([k,w])=>{const it=genGear(40,'weapon',null,{r:5});it.base=w;it.n=D.GEAR.weapon[w].n;SAVE.inv=SAVE.inv.filter(i=>i.slot!=='weapon');SAVE.inv.push(it);SAVE.eq.weapon=it.id;__eq(k)}",[k,(8,4,6,5)[i]]);pg.wait_for_timeout(2600);S(k)
+ev("()=>codex('set')");pg.wait_for_timeout(1200);S('cx');ev("()=>closeModal()")
+ev("()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='出征').pop();b.click()}");pg.wait_for_timeout(1000)
+ev("()=>{const i=scList().findIndex(s=>s.id==='c11');SC.i=i;SC.x=i;renderStages()}");pg.wait_for_timeout(2500);S('go')
+ev("()=>{__eq('dragon');startRun('c12',{diff:'h'})}");pg.wait_for_function("RUN&&RUN.roomN>=1&&enemies.length>0",timeout=60000);pg.wait_for_timeout(1200)
+ev("()=>{for(const e of enemies)e.hp=e.max=1e7;RUN.hp=RUN.maxHp=1e6;}");pg.wait_for_timeout(2500);S('run')

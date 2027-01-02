@@ -50,4 +50,4 @@ def main():
         else:P=np.zeros((w,w,4),np.float32);yy=(w-min(hh,w))//2;P[yy:yy+min(hh,w)]=o[:min(hh,w)];o=P
         o=cv2.resize(o,(C,C),interpolation=cv2.INTER_AREA);a=o[...,3:];o[...,:3]=np.where(a>1,o[...,:3]*255/np.maximum(a,1),0);S[r*C:(r+1)*C,c*C:(c+1)*C]=np.clip(o,0,255).astype(np.uint8)
     save('fxwp',S);open(ROOT+'/data/weap2_meta.js','w').write('/* tools/build_weap2.py 自動產生 */\nconst LOOK_W2='+json.dumps(pos)+';\n')
-main()
+if __name__=="__main__":main()

@@ -13,8 +13,8 @@ const LOOK_SP={trident:{sl:'weapon',n:'競技三叉戟',how:'競技場「見習�
 const LOOK_AR={ar0:['trident'],ar1:['glad'],ar2:['back_champ'],ar3:['crown']};
 const BACK_N=[['靈魂披風','幽火之翼'],['青苔披葉','王家長披'],['碎骨小翼','龍骨巨翼'],['黑晶碎翼','赤紋晶翼']];
 function lookOf(it){if(!it)return null;const t=lookTier(it.r),d=D.GEAR[it.slot][it.base]||{};if(it.slot==='armor')return it.base+'_'+t;if(it.slot==='neck')return t?'back'+it.base+'_'+t:null;return d.look?d.look+t:null}
-const robeTex2=k=>{if(k==='d')return'doll_d';const[b,t]=k.split('_').map(Number);return t===1?'doll_'+b:t===2?'doll_'+(b+4):'doll_'+b+'w'};
-const robeAn=k=>{if(k==='d')return'd';const[b,t]=k.split('_').map(Number);return String(t===2?b+4:b)};
+const robeTex2=k=>{if(k==='d')return'doll_d';if(k[0]==='s')return'doll_'+k;const[b,t]=k.split('_').map(Number);return t===1?'doll_'+b:t===2?'doll_'+(b+4):'doll_'+b+'w'};
+const robeAn=k=>{if(k==='d'||k[0]==='s')return k;const[b,t]=k.split('_').map(Number);return String(t===2?b+4:b)};
 function lookSeen(it){const k=it&&lookOf(it);if(!k)return;const L=SAVE.looks||(SAVE.looks={}),q=it.slot+':'+k;if(!L[q])L[q]=1}
 const _lkAdd=addGear;addGear=function(it){_lkAdd(it);lookSeen(it)};
 let lkScan=false;const _lkHub=renderHub;renderHub=function(){if(!lkScan&&SAVE){lkScan=true;SAVE.inv.forEach(lookSeen);for(let t=0;t<4;t++)if(SAVE.arena&&SAVE.arena.win&&SAVE.arena.win[t])lookGrant('ar'+t)}return _lkHub()};
@@ -66,7 +66,7 @@ function mogUI(box,redo){const S=SAVE.looks||{},M=SAVE.mog||(SAVE.mog={}),L=mogL
       ...L.map(x=>{const ok=!!S[mogTab+':'+x.k];return cell(M[mogTab]===x.k,ok,x.ic?svg(x.ic):h('i',{style:`background-image:url(${partThumb(x.k)})`}),x.n,()=>ok?set(x.k):toast('取得方式：'+x.how))})))}
 
 /* ================= 圖示 ================= */
-const gearIc=it=>{const t=lookTier(it.r),b='g_'+it.slot+it.base;return t!==1&&PT_IC.has(b+'_'+t)?b+'_'+t:b};
+const gearIc=it=>{if(it.set&&PT_IC.has('gs_'+it.set+'_'+it.slot))return'gs_'+it.set+'_'+it.slot;const t=lookTier(it.r),b='g_'+it.slot+it.base;return t!==1&&PT_IC.has(b+'_'+t)?b+'_'+t:b};
 const _glSvg=svg;
 svg=function(name,cls){const m=/^g_([a-z]+)\d+(?:_\d)?$/.exec(name);if(!m)return _glSvg(name,cls);if(!PT_IC.has(name))return _glSvg(D.SLOTS[m[1]].icon,cls);
   const s=document.createElementNS(SVGNS,'svg'),i=document.createElementNS(SVGNS,'image');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class',(cls?cls+' ':'')+'pti');i.setAttribute('href',ptUrl('i_'+name));i.setAttribute('width',24);i.setAttribute('height',24);s.append(i);return s};

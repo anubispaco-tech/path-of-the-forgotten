@@ -1,8 +1,8 @@
 /* 被遺忘者之路：介面外觀（v1.26）
  * 原則：介面是墓園裡的東西。大面板＝石板、主要按鈕＝骨片（全畫面只有一種最亮的東西）、次要＝木板、第三級＝石條、標題＝紅布
  * 不用：漸層色塊、金色細框、發光按鈕、標題上方的小字、中間點串接、字距拉開
- * 素材 assets/paint/uk_*.webp（tools/build_ui.py）；標題字體 assets/fonts/title8.woff2（tools/build_font.py） */
-@font-face{font-family:"POF Title";src:url(../assets/fonts/title8.woff2) format("woff2");font-display:swap}
+ * 素材 assets/paint/uk_*.webp（tools/build_ui.py）；標題字體 assets/fonts/title9.woff2（tools/build_font.py） */
+@font-face{font-family:"POF Title";src:url(../assets/fonts/title9.woff2) format("woff2");font-display:swap}
 :root{--fd:"POF Title","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--bone:#e2d5b0;--inkd:#2a2118;--ink:#e6decb;--mute:#a9ab9d;--dim:#7d8278;--gold:#d8b26a;--goldD:#7c6338;--fel:#a5cf74;--blood:#c4473c;--panel:#1a201e;--panel2:#232a27;--line:#39423d;--line2:#4c5750;
   --slab:url(../assets/paint/uk_slab.webp);--b1:url(../assets/paint/uk_bone.webp);--b2:url(../assets/paint/uk_wood.webp);--b3:url(../assets/paint/uk_slate.webp);--b4:url(../assets/paint/uk_iron.webp);--b5:url(../assets/paint/uk_moss.webp);--cl:url(../assets/paint/uk_cloth.webp)}
 /* ---------- 按鈕 ---------- */
@@ -548,3 +548,12 @@ body.desk #title .logo h1{font-size:min(60px,calc(3.8vw / var(--dz,1)))}body.des
 .scHero canvas{position:absolute;inset:0}.scHero canvas.lwC{mix-blend-mode:screen}
 
 .wpD{margin:8px 0;padding:8px 10px;border-left:3px solid var(--wc);background:#0006;font-size:13px;line-height:1.55;text-align:left;color:#d8d2c2}.wpD b{color:var(--wc);margin-right:8px}
+
+/* 套裝、侵蝕、圖鑑 */
+.setD{margin:8px 0;padding:8px 10px;border-left:3px solid var(--wc);background:#0006;font-size:13px;line-height:1.6;text-align:left;color:#8f8a80}.setD strong{display:block;color:var(--wc);margin-bottom:2px}.setD b{display:inline-block;min-width:38px;color:#a8a294;font-weight:600}.setD .on,.setD .on b{color:#e6e0d0}.setD small{display:block;color:#a8a294;font-size:12px;margin-top:4px}
+#eroH{display:block;width:118px;margin-top:3px}#eroH[hidden]{display:none}#eroH small{display:block;font-size:12px;color:var(--ec);white-space:nowrap;text-shadow:0 1px 2px #000}#eroH i{display:block;height:5px;background:#000a;border:1px solid #0008;margin-top:2px}#eroH b{display:block;height:100%;background:var(--ec);opacity:.8}#eroH.on small{color:#ff6a5a}#eroH.on b{background:#ff4a3a;animation:eroB .5s infinite alternate}@keyframes eroB{to{opacity:.4}}
+.eroL{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center;font-size:12.5px;line-height:1.5;padding:4px 6px;cursor:pointer;text-shadow:0 1px 2px #000}
+.cx{display:flex;flex-direction:column;gap:10px;text-align:left}.cxS{background:#0004;padding:8px}.cxP{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cxP figure{margin:0;text-align:center}.cxP img{width:100%;max-width:92px;aspect-ratio:1;display:block;margin:0 auto;border:2px solid #4a463e}.cxP figcaption{font-size:12px;margin-top:4px;color:#d8d2c2}.cxP .no img{filter:brightness(.16) grayscale(1)}.cxP .no figcaption{color:#77726a}
+.cxN{font-size:13px;color:#a8a294;margin:2px 0}.cxF{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:baseline;padding:7px 4px;border-bottom:1px solid #fff1;font-size:13px;line-height:1.5}.cxF b{color:#ffb04a}.cxF.no,.cxW.no{opacity:.45}.cxW{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #fff1;font-size:13px;line-height:1.5}.cxW>svg{width:48px;height:48px}.cxW.no>svg{filter:brightness(.2) grayscale(1)}.cxW b{display:block;color:#e8dcc0}.cxSeg button small{font-size:11px;opacity:.75}
+#tabGear .tabTitle:has(.cxB){flex-wrap:nowrap}#tabGear .tabTitle:has(.cxB) .btn.btn{flex:1 1 0!important;min-width:0!important;padding-left:4px;padding-right:4px;white-space:nowrap}#tabGear .tabTitle:has(.cxB) .btn.cxB~.btn:not(.ghost){flex-grow:1.4!important}
+.eqRow.five .slot>span{white-space:normal;overflow-wrap:anywhere;line-height:1.25}

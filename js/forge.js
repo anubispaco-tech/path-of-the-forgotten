@@ -16,7 +16,7 @@ function equipIt(it){const cur=eqOf(it.slot);if(cur===it)return'';const H=heirOf
  * 普通、優良、稀有：同欄位同稀有度 3 件即可，不必同名
  * 史詩、傳說：要同名 3 件 → 升一階；神話：同名 3 件 → 淬鍊（裝等提升）
  * 結果取三件中最高的裝等再 +1（淬鍊 +4）、最高的強化；被吃掉的符文退回 */
-const mergeKey=it=>it.slot+'|'+(it.r<3?'*':it.base)+'|'+it.r;
+const mergeKey=it=>it.slot+(it.set?'s_'+it.set:'')+'|'+(it.r<3?'*':it.base)+'|'+it.r;
 const mergeNeed=r=>r<3?'同欄位、同稀有度':'同名、同稀有度';
 mergeGroups=function(){const g={};for(const it of SAVE.inv)(g[mergeKey(it)]=g[mergeKey(it)]||[]).push(it);return Object.values(g).filter(a=>a.length>=3)};
 mergeOne=function(list){const eq=Object.values(SAVE.eq),on=i=>eq.includes(i.id)?1:0;list=list.slice().sort((a,b)=>on(b)-on(a)||b.lv-a.lv||b.up-a.up);const base=list[0],rest=list.slice(1).sort((a,b)=>a.lv-b.lv).slice(0,2),top=base.r>=5;
